@@ -15,6 +15,8 @@ const IntLabPage = lazy(() => import('./integrator/ui/IntLabPage'))
 const IntSummary = lazy(() => import('./integrator/ui/IntSummary'))
 const PlatLabPage = lazy(() => import('./platform/ui/PlatLabPage'))
 const PlatSummary = lazy(() => import('./platform/ui/PlatSummary'))
+const VoiceLabPage = lazy(() => import('./voice/ui/VoiceLabPage'))
+const VoiceSummary = lazy(() => import('./voice/ui/VoiceSummary'))
 
 class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
   state = { error: null as Error | null }
@@ -93,6 +95,8 @@ export default function App() {
         {route === 'intsummary' && <IntSummary />}
         {route === 'platform' && <PlatLabPage />}
         {route === 'platsummary' && <PlatSummary />}
+        {route === 'voice' && <VoiceLabPage />}
+        {route === 'voicesummary' && <VoiceSummary />}
       </Suspense>
       <PresenterOverlay />
       <Toasts />

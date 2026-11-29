@@ -100,11 +100,14 @@ export const CAREERS: Career[] = [
   },
 ]
 
-const stagesOf = (id: Career['id'], labTitles: string[]) =>
-  CAREERS.find((c) => c.id === id)!.areas.map((a, i) => ({ id: i + 1, th: a.th, en: a.en, desc: a.desc, inLab: labTitles[i], open: i === 0 }))
+/** `openCount`: how many stages of this career are playable so far */
+const stagesOf = (id: Career['id'], labTitles: string[], openCount = 1) =>
+  CAREERS.find((c) => c.id === id)!.areas.map((a, i) => ({ id: i + 1, th: a.th, en: a.en, desc: a.desc, inLab: labTitles[i], open: i < openCount }))
 
 /** AIoT lab stages = the three areas of the AIoT career. */
-export const STAGES = stagesOf('aiot', ['ต่อวงจร LED ติดเซนเซอร์อุณหภูมิ/ความชื้น วัดแสงด้วย LDR และตั้งกฎให้อุปกรณ์ทำงานเอง', '', ''])
+export const STAGES = stagesOf('aiot', ['ต่อวงจร LED ติดเซนเซอร์อุณหภูมิ/ความชื้น วัดแสงด้วย LDR และตั้งกฎให้อุปกรณ์ทำงานเอง', 'โคมไฟสั่งด้วยเสียง: อัดเสียงตัวอย่าง ฝึก AI ตั้งความมั่นใจ และฝัง AI ลงชิปให้ทำงานได้แม้เน็ตล่ม', ''], 2)
+/** AIoT stage 2 (Edge AI) uses the same stage list */
+export const AIOT_STAGES2 = STAGES
 /** AV lab stages = the three areas of the AV career. */
 export const AV_STAGES = stagesOf('av', ['ระบบไฟ DMX ผสมสีแสง ระบบเสียงเวที ปราบเสียงหอน จอ LED และโชว์/นิทรรศการอัตโนมัติ', '', ''])
 /** System Integrator lab stages = the three areas of the Integrator career. */
@@ -160,6 +163,17 @@ export const INT_LINKS: Record<number, CurriculumLink> = {
   4: { area: 0, text: 'บัส I2C เชื่อมเซนเซอร์หลายตัวด้วยสายแค่ 2 เส้น ที่อยู่ต้องไม่ซ้ำ เหมือนบ้านแต่ละหลังต้องมีเลขที่ไม่ซ้ำกัน' },
   5: { area: 2, text: 'ตารางการต่อ (ID 1 = ไหล่ขวา) คือข้อตกลงระหว่างฮาร์ดแวร์กับโปรแกรม ด้าน "บูรณาการซอฟต์แวร์" จะเขียนโปรแกรมที่สั่งทุกส่วนให้ทำงานประสานกัน' },
   6: { area: 1, text: 'ขั้นถัดไป: ด้าน "บูรณาการปัญญาประดิษฐ์" ฝังสมองกลให้ NOVA-1 มองเห็นและตัดสินใจเองได้ เช่น จำหน้าเด็ก ๆ แล้วทักทาย' },
+}
+
+/** AIoT stage 2 (Edge AI): the voice-command lamp */
+export const VOICE_LINKS: Record<number, CurriculumLink> = {
+  0: { area: 1, text: 'ด่านที่ 2 ของสาย AIoT คือ "ฝังปัญญาประดิษฐ์" (Edge AI): นำ AI ฝังลงในอุปกรณ์โดยตรง ให้ประมวลผลได้ทันทีโดยไม่ต้องส่งขึ้นคลาวด์' },
+  1: { area: 1, text: 'ไมโครโฟน ชิป AI และโคมไฟ คือฮาร์ดแวร์จากด่านที่ 1 ที่วันนี้มี "สมอง" เพิ่มเข้ามา' },
+  2: { area: 1, text: 'งานแรกของวิศวกร AI คือเก็บข้อมูลให้ดีและครอบคลุม ข้อมูลไม่ดี AI ก็ไม่ดี' },
+  3: { area: 1, text: 'การฝึกโมเดลให้พอดีกับชิปขนาดเล็ก คือหัวใจของ Edge AI ที่ใช้ในลำโพงอัจฉริยะ นาฬิกา และกล้องวงจรปิด' },
+  4: { area: 1, text: 'การตั้งความมั่นใจคือการชั่งน้ำหนักระหว่าง "ไม่พลาดคำสั่ง" กับ "ไม่ตื่นมั่ว" ซึ่งวิศวกรต้องตัดสินใจทุกครั้งที่นำ AI ไปใช้จริง' },
+  5: { area: 1, text: '"ประมวลผลได้ทันทีโดยไม่ต้องส่งขึ้นคลาวด์" ตามหลักสูตรทุกคำ: เร็ว ใช้ได้แม้เน็ตล่ม และเป็นส่วนตัว' },
+  6: { area: 2, text: 'ขั้นถัดไป: ด้าน "ระบบควบคุมและคลาวด์" เชื่อมโคมไฟและอุปกรณ์ทั้งบ้านเข้ากับคลาวด์ ควบคุมจากระยะไกลได้' },
 }
 
 export const PLAT_LINKS: Record<number, CurriculumLink> = {

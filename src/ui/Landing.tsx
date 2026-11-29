@@ -9,6 +9,8 @@ import { INT_MISSIONS } from '../integrator/engine/missions'
 import { useInt } from '../integrator/store'
 import { PLAT_MISSIONS } from '../platform/engine/missions'
 import { usePlat } from '../platform/store'
+import { VOICE_MISSIONS } from '../voice/engine/missions'
+import { useVoice } from '../voice/store'
 import { useLab } from '../store/lab'
 import { Btn, ByteBot, Pill, ThemeToggle } from './common'
 
@@ -36,6 +38,8 @@ interface LabCardProps {
   disabled: boolean
   onStart: () => void
   onRestart: () => void
+  /** a newer stage of this career, playable on its own */
+  stage2?: { title: string; desc: string; started: boolean; done: number; total: number; onStart: () => void; onRestart: () => void }
 }
 
 function LabCard(p: LabCardProps) {
@@ -58,6 +62,7 @@ function LabCard(p: LabCardProps) {
       </div>
       <div className="mt-auto flex flex-wrap gap-2">
         <Btn variant="primary" className="px-5" onClick={p.onStart} disabled={p.disabled}>
+          {p.stage2 ? 'ด่าน 1 · ' : ''}
           {p.started ? `▶ เล่นต่อ (ผ่าน ${p.done}/${p.total})` : '🚪 เข้าแล็บ'}
         </Btn>
         {p.started && (
@@ -66,6 +71,23 @@ function LabCard(p: LabCardProps) {
           </Btn>
         )}
       </div>
+      {p.stage2 && (
+        <div className={`mt-3 rounded-2xl border p-3 ${ring}`}>
+          <p className={`text-xs font-bold ${sub}`}>✨ ใหม่ · ด่าน 2</p>
+          <p className="text-sm font-semibold text-white">{p.stage2.title}</p>
+          <p className="mb-2 text-xs text-slate-300">{p.stage2.desc}</p>
+          <div className="flex flex-wrap gap-2">
+            <Btn variant="primary" className="px-5" onClick={p.stage2.onStart} disabled={p.disabled}>
+              ด่าน 2 · {p.stage2.started ? `▶ เล่นต่อ (ผ่าน ${p.stage2.done}/${p.stage2.total})` : '🚪 เข้าแล็บ'}
+            </Btn>
+            {p.stage2.started && (
+              <Btn variant="ghost" onClick={p.stage2.onRestart}>
+                เริ่มใหม่
+              </Btn>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   )
 }
@@ -88,6 +110,8 @@ export function Landing() {
   const intRestart = useInt((s) => s.restartAll)
   const platProgress = usePlat((s) => s.progress)
   const platRestart = usePlat((s) => s.restartAll)
+  const voiceProgress = useVoice((s) => s.progress)
+  const voiceRestart = useVoice((s) => s.restartAll)
   const [nick, setNick] = useState(profile.nickname)
   const [school, setSchool] = useState(profile.school)
   const webgl = hasWebGL()
@@ -112,6 +136,11 @@ export function Landing() {
     saveProfile()
     if (!platProgress.startedAt) usePlat.setState({ progress: { ...platProgress, startedAt: Date.now() } })
     setRoute('platform')
+  }
+  const startVoice = () => {
+    saveProfile()
+    if (!voiceProgress.startedAt) useVoice.setState({ progress: { ...voiceProgress, startedAt: Date.now() } })
+    setRoute('voice')
   }
 
   return (
@@ -177,6 +206,15 @@ export function Landing() {
               startLab()
             }}
             onRestart={() => ask('เริ่มแล็บ AIoT ใหม่ทั้งหมด? ความคืบหน้าและวงจรในเครื่องนี้จะถูกล้าง', restartAll)}
+            stage2={{
+              title: 'โคมไฟสั่งด้วยเสียง: ฝังปัญญาประดิษฐ์ (Edge AI)',
+              desc: 'สอน AI ในโคมไฟให้ฟังคำว่า "เฮ้ไบต์ เปิดไฟ" อัดเสียงตัวอย่าง ดูภาพของเสียงบนจอโฮโลแกรม ฝึก AI แล้วฝังลงชิป ให้ทำงานได้แม้เน็ตล่ม',
+              started: voiceProgress.startedAt !== null,
+              done: voiceProgress.completed.length,
+              total: VOICE_MISSIONS.length,
+              onStart: startVoice,
+              onRestart: () => ask('เริ่มด่าน 2 ของแล็บ AIoT ใหม่ทั้งหมด? ความคืบหน้าในเครื่องนี้จะถูกล้าง', voiceRestart),
+            }}
           />
           <LabCard
             icon="🎛️"

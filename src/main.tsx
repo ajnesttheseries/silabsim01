@@ -13,6 +13,8 @@ if (import.meta.env.DEV) {
   void import('./integrator/store').then((m) => Object.assign(window, { __int: m.useInt }))
   void import('./platform/store').then((m) => Object.assign(window, { __plat: m.usePlat }))
   void import('./platform/ui/guide').then((m) => Object.assign(window, { __platGuide: m.usePlatGuideView }))
+  void import('./voice/store').then((m) => Object.assign(window, { __voice: m.useVoice }))
+  void import('./voice/ui/guide').then((m) => Object.assign(window, { __voiceGuide: m.useVoiceGuideView }))
 }
 
 createRoot(document.getElementById('root')!).render(
