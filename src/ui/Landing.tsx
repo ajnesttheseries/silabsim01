@@ -1,10 +1,12 @@
 import { useState } from 'react'
 import { useAv } from '../av/store'
 import { AV_MISSIONS } from '../av/engine/missions'
-import { AV_STAGES, CAREERS, PROGRAM, STAGES, TWIN_STAGES } from '../content'
+import { AV_STAGES, CAREERS, INT_STAGES, PROGRAM, STAGES, TWIN_STAGES } from '../content'
 import { MISSIONS } from '../engine/missions'
 import { TWIN_MISSIONS } from '../twin/engine/missions'
 import { useTwin } from '../twin/store'
+import { INT_MISSIONS } from '../integrator/engine/missions'
+import { useInt } from '../integrator/store'
 import { useLab } from '../store/lab'
 import { Btn, ByteBot, Pill, ThemeToggle } from './common'
 
@@ -19,7 +21,7 @@ function hasWebGL() {
 
 interface LabCardProps {
   icon: string
-  accent: 'cyan' | 'fuchsia' | 'teal'
+  accent: 'cyan' | 'fuchsia' | 'teal' | 'amber'
   career: string
   careerEn: string
   title: string
@@ -34,8 +36,8 @@ interface LabCardProps {
 }
 
 function LabCard(p: LabCardProps) {
-  const ring = { cyan: 'border-cyan-400/60 bg-cyan-400/10', fuchsia: 'border-fuchsia-400/60 bg-fuchsia-400/10', teal: 'border-teal-400/60 bg-teal-400/10' }[p.accent]
-  const sub = { cyan: 'text-cyan-300', fuchsia: 'text-fuchsia-300', teal: 'text-teal-300' }[p.accent]
+  const ring = { cyan: 'border-cyan-400/60 bg-cyan-400/10', fuchsia: 'border-fuchsia-400/60 bg-fuchsia-400/10', teal: 'border-teal-400/60 bg-teal-400/10', amber: 'border-amber-400/60 bg-amber-400/10' }[p.accent]
+  const sub = { cyan: 'text-cyan-300', fuchsia: 'text-fuchsia-300', teal: 'text-teal-300', amber: 'text-amber-300' }[p.accent]
   return (
     <div className={`flex flex-col rounded-3xl border p-4 ${ring}`}>
       <div className="mb-1 text-3xl">{p.icon}</div>
@@ -79,6 +81,8 @@ export function Landing() {
   const avRestart = useAv((s) => s.restartAll)
   const twinProgress = useTwin((s) => s.progress)
   const twinRestart = useTwin((s) => s.restartAll)
+  const intProgress = useInt((s) => s.progress)
+  const intRestart = useInt((s) => s.restartAll)
   const [nick, setNick] = useState(profile.nickname)
   const [school, setSchool] = useState(profile.school)
   const webgl = hasWebGL()
@@ -93,6 +97,11 @@ export function Landing() {
     saveProfile()
     if (!twinProgress.startedAt) useTwin.setState({ progress: { ...twinProgress, startedAt: Date.now() } })
     setRoute('twin')
+  }
+  const startInt = () => {
+    saveProfile()
+    if (!intProgress.startedAt) useInt.setState({ progress: { ...intProgress, startedAt: Date.now() } })
+    setRoute('integrator')
   }
 
   return (
@@ -140,7 +149,7 @@ export function Landing() {
           </div>
         </section>
 
-        <section className="mb-8 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <section className="mb-8 grid gap-4 md:grid-cols-2">
           <LabCard
             icon="🤖"
             accent="cyan"
@@ -173,6 +182,21 @@ export function Landing() {
             disabled={!webgl}
             onStart={startAv}
             onRestart={() => ask('เริ่มแล็บ AV ใหม่ทั้งหมด? ความคืบหน้าในเครื่องนี้จะถูกล้าง', avRestart)}
+          />
+          <LabCard
+            icon="🧩"
+            accent="amber"
+            career="วิศวกรบูรณาการระบบอัจฉริยะ"
+            careerEn="Intelligent System Integrator"
+            title="Virtual System Integrator Lab: บูรณาการฮาร์ดแวร์"
+            desc="ทำให้ชิ้นส่วนหลายยี่ห้อของหุ่นยนต์ NOVA-1 ทำงานร่วมกัน: จ่ายไฟให้ถูก ตั้งค่าบัสของมอเตอร์และเซนเซอร์ ต่อปุ่มหยุดฉุกเฉิน จนหุ่นโบกมือทักทายเด็ก ๆ ได้ แค่แตะชิ้นส่วนแล้วกดปุ่ม"
+            stages={INT_STAGES}
+            done={intProgress.completed.length}
+            total={INT_MISSIONS.length}
+            started={intProgress.startedAt !== null}
+            disabled={!webgl}
+            onStart={startInt}
+            onRestart={() => ask('เริ่มแล็บบูรณาการระบบใหม่ทั้งหมด? ความคืบหน้าในเครื่องนี้จะถูกล้าง', intRestart)}
           />
           <LabCard
             icon="🪞"
@@ -216,6 +240,7 @@ export function Landing() {
                     onClick={() => {
                       if (c.lab === 'av') startAv()
                       else if (c.lab === 'twin') startTwin()
+                      else if (c.lab === 'integrator') startInt()
                       else {
                         saveProfile()
                         startLab()

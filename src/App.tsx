@@ -11,6 +11,8 @@ const AvLabPage = lazy(() => import('./av/ui/AvLabPage'))
 const AvSummary = lazy(() => import('./av/ui/AvSummary'))
 const TwinLabPage = lazy(() => import('./twin/ui/TwinLabPage'))
 const TwinSummary = lazy(() => import('./twin/ui/TwinSummary'))
+const IntLabPage = lazy(() => import('./integrator/ui/IntLabPage'))
+const IntSummary = lazy(() => import('./integrator/ui/IntSummary'))
 
 class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
   state = { error: null as Error | null }
@@ -85,6 +87,8 @@ export default function App() {
         {route === 'avsummary' && <AvSummary />}
         {route === 'twin' && <TwinLabPage />}
         {route === 'twinsummary' && <TwinSummary />}
+        {route === 'integrator' && <IntLabPage />}
+        {route === 'intsummary' && <IntSummary />}
       </Suspense>
       <PresenterOverlay />
       <Toasts />
