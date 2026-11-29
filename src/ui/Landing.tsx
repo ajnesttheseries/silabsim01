@@ -194,21 +194,6 @@ export function Landing() {
             onRestart={() => ask('เริ่มแล็บ AV ใหม่ทั้งหมด? ความคืบหน้าในเครื่องนี้จะถูกล้าง', avRestart)}
           />
           <LabCard
-            icon="🧩"
-            accent="amber"
-            career="วิศวกรบูรณาการระบบอัจฉริยะ"
-            careerEn="Intelligent System Integrator"
-            title="Virtual System Integrator Lab: บูรณาการฮาร์ดแวร์"
-            desc="ทำให้ชิ้นส่วนหลายยี่ห้อของหุ่นยนต์ NOVA-1 ทำงานร่วมกัน: จ่ายไฟให้ถูก ตั้งค่าบัสของมอเตอร์และเซนเซอร์ ต่อปุ่มหยุดฉุกเฉิน จนหุ่นโบกมือทักทายเด็ก ๆ ได้ แค่แตะชิ้นส่วนแล้วกดปุ่ม"
-            stages={INT_STAGES}
-            done={intProgress.completed.length}
-            total={INT_MISSIONS.length}
-            started={intProgress.startedAt !== null}
-            disabled={!webgl}
-            onStart={startInt}
-            onRestart={() => ask('เริ่มแล็บบูรณาการระบบใหม่ทั้งหมด? ความคืบหน้าในเครื่องนี้จะถูกล้าง', intRestart)}
-          />
-          <LabCard
             icon="🪞"
             accent="teal"
             career="วิศวกรดิจิทัลทวิน"
@@ -222,6 +207,21 @@ export function Landing() {
             disabled={!webgl}
             onStart={startTwin}
             onRestart={() => ask('เริ่มแล็บดิจิทัลทวินใหม่ทั้งหมด? ความคืบหน้าในเครื่องนี้จะถูกล้าง', twinRestart)}
+          />
+          <LabCard
+            icon="🧩"
+            accent="amber"
+            career="วิศวกรบูรณาการระบบอัจฉริยะ"
+            careerEn="Intelligent System Integrator"
+            title="Virtual System Integrator Lab: บูรณาการฮาร์ดแวร์"
+            desc="ทำให้ชิ้นส่วนหลายยี่ห้อของหุ่นยนต์ NOVA-1 ทำงานร่วมกัน: จ่ายไฟให้ถูก ตั้งค่าบัสของมอเตอร์และเซนเซอร์ ต่อปุ่มหยุดฉุกเฉิน จนหุ่นโบกมือทักทายเด็ก ๆ ได้ แค่แตะชิ้นส่วนแล้วกดปุ่ม"
+            stages={INT_STAGES}
+            done={intProgress.completed.length}
+            total={INT_MISSIONS.length}
+            started={intProgress.startedAt !== null}
+            disabled={!webgl}
+            onStart={startInt}
+            onRestart={() => ask('เริ่มแล็บบูรณาการระบบใหม่ทั้งหมด? ความคืบหน้าในเครื่องนี้จะถูกล้าง', intRestart)}
           />
           <LabCard
             wide
