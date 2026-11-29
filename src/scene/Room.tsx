@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import { DESK } from './layout'
+import { SignPlaque, surface, useLightScene } from './sceneTheme'
 import { canvasTexture, signTexture } from './textures'
 
 function matTexture() {
@@ -30,27 +31,29 @@ export function Room() {
   const sign = useMemo(signTexture, [])
   const mat = useMemo(matTexture, [])
   const floorY = DESK.floorY
+  const light = useLightScene()
   return (
     <group>
       {/* floor */}
       <mesh position={[0, floorY, 2]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <planeGeometry args={[26, 22]} />
-        <meshStandardMaterial color="#0a1226" roughness={0.9} />
+        <meshStandardMaterial color={surface(light, '#0a1226', '#d5dbe5')} roughness={0.9} />
       </mesh>
       {/* walls */}
       <mesh position={[0, 0.5, -6.2]} receiveShadow>
         <planeGeometry args={[26, 16]} />
-        <meshStandardMaterial color="#0c1a3a" roughness={0.95} />
+        <meshStandardMaterial color={surface(light, '#0c1a3a', '#eef2f7')} roughness={0.95} />
       </mesh>
       <mesh position={[-12.5, 0.5, 2]} rotation={[0, Math.PI / 2, 0]}>
         <planeGeometry args={[22, 16]} />
-        <meshStandardMaterial color="#0b1633" roughness={0.95} />
+        <meshStandardMaterial color={surface(light, '#0b1633', '#e4e9f0')} roughness={0.95} />
       </mesh>
       <mesh position={[12, 0.5, 2]} rotation={[0, -Math.PI / 2, 0]}>
         <planeGeometry args={[22, 16]} />
-        <meshStandardMaterial color="#0b1633" roughness={0.95} />
+        <meshStandardMaterial color={surface(light, '#0b1633', '#e4e9f0')} roughness={0.95} />
       </mesh>
       {/* sign */}
+      <SignPlaque position={[0, 5.4, -6.17]} size={[11, 1.93]} />
       <mesh position={[0, 5.4, -6.15]}>
         <planeGeometry args={[11, 1.93]} />
         <meshBasicMaterial map={sign} transparent toneMapped={false} />

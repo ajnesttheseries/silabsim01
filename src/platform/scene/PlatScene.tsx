@@ -13,6 +13,7 @@ import { usePlat } from '../store'
 import { usePlatGuideView } from '../ui/guide'
 import { platView } from '../view'
 
+import { bloomThreshold } from '../../scene/sceneTheme'
 import { PLAT_CAMERAS, type V3 } from './cameras'
 
 const POS: Record<DeviceId, V3> = {
@@ -560,7 +561,7 @@ function Content({ quality }: { quality: 'low' | 'mid' | 'high' }) {
       <CameraRig />
       {quality !== 'low' && (
         <EffectComposer multisampling={0}>
-          <Bloom mipmapBlur intensity={quality === 'high' ? 0.9 : 0.6} luminanceThreshold={0.6} luminanceSmoothing={0.25} />
+          <Bloom mipmapBlur intensity={quality === 'high' ? 0.9 : 0.6} luminanceThreshold={bloomThreshold(p === PAL.light, 0.6)} luminanceSmoothing={0.25} />
         </EffectComposer>
       )}
     </>

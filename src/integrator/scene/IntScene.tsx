@@ -1,4 +1,5 @@
 import { CameraControls, Html, Line, PerformanceMonitor } from '@react-three/drei'
+import { bloomThreshold, SceneEnv, SignPlaque, surface, useLightScene } from '../../scene/sceneTheme'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Bloom, EffectComposer } from '@react-three/postprocessing'
 import { useEffect, useMemo, useRef } from 'react'
@@ -61,6 +62,7 @@ function CameraRig() {
 
 /* ---------------- room ---------------- */
 function Room() {
+  const light = useLightScene()
   const sign = useMemo(
     () =>
       canvasTexture('int-sign', 2048, 260, (g, w, h) => {
@@ -82,7 +84,7 @@ function Room() {
     <group>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 1.5]}>
         <planeGeometry args={[14, 10]} />
-        <meshStandardMaterial color="#141b26" roughness={0.95} />
+        <meshStandardMaterial color={surface(light, '#141b26', '#d9dde3')} roughness={0.95} />
       </mesh>
       {/* yellow safety lines around the robot */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.004, 0]} raycast={() => null}>
@@ -91,8 +93,9 @@ function Room() {
       </mesh>
       <mesh position={[0, 2.4, -2.3]}>
         <planeGeometry args={[14, 4.8]} />
-        <meshStandardMaterial color="#1c2533" />
+        <meshStandardMaterial color={surface(light, '#1c2533', '#eef0f3')} />
       </mesh>
+      <SignPlaque position={[0, 3.55, -2.27]} size={[5.2, 0.66]} />
       <mesh position={[0, 3.55, -2.25]}>
         <planeGeometry args={[5.2, 0.66]} />
         <meshBasicMaterial map={sign} transparent toneMapped={false} />
@@ -461,12 +464,10 @@ function DemoBanner() {
 
 /* ---------------- scene ---------------- */
 function Content({ quality }: { quality: 'low' | 'mid' | 'high' }) {
+  const light = useLightScene()
   return (
     <>
-      <color attach="background" args={['#0b1018']} />
-      <fog attach="fog" args={['#0b1018', 10, 24]} />
-      <hemisphereLight args={['#fef3c7', '#1c2533', 1.2]} />
-      <ambientLight intensity={0.5} />
+      <SceneEnv bg="#0b1018" fog={[10, 24]} sky="#fef3c7" ground="#1c2533" hemi={1.2} amb={0.5} />
       <directionalLight position={[2.5, 5, 4]} intensity={1.6} />
       <pointLight position={[0.6, 2.2, 1.6]} intensity={5} distance={5} color="#fffbeb" />
       <Room />
@@ -481,7 +482,7 @@ function Content({ quality }: { quality: 'low' | 'mid' | 'high' }) {
       <CameraRig />
       {quality !== 'low' && (
         <EffectComposer multisampling={0}>
-          <Bloom mipmapBlur intensity={quality === 'high' ? 0.9 : 0.6} luminanceThreshold={0.6} luminanceSmoothing={0.25} />
+          <Bloom mipmapBlur intensity={quality === 'high' ? 0.9 : 0.6} luminanceThreshold={bloomThreshold(light, 0.6)} luminanceSmoothing={0.25} />
         </EffectComposer>
       )}
     </>

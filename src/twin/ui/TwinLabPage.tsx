@@ -80,7 +80,7 @@ function TopBar() {
       <Modal open={menu} onClose={() => setMenu(false)} title="ตั้งค่าและเมนู">
         <div className="space-y-4 text-sm">
           <div>
-            <p className="mb-2 font-semibold">ธีมหน้าจอ (ฉาก 3D มืดเสมอ)</p>
+            <p className="mb-2 font-semibold">ธีมหน้าจอ (ห้อง 3D เปลี่ยนตามด้วย)</p>
             <ThemeToggle withLabel />
           </div>
           <div>

@@ -13,6 +13,7 @@ import { Breadboard, BoardModel } from './models/boards'
 import { DeskFan, Heater, Lamp, Magnifier, Monitor, MultimeterDeco, Plant, PowerSupply, SolderingIron, Walker, WindowCurtain } from './models/modules'
 import { PlacedParts } from './PlacedParts'
 import { Room } from './Room'
+import { bloomThreshold, SceneEnv, useLightScene } from './sceneTheme'
 import { Shelf } from './Shelf'
 
 function CameraRig() {
@@ -124,12 +125,10 @@ function HoverLabel() {
 
 function SceneContent({ quality }: { quality: 'low' | 'mid' | 'high' }) {
   const shadows = quality === 'high'
+  const light = useLightScene()
   return (
     <>
-      <color attach="background" args={['#050b1f']} />
-      <fog attach="fog" args={['#050b1f', 18, 40]} />
-      <hemisphereLight args={['#9cc8ff', '#0b1226', 0.55]} />
-      <ambientLight intensity={0.25} />
+      <SceneEnv bg="#050b1f" fog={[18, 40]} sky="#9cc8ff" ground="#0b1226" hemi={0.55} amb={0.25} />
       <directionalLight
         position={[-4, 10, 6]}
         intensity={1.5}
@@ -166,7 +165,7 @@ function SceneContent({ quality }: { quality: 'low' | 'mid' | 'high' }) {
       <DragController />
       {quality !== 'low' && (
         <EffectComposer multisampling={0}>
-          <Bloom mipmapBlur intensity={quality === 'high' ? 0.9 : 0.7} luminanceThreshold={0.85} luminanceSmoothing={0.2} />
+          <Bloom mipmapBlur intensity={quality === 'high' ? 0.9 : 0.7} luminanceThreshold={bloomThreshold(light, 0.85)} luminanceSmoothing={0.2} />
         </EffectComposer>
       )}
     </>

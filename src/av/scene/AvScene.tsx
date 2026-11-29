@@ -1,4 +1,5 @@
 import { CameraControls, Html, PerformanceMonitor } from '@react-three/drei'
+import { bloomThreshold, SceneEnv, SignPlaque, surface, useLightScene } from '../../scene/sceneTheme'
 import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
 import { Bloom, EffectComposer } from '@react-three/postprocessing'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -56,6 +57,7 @@ function CameraRig() {
 
 /* ---------------- venue ---------------- */
 function Venue() {
+  const light = useLightScene()
   const sign = useMemo(
     () =>
       canvasTexture('av-sign', 2048, 300, (g, w, h) => {
@@ -77,12 +79,13 @@ function Venue() {
     <group>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 7]} receiveShadow>
         <planeGeometry args={[34, 30]} />
-        <meshStandardMaterial color="#070b18" roughness={0.9} />
+        <meshStandardMaterial color={surface(light, '#070b18', '#d4d8e2')} roughness={0.9} />
       </mesh>
       <mesh position={[0, 5, -4.2]}>
         <planeGeometry args={[34, 12]} />
-        <meshStandardMaterial color="#0a0f22" />
+        <meshStandardMaterial color={surface(light, '#0a0f22', '#e8ebf2')} />
       </mesh>
+      <SignPlaque position={[0, 8.6, -4.12]} size={[11, 1.6]} />
       <mesh position={[0, 8.6, -4.1]}>
         <planeGeometry args={[11, 1.6]} />
         <meshBasicMaterial map={sign} transparent toneMapped={false} />
@@ -662,13 +665,11 @@ function GuideBeacons() {
 
 /* ---------------- scene ---------------- */
 function Content({ quality }: { quality: 'low' | 'mid' | 'high' }) {
+  const light = useLightScene()
   return (
     <>
-      <color attach="background" args={['#03050d']} />
-      <fog attach="fog" args={['#03050d', 45, 95]} />
+      <SceneEnv bg="#03050d" fog={[45, 95]} sky="#c7d2fe" ground="#1e1b4b" hemi={1.1} amb={0.45} />
       {/* house / work lights so the venue is readable before any DMX is set */}
-      <hemisphereLight args={['#c7d2fe', '#1e1b4b', 1.1]} />
-      <ambientLight intensity={0.45} />
       <directionalLight position={[4, 14, 16]} intensity={1.4} />
       <directionalLight position={[-6, 8, -2]} intensity={0.5} color="#c4b5fd" />
       <pointLight position={[0, 4, 13]} intensity={14} distance={10} color="#a5b4fc" />
@@ -697,7 +698,7 @@ function Content({ quality }: { quality: 'low' | 'mid' | 'high' }) {
       <CameraRig />
       {quality !== 'low' && (
         <EffectComposer multisampling={0}>
-          <Bloom mipmapBlur intensity={quality === 'high' ? 1.1 : 0.8} luminanceThreshold={0.6} luminanceSmoothing={0.25} />
+          <Bloom mipmapBlur intensity={quality === 'high' ? 1.1 : 0.8} luminanceThreshold={bloomThreshold(light, 0.6)} luminanceSmoothing={0.25} />
         </EffectComposer>
       )}
     </>
