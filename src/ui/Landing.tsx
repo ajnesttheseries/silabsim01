@@ -1,12 +1,14 @@
 import { useState } from 'react'
 import { useAv } from '../av/store'
 import { AV_MISSIONS } from '../av/engine/missions'
-import { AV_STAGES, CAREERS, INT_STAGES, PROGRAM, STAGES, TWIN_STAGES } from '../content'
+import { AV_STAGES, CAREERS, INT_STAGES, PLAT_STAGES, PROGRAM, STAGES, TWIN_STAGES } from '../content'
 import { MISSIONS } from '../engine/missions'
 import { TWIN_MISSIONS } from '../twin/engine/missions'
 import { useTwin } from '../twin/store'
 import { INT_MISSIONS } from '../integrator/engine/missions'
 import { useInt } from '../integrator/store'
+import { PLAT_MISSIONS } from '../platform/engine/missions'
+import { usePlat } from '../platform/store'
 import { useLab } from '../store/lab'
 import { Btn, ByteBot, Pill, ThemeToggle } from './common'
 
@@ -21,7 +23,8 @@ function hasWebGL() {
 
 interface LabCardProps {
   icon: string
-  accent: 'cyan' | 'fuchsia' | 'teal' | 'amber'
+  accent: 'cyan' | 'fuchsia' | 'teal' | 'amber' | 'indigo'
+  wide?: boolean
   career: string
   careerEn: string
   title: string
@@ -36,10 +39,10 @@ interface LabCardProps {
 }
 
 function LabCard(p: LabCardProps) {
-  const ring = { cyan: 'border-cyan-400/60 bg-cyan-400/10', fuchsia: 'border-fuchsia-400/60 bg-fuchsia-400/10', teal: 'border-teal-400/60 bg-teal-400/10', amber: 'border-amber-400/60 bg-amber-400/10' }[p.accent]
-  const sub = { cyan: 'text-cyan-300', fuchsia: 'text-fuchsia-300', teal: 'text-teal-300', amber: 'text-amber-300' }[p.accent]
+  const ring = { cyan: 'border-cyan-400/60 bg-cyan-400/10', fuchsia: 'border-fuchsia-400/60 bg-fuchsia-400/10', teal: 'border-teal-400/60 bg-teal-400/10', amber: 'border-amber-400/60 bg-amber-400/10', indigo: 'border-indigo-400/60 bg-indigo-400/10' }[p.accent]
+  const sub = { cyan: 'text-cyan-300', fuchsia: 'text-fuchsia-300', teal: 'text-teal-300', amber: 'text-amber-300', indigo: 'text-indigo-300' }[p.accent]
   return (
-    <div className={`flex flex-col rounded-3xl border p-4 ${ring}`}>
+    <div className={`flex flex-col rounded-3xl border p-4 ${ring} ${p.wide ? 'md:col-span-2' : ''}`}>
       <div className="mb-1 text-3xl">{p.icon}</div>
       <p className={`text-xs font-semibold ${sub}`}>{p.careerEn}</p>
       <h2 className="text-lg font-extrabold text-white">{p.career}</h2>
@@ -83,6 +86,8 @@ export function Landing() {
   const twinRestart = useTwin((s) => s.restartAll)
   const intProgress = useInt((s) => s.progress)
   const intRestart = useInt((s) => s.restartAll)
+  const platProgress = usePlat((s) => s.progress)
+  const platRestart = usePlat((s) => s.restartAll)
   const [nick, setNick] = useState(profile.nickname)
   const [school, setSchool] = useState(profile.school)
   const webgl = hasWebGL()
@@ -102,6 +107,11 @@ export function Landing() {
     saveProfile()
     if (!intProgress.startedAt) useInt.setState({ progress: { ...intProgress, startedAt: Date.now() } })
     setRoute('integrator')
+  }
+  const startPlat = () => {
+    saveProfile()
+    if (!platProgress.startedAt) usePlat.setState({ progress: { ...platProgress, startedAt: Date.now() } })
+    setRoute('platform')
   }
 
   return (
@@ -213,6 +223,22 @@ export function Landing() {
             onStart={startTwin}
             onRestart={() => ask('เริ่มแล็บดิจิทัลทวินใหม่ทั้งหมด? ความคืบหน้าในเครื่องนี้จะถูกล้าง', twinRestart)}
           />
+          <LabCard
+            wide
+            icon="☁️"
+            accent="indigo"
+            career="วิศวกรแพลตฟอร์มดิจิทัล"
+            careerEn="Digital Platform Engineer"
+            title="Virtual Digital Platform Lab: โครงสร้างพื้นฐานคลาวด์"
+            desc="วันเด็กนี้เด็กทั้งประเทศจะแห่เข้าแอป NOVA Friends เพื่อจองคิวถ่ายรูปกับหุ่น NOVA-1 วางระบบคลาวด์ให้แอปไม่ล่ม: เพิ่มเซิร์ฟเวอร์ ใช้แคชและ CDN ตั้งให้ขยายเครื่องเอง รับมือศูนย์ข้อมูลดับ และไม่เกินงบ แค่แตะชิ้นส่วนแล้วกดปุ่ม"
+            stages={PLAT_STAGES}
+            done={platProgress.completed.length}
+            total={PLAT_MISSIONS.length}
+            started={platProgress.startedAt !== null}
+            disabled={!webgl}
+            onStart={startPlat}
+            onRestart={() => ask('เริ่มแล็บแพลตฟอร์มดิจิทัลใหม่ทั้งหมด? ความคืบหน้าในเครื่องนี้จะถูกล้าง', platRestart)}
+          />
         </section>
 
         <section className="mb-8">
@@ -241,6 +267,7 @@ export function Landing() {
                       if (c.lab === 'av') startAv()
                       else if (c.lab === 'twin') startTwin()
                       else if (c.lab === 'integrator') startInt()
+                      else if (c.lab === 'platform') startPlat()
                       else {
                         saveProfile()
                         startLab()

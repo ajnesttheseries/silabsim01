@@ -38,7 +38,7 @@ export function Quiz({ qs, answers, onAnswer, oneAtATime }: { qs: QuizQuestion[]
   const [idx, setIdx] = useState(Math.max(0, firstOpen))
   const list = oneAtATime ? [idx] : qs.map((_, i) => i)
   return (
-    <div className="space-y-3">
+    <div className="scroll-mt-2 space-y-3" data-quiz>
       {list.map((i) => {
         const q = qs[i]
         const a = answers[i]

@@ -2,6 +2,20 @@ import { useRef, type ReactNode } from 'react'
 
 export type SheetState = 'hidden' | 'peek' | 'half' | 'full'
 
+/**
+ * Guide button "open the mission panel": switch to the mission tab, give the panel the
+ * whole screen on phones, then scroll the quiz into view so it is ready to answer.
+ */
+export function openMissionQuiz(st: { setTab(t: 'mission'): void; setSheet(s: SheetState): void }) {
+  st.setTab('mission')
+  st.setSheet('full')
+  setTimeout(() => {
+    const el = document.querySelector('[data-quiz]')
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    el?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
+  }, 350)
+}
+
 interface Props<T extends string> {
   desktop: boolean
   sheet: SheetState
@@ -17,7 +31,7 @@ interface Props<T extends string> {
   guideCompact?: ReactNode
   /** short status shown on the "show panel" bar while hidden, e.g. "🧭 ขั้น 2/5" */
   hiddenLabel?: string
-  accent: 'cyan' | 'fuchsia' | 'teal' | 'amber'
+  accent: 'cyan' | 'fuchsia' | 'teal' | 'amber' | 'indigo'
   width: string
 }
 
@@ -26,6 +40,7 @@ const ACCENT = {
   fuchsia: { active: 'bg-fuchsia-500/20 text-fuchsia-100', border: 'border-fuchsia-400/30', btn: 'text-fuchsia-100' },
   teal: { active: 'bg-teal-500/20 text-teal-100', border: 'border-teal-400/30', btn: 'text-teal-100' },
   amber: { active: 'bg-amber-500/20 text-amber-100', border: 'border-amber-400/30', btn: 'text-amber-100' },
+  indigo: { active: 'bg-indigo-500/20 text-indigo-100', border: 'border-indigo-400/30', btn: 'text-indigo-100' },
 }
 
 /**

@@ -11,6 +11,8 @@ if (import.meta.env.DEV) {
   void import('./av/store').then((m) => Object.assign(window, { __av: m.useAv }))
   void import('./twin/store').then((m) => Object.assign(window, { __twin: m.useTwin }))
   void import('./integrator/store').then((m) => Object.assign(window, { __int: m.useInt }))
+  void import('./platform/store').then((m) => Object.assign(window, { __plat: m.usePlat }))
+  void import('./platform/ui/guide').then((m) => Object.assign(window, { __platGuide: m.usePlatGuideView }))
 }
 
 createRoot(document.getElementById('root')!).render(

@@ -1,3 +1,4 @@
+import { openMissionQuiz } from './LabSheet'
 import { useEffect, useMemo, useState } from 'react'
 import { create } from 'zustand'
 import { componentName, CATALOG } from '../engine/circuit/catalog'
@@ -137,9 +138,9 @@ function StepAction({ step }: { step: GuideStep }) {
             ✨ สั่งกระพริบ
           </Btn>
         )
-      return <Btn onClick={() => s.setTab('mission')}>📋 เปิดแผงภารกิจ</Btn>
+      return <Btn onClick={() => openMissionQuiz(s)}>📋 เปิดแผงภารกิจ</Btn>
     case 'choose':
-      return <Btn onClick={() => s.setTab('mission')}>📋 เปิดแผงภารกิจ</Btn>
+      return <Btn onClick={() => openMissionQuiz(s)}>📋 เปิดแผงภารกิจ</Btn>
     default:
       return null
   }

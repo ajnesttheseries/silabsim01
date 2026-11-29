@@ -4,8 +4,8 @@
  */
 import type { SupabaseClient } from '@supabase/supabase-js'
 
-export type LabId = 'aiot' | 'av' | 'twin' | 'integrator'
-export const LAB_TH: Record<LabId, string> = { aiot: 'AIoT & สมองกลฝังตัว', av: 'ภาพ เสียง และแสงอัจฉริยะ', twin: 'ดิจิทัลทวิน', integrator: 'บูรณาการระบบอัจฉริยะ' }
+export type LabId = 'aiot' | 'av' | 'twin' | 'integrator' | 'platform'
+export const LAB_TH: Record<LabId, string> = { aiot: 'AIoT & สมองกลฝังตัว', av: 'ภาพ เสียง และแสงอัจฉริยะ', twin: 'ดิจิทัลทวิน', integrator: 'บูรณาการระบบอัจฉริยะ', platform: 'แพลตฟอร์มดิจิทัล' }
 
 export interface ResultRecord {
   id: string

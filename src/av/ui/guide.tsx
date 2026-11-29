@@ -1,3 +1,4 @@
+import { openMissionQuiz } from '../../ui/LabSheet'
 import { useEffect, useMemo, useState } from 'react'
 import { create } from 'zustand'
 import { useLab } from '../../store/lab'
@@ -102,7 +103,7 @@ function Action({ step }: { step: AvGuideStep }) {
         </Btn>
       )
     case 'choose':
-      return <Btn onClick={() => s.setTab('mission')}>📋 เปิดแผงภารกิจ</Btn>
+      return <Btn onClick={() => openMissionQuiz(s)}>📋 เปิดแผงภารกิจ</Btn>
     case 'scene': {
       const which = step.scene!
       return (
@@ -142,7 +143,7 @@ function Action({ step }: { step: AvGuideStep }) {
             ▶ ให้นักร้องซ้อมร้อง
           </Btn>
         )
-      return <Btn onClick={() => s.setTab('mission')}>📋 เปิดแผงภารกิจ</Btn>
+      return <Btn onClick={() => openMissionQuiz(s)}>📋 เปิดแผงภารกิจ</Btn>
     case 'select':
       return step.camera ? <Btn onClick={() => s.setCamera(step.camera!)}>🎥 ไปดู</Btn> : null
     default:

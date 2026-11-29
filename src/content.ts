@@ -28,7 +28,7 @@ export interface Career {
   desc: string
   areas: Area[]
   thisLab?: boolean
-  lab?: 'aiot' | 'av' | 'twin' | 'integrator'
+  lab?: 'aiot' | 'av' | 'twin' | 'integrator' | 'platform'
 }
 
 export const CAREERS: Career[] = [
@@ -96,6 +96,7 @@ export const CAREERS: Career[] = [
       { th: 'ปัญญาประดิษฐ์แพลตฟอร์ม', en: 'Platform AI & Analytics', desc: 'ดึง AI เข้ามาช่วยวิเคราะห์ข้อมูลบนแพลตฟอร์ม เพื่อเข้าใจพฤติกรรมผู้ใช้' },
       { th: 'ความปลอดภัยและการเข้าถึง', en: 'Security & Access Control', desc: 'ดูแลความปลอดภัยไซเบอร์ ป้องกันข้อมูลรั่วไหล ตามมาตรฐานอุตสาหกรรม' },
     ],
+    lab: 'platform',
   },
 ]
 
@@ -110,6 +111,9 @@ export const AV_STAGES = stagesOf('av', ['ระบบไฟ DMX ผสมสี
 export const INT_STAGES = stagesOf('integrator', ['ต่อระบบไฟและฟิวส์ ตั้งค่าบัส CAN ของมอเตอร์ บัส I2C ของเซนเซอร์ ปุ่มหยุดฉุกเฉิน และทดสอบระบบรวม', '', ''])
 /** Digital Twin lab stages = the three areas of the Digital Twin career. */
 export const TWIN_STAGES = stagesOf('twin', ['ติดเซนเซอร์บนหุ่นยนต์ ตั้งอัตราการวัดและช่องสัญญาณ ปรับเทียบ และเฝ้าระวังด้วยแฝดดิจิทัล', '', ''])
+
+/** Digital Platform lab stages = the three areas of the Platform career. */
+export const PLAT_STAGES = stagesOf('platform', ['วางระบบคลาวด์ของแอป ผูกชื่อเว็บ ขยายเซิร์ฟเวอร์ด้วย Load Balancer ใช้แคชและ CDN ตั้ง Autoscaling หลายโซน และสำรองข้อมูล', '', ''])
 
 /** "What you just did = this part of the curriculum" — shown in each mission panel. */
 export interface CurriculumLink {
@@ -156,4 +160,14 @@ export const INT_LINKS: Record<number, CurriculumLink> = {
   4: { area: 0, text: 'บัส I2C เชื่อมเซนเซอร์หลายตัวด้วยสายแค่ 2 เส้น ที่อยู่ต้องไม่ซ้ำ เหมือนบ้านแต่ละหลังต้องมีเลขที่ไม่ซ้ำกัน' },
   5: { area: 2, text: 'ตารางการต่อ (ID 1 = ไหล่ขวา) คือข้อตกลงระหว่างฮาร์ดแวร์กับโปรแกรม ด้าน "บูรณาการซอฟต์แวร์" จะเขียนโปรแกรมที่สั่งทุกส่วนให้ทำงานประสานกัน' },
   6: { area: 1, text: 'ขั้นถัดไป: ด้าน "บูรณาการปัญญาประดิษฐ์" ฝังสมองกลให้ NOVA-1 มองเห็นและตัดสินใจเองได้ เช่น จำหน้าเด็ก ๆ แล้วทักทาย' },
+}
+
+export const PLAT_LINKS: Record<number, CurriculumLink> = {
+  0: { area: 0, text: 'สายแพลตฟอร์มดิจิทัลเรียน 3 ด้าน: โครงสร้างพื้นฐานคลาวด์ → ปัญญาประดิษฐ์แพลตฟอร์ม → ความปลอดภัยและการเข้าถึง แล็บนี้คือด้านแรก' },
+  1: { area: 0, text: 'แอปที่เราใช้ทุกวันไม่ได้อยู่ในมือถือ แต่อยู่บนเครื่องหลายเครื่องในศูนย์ข้อมูล วิศวกรต้องรู้ก่อนว่าแต่ละชิ้นทำหน้าที่อะไร' },
+  2: { area: 0, text: 'ชื่อเว็บ (DNS) เซิร์ฟเวอร์แอป และฐานข้อมูล คือ 3 ชิ้นแรกของ "วางระบบจัดการข้อมูลและคลาวด์"' },
+  3: { area: 0, text: '"รองรับผู้ใช้งานจำนวนมากได้อย่างเสถียร" ตามหลักสูตร: เพิ่มเครื่อง (Scale out) แล้วให้ Load Balancer แบ่งงาน' },
+  4: { area: 0, text: 'แคชและ CDN ลดงานที่ไม่จำเป็น ทำให้ระบบเร็วขึ้นและถูกลง เป็นเทคนิคที่แอปดังทุกแอปใช้' },
+  5: { area: 0, text: 'Autoscaling หลายโซน และการสำรองข้อมูล คือหัวใจของระบบที่ "ไม่ล่ม" แม้มีเหตุไม่คาดคิด และไม่เปลืองเงินช่วงคนน้อย' },
+  6: { area: 2, text: 'ขั้นถัดไป: ด้าน "ความปลอดภัยและการเข้าถึง" ปกป้องข้อมูลการจองของเด็ก ๆ ไม่ให้รั่วไหล และ "ปัญญาประดิษฐ์แพลตฟอร์ม" ใช้ AI ทายว่าคนจะแห่เข้ามาเมื่อไร' },
 }

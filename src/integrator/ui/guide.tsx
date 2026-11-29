@@ -1,3 +1,4 @@
+import { openMissionQuiz } from '../../ui/LabSheet'
 import { useEffect, useMemo, useState } from 'react'
 import { create } from 'zustand'
 import { useLab } from '../../store/lab'
@@ -97,7 +98,7 @@ function Action({ step }: { step: IntGuideStep }) {
         </Btn>
       )
     case 'observe':
-      return <Btn onClick={() => s.setTab('mission')}>📋 เปิดแผงภารกิจ</Btn>
+      return <Btn onClick={() => openMissionQuiz(s)}>📋 เปิดแผงภารกิจ</Btn>
     case 'info':
       return step.panel ? <Btn onClick={() => s.setTab(step.panel!)}>📋 เปิดแผง</Btn> : null
     default:
