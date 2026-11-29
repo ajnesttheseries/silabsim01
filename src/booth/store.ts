@@ -1,0 +1,276 @@
+import { create } from 'zustand'
+import { persist } from 'zustand/middleware'
+import { scoreQuiz } from '../engine/quiz'
+import { saveResult, type ResultRecord } from '../services/results'
+import { sfx } from '../services/sound'
+import { useLab } from '../store/lab'
+import type { SheetState } from '../ui/LabSheet'
+import { BOOTH_FINAL_QUIZ, BOOTH_MINI_QUIZ, BOOTH_MISSIONS, boothObjectives, type BoothCamera, type BoothCtx, type DeviceId } from './engine/missions'
+import { defaultBooth, runSaturday, type BoothCfg } from './engine/booth'
+
+export type BoothTab = 'mission' | 'ai' | 'devices' | 'saturday'
+
+export interface BoothProgress {
+  current: number
+  completed: number[]
+  found: string[]
+  miniAnswers: Array<number | null>
+  tutorial: { seenIntro: boolean }
+  testScore: { score: number; total: number } | null
+  finalAnswers: Array<number | null>
+  hintLevel: Record<number, number>
+  hintsUsed: number
+  guidedUsed: boolean
+  startedAt: number | null
+  finishedAt: number | null
+  resultId: string | null
+}
+
+const freshProgress = (): BoothProgress => ({
+  current: 0,
+  completed: [],
+  found: [],
+  miniAnswers: [null, null, null],
+  tutorial: { seenIntro: false },
+  testScore: null,
+  finalAnswers: BOOTH_FINAL_QUIZ.map(() => null),
+  hintLevel: {},
+  hintsUsed: 0,
+  guidedUsed: false,
+  startedAt: null,
+  finishedAt: null,
+  resultId: null,
+})
+
+export type SaturdayResult = ReturnType<typeof runSaturday>
+
+interface BoothState {
+  cfg: BoothCfg
+  progress: BoothProgress
+  guided: boolean
+  testResults: SaturdayResult | null
+  /** performance.now() when the live replay started, or null */
+  replayAt: number | null
+  /** performance.now() when the last test photo was taken (flash animation), or null */
+  flashAt: number | null
+  selection: DeviceId | null
+  camera: { preset: BoothCamera; nonce: number }
+  panelTab: BoothTab
+  sheet: SheetState
+  showTheory: boolean
+
+  set(p: Partial<BoothCfg>): void
+  runTest(): void
+  loadSolution(mission: number): void
+  select(d: DeviceId | null): void
+  markFound(id: string): void
+  answerMini(i: number, c: number): void
+  answerFinal(i: number, c: number): void
+  tutorialFlag(k: 'seenIntro'): void
+  goMission(i: number): void
+  resetMission(): void
+  useHint(): number
+  setGuided(on: boolean): void
+  setCamera(p: BoothCamera): void
+  setTab(t: BoothTab): void
+  setSheet(s: SheetState): void
+  setTheory(on: boolean): void
+  finishLab(): void
+  saveResult(): Promise<void>
+  restartAll(): void
+}
+
+let uid = Date.now() % 100000
+const newId = (p: string) => `${p}-${(++uid).toString(36)}`
+const toast = (k: 'ok' | 'error' | 'info' | 'warn', t: string) => useLab.getState().toast(k, t)
+/** length of the Saturday replay in the scene (ms) */
+export const REPLAY_MS = 15000
+
+export function boothCtx(s: Pick<BoothState, 'cfg' | 'progress'>): BoothCtx {
+  const p = s.progress
+  return {
+    tutorial: p.tutorial,
+    found: p.found,
+    miniQuizCorrect: scoreQuiz(BOOTH_MINI_QUIZ, p.miniAnswers),
+    cfg: s.cfg,
+    testScore: p.testScore,
+    finalDone: p.finalAnswers.every((a) => a !== null),
+  }
+}
+
+function solutionFor(m: number, cur: BoothCfg): BoothCfg {
+  if (m === 2) return { ...cur, faceAI: true, autoLayout: true }
+  if (m === 3) return { ...cur, faceAI: true, smileShutter: true, flashSync: true }
+  if (m === 4) return { ...cur, fallback: true, coach: true }
+  if (m === 5) return { ...cur, payLink: true, autoDelete: true }
+  return cur
+}
+
+export const useBooth = create<BoothState>()(
+  persist(
+    (set, get) => {
+      const apply = (cfg: BoothCfg) => {
+        set({ cfg })
+        checkMissions()
+      }
+      const checkMissions = () => {
+        const s = get()
+        if (useLab.getState().route !== 'booth') return
+        const m = BOOTH_MISSIONS[s.progress.current]
+        if (!m || s.progress.completed.includes(m.id)) return
+        if (Object.values(boothObjectives(m, boothCtx(s))).every(Boolean)) {
+          set({ progress: { ...s.progress, completed: [...s.progress.completed, m.id], guidedUsed: s.progress.guidedUsed || (s.guided && m.id >= 2 && m.id <= 5) } })
+          sfx.success()
+          toast('ok', `ผ่านภารกิจ "${m.title}" แล้ว เก่งมาก! 🎉`)
+        }
+      }
+
+      return {
+        cfg: defaultBooth(),
+        progress: freshProgress(),
+        guided: true,
+        testResults: null,
+        replayAt: null,
+        flashAt: null,
+        selection: null,
+        camera: { preset: 'overview', nonce: 0 },
+        panelTab: 'mission',
+        sheet: 'half',
+        showTheory: false,
+
+        set: (p) => {
+          if (p.smileShutter || p.flashSync) set({ flashAt: performance.now() })
+          apply({ ...get().cfg, ...p })
+          sfx.click()
+        },
+        runTest: () => {
+          const s = get()
+          const r = runSaturday(s.cfg)
+          set({ testResults: r, replayAt: performance.now(), progress: { ...s.progress, testScore: { score: r.score, total: r.total } } })
+          if (r.score >= r.total) sfx.success()
+          else sfx.error()
+          checkMissions()
+        },
+        loadSolution: (m) => {
+          apply(solutionFor(m, get().cfg))
+          toast('info', 'ตั้งค่าตามเฉลยให้แล้ว ลองดูว่าแต่ละค่าตั้งไว้อย่างไร')
+        },
+        select: (selection) => {
+          set({ selection })
+          if (!selection) return
+          sfx.select()
+          get().markFound(selection)
+        },
+        markFound: (id) => {
+          const p = get().progress
+          if (!p.found.includes(id)) set({ progress: { ...p, found: [...p.found, id] } })
+          checkMissions()
+        },
+        answerMini: (i, c) => {
+          const p = get().progress
+          const miniAnswers = [...p.miniAnswers]
+          miniAnswers[i] = c
+          set({ progress: { ...p, miniAnswers } })
+          if (BOOTH_MINI_QUIZ[i].answer === c) sfx.correct()
+          else sfx.error()
+          checkMissions()
+        },
+        answerFinal: (i, c) => {
+          const p = get().progress
+          if (p.finalAnswers[i] !== null) return
+          const finalAnswers = [...p.finalAnswers]
+          finalAnswers[i] = c
+          set({ progress: { ...p, finalAnswers } })
+          if (BOOTH_FINAL_QUIZ[i].answer === c) sfx.correct()
+          else sfx.error()
+          checkMissions()
+        },
+        tutorialFlag: (k) => {
+          const p = get().progress
+          set({ progress: { ...p, tutorial: { ...p.tutorial, [k]: true } } })
+          checkMissions()
+        },
+        goMission: (i) => {
+          const p = get().progress
+          if (i > 0 && !p.completed.includes(i - 1)) {
+            toast('info', 'ภารกิจนี้ยังล็อกอยู่ ผ่านภารกิจก่อนหน้าก่อนนะ')
+            return
+          }
+          set({ progress: { ...p, current: i }, panelTab: 'mission', showTheory: false, selection: null, replayAt: null })
+          sfx.click()
+          checkMissions()
+        },
+        resetMission: () => {
+          const p = get().progress
+          const m = p.current
+          const back: Partial<BoothCfg> =
+            m === 2 ? { faceAI: false, autoLayout: false } : m === 3 ? { smileShutter: false, flashSync: false } : m === 4 ? { fallback: false, coach: false } : m === 5 ? { payLink: false, autoDelete: false } : {}
+          const extra: Partial<BoothProgress> = m === 1 ? { found: [], miniAnswers: [null, null, null] } : m === 5 ? { testScore: null } : m === 6 ? { finalAnswers: BOOTH_FINAL_QUIZ.map(() => null) } : {}
+          set({ progress: { ...p, ...extra, completed: p.completed.filter((x) => x !== m) }, testResults: m === 5 ? null : get().testResults, replayAt: null })
+          apply({ ...get().cfg, ...back })
+          toast('info', 'เริ่มภารกิจนี้ใหม่แล้ว')
+        },
+        useHint: () => {
+          const p = get().progress
+          const lvl = Math.min(3, (p.hintLevel[p.current] ?? 0) + 1)
+          set({ progress: { ...p, hintLevel: { ...p.hintLevel, [p.current]: lvl }, hintsUsed: p.hintsUsed + 1 } })
+          return lvl
+        },
+        setGuided: (guided) => {
+          set({ guided })
+          sfx.click()
+        },
+        setCamera: (preset) => set({ camera: { preset, nonce: get().camera.nonce + 1 } }),
+        setTab: (panelTab) => set({ panelTab }),
+        setSheet: (sheet) => set({ sheet }),
+        setTheory: (showTheory) => set({ showTheory }),
+        finishLab: () => {
+          const p = get().progress
+          set({ progress: { ...p, finishedAt: p.finishedAt ?? Date.now(), resultId: p.resultId ?? newId('bores') } })
+          useLab.getState().setRoute('boothsummary')
+          void get().saveResult()
+        },
+        saveResult: async () => {
+          const s = get()
+          const p = s.progress
+          const id = p.resultId ?? newId('bores')
+          if (!p.resultId) set({ progress: { ...p, resultId: id } })
+          const end = p.finishedAt ?? Date.now()
+          const profile = useLab.getState().profile
+          const rec: ResultRecord = {
+            id,
+            lab: 'booth',
+            nickname: profile.nickname || 'ไม่ระบุชื่อ',
+            school: profile.school,
+            startedAt: p.startedAt ?? end,
+            finishedAt: end,
+            durationS: Math.round((end - (p.startedAt ?? end)) / 1000),
+            quizScore: p.finalAnswers.every((a) => a !== null) ? scoreQuiz(BOOTH_FINAL_QUIZ, p.finalAnswers) : null,
+            quizTotal: BOOTH_FINAL_QUIZ.length,
+            missionsPassed: [...p.completed].sort(),
+            challenge: 'saturday',
+            autoScore: p.testScore?.score ?? null,
+            hintsUsed: p.hintsUsed,
+            guided: p.guidedUsed,
+          }
+          const r = await saveResult(rec)
+          toast(r.local ? 'ok' : 'error', r.remote === 'ok' ? 'บันทึกผลแล้ว (ในเครื่องและบนฐานข้อมูล)' : r.remote === 'error' ? `บันทึกในเครื่องแล้ว แต่ส่งขึ้นฐานข้อมูลไม่สำเร็จ: ${r.error}` : 'บันทึกผลในเครื่องนี้แล้ว')
+        },
+        restartAll: () => {
+          set({ progress: freshProgress(), testResults: null, selection: null, replayAt: null, flashAt: null })
+          apply(defaultBooth())
+        },
+      }
+    },
+    {
+      name: 'booth-lab-state-v1',
+      version: 1,
+      partialize: (s) => ({ cfg: s.cfg, progress: s.progress, guided: s.guided }),
+      merge: (persisted, current) => {
+        const p = (persisted ?? {}) as Partial<BoothState>
+        const cfg = { ...defaultBooth(), ...(p.cfg ?? {}) }
+        return { ...current, ...p, cfg, progress: { ...freshProgress(), ...(p.progress ?? {}) } }
+      },
+    },
+  ),
+)

@@ -15,6 +15,8 @@ import { STREAM_MISSIONS } from '../stream/engine/missions'
 import { useStream } from '../stream/store'
 import { SCAN_MISSIONS } from '../scan/engine/missions'
 import { useScan } from '../scan/store'
+import { BOOTH_MISSIONS } from '../booth/engine/missions'
+import { useBooth } from '../booth/store'
 import { useLab } from '../store/lab'
 import { Btn, ByteBot, Pill, ThemeToggle } from './common'
 
@@ -120,6 +122,8 @@ export function Landing() {
   const streamRestart = useStream((s) => s.restartAll)
   const scanProgress = useScan((s) => s.progress)
   const scanRestart = useScan((s) => s.restartAll)
+  const boothProgress = useBooth((s) => s.progress)
+  const boothRestart = useBooth((s) => s.restartAll)
   const [nick, setNick] = useState(profile.nickname)
   const [school, setSchool] = useState(profile.school)
   const webgl = hasWebGL()
@@ -159,6 +163,11 @@ export function Landing() {
     saveProfile()
     if (!scanProgress.startedAt) useScan.setState({ progress: { ...scanProgress, startedAt: Date.now() } })
     setRoute('scan')
+  }
+  const startBooth = () => {
+    saveProfile()
+    if (!boothProgress.startedAt) useBooth.setState({ progress: { ...boothProgress, startedAt: Date.now() } })
+    setRoute('booth')
   }
 
   return (
@@ -296,6 +305,15 @@ export function Landing() {
             disabled={!webgl}
             onStart={startInt}
             onRestart={() => ask('เริ่มแล็บบูรณาการระบบใหม่ทั้งหมด? ความคืบหน้าในเครื่องนี้จะถูกล้าง', intRestart)}
+            stage2={{
+              title: 'ตู้ถ่ายรูปสติกเกอร์ AI: บูรณาการปัญญาประดิษฐ์',
+              desc: 'ต่อกล่อง AI เข้ากับตู้ถ่ายรูปในห้าง ให้หาหน้า นับคน เลือกกรอบ รอทุกคนยิ้มแล้วยิงแฟลช ทำทางสำรองเมื่อ AI ไม่แน่ใจ ต่อระบบจ่ายเงิน QR และดูแลรูปลูกค้าตาม PDPA',
+              started: boothProgress.startedAt !== null,
+              done: boothProgress.completed.length,
+              total: BOOTH_MISSIONS.length,
+              onStart: startBooth,
+              onRestart: () => ask('เริ่มด่าน 2 ของแล็บบูรณาการระบบใหม่ทั้งหมด? ความคืบหน้าในเครื่องนี้จะถูกล้าง', boothRestart),
+            }}
           />
           <LabCard
             wide

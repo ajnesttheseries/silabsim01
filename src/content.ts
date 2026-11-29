@@ -113,7 +113,9 @@ export const AV_STAGES = stagesOf('av', ['ระบบไฟ DMX ผสมสี
 /** AV stage 2 (Sensing & AI) uses the same stage list */
 export const AV_STAGES2 = AV_STAGES
 /** System Integrator lab stages = the three areas of the Integrator career. */
-export const INT_STAGES = stagesOf('integrator', ['ต่อระบบไฟและฟิวส์ ตั้งค่าบัส CAN ของมอเตอร์ บัส I2C ของเซนเซอร์ ปุ่มหยุดฉุกเฉิน และทดสอบระบบรวม', '', ''])
+export const INT_STAGES = stagesOf('integrator', ['ต่อระบบไฟและฟิวส์ ตั้งค่าบัส CAN ของมอเตอร์ บัส I2C ของเซนเซอร์ ปุ่มหยุดฉุกเฉิน และทดสอบระบบรวม', 'ตู้ถ่ายรูปสติกเกอร์ AI: ต่อ AI หาหน้าและจับรอยยิ้มเข้ากับกล้อง แฟลช จอ ระบบจ่ายเงิน และทำทางสำรองเมื่อ AI ไม่แน่ใจ', ''], 2)
+/** System Integrator stage 2 (AI Integration) uses the same stage list */
+export const INT_STAGES2 = INT_STAGES
 /** Digital Twin lab stages = the three areas of the Digital Twin career. */
 export const TWIN_STAGES = stagesOf('twin', ['ติดเซนเซอร์บนหุ่นยนต์ ตั้งอัตราการวัดและช่องสัญญาณ ปรับเทียบ และเฝ้าระวังด้วยแฝดดิจิทัล', 'สแกนรองเท้าจริงเป็นโมเดล 3D ด้วยรูปถ่ายจากมือถือ จัดแสงและฉาก ย่อขนาดให้มือถือเปิดลื่น และวางด้วย AR ขนาดเท่าของจริง', ''], 2)
 /** Digital Twin stage 2 (3D Modeling) uses the same stage list */
@@ -200,6 +202,17 @@ export const SCAN_LINKS: Record<number, CurriculumLink> = {
   4: { area: 1, text: 'โมเดลที่ดีต้องเบาพอใช้งานจริงบนอุปกรณ์ทั่วไป วิศวกรต้องชั่งน้ำหนักระหว่างความละเอียดกับความเร็ว' },
   5: { area: 1, text: 'ขนาดจริงและ AR ทำให้แฝด 3D ใช้งานในโลกจริงได้ เป็นสะพานไปสู่การจำลองและควบคุม' },
   6: { area: 2, text: 'ขั้นถัดไป: ด้าน "จำลองและควบคุม" ใช้โมเดล 3D ที่ต่อข้อมูลเซนเซอร์แล้ว ทดสอบสถานการณ์และควบคุมของจริงผ่านแฝด' },
+}
+
+/** System Integrator stage 2 (AI Integration): the AI photo booth */
+export const BOOTH_LINKS: Record<number, CurriculumLink> = {
+  0: { area: 1, text: 'ด่านที่ 2 ของสายบูรณาการระบบคือ "บูรณาการปัญญาประดิษฐ์": ฝังสมองกลลงไปในระบบ ให้เครื่องจักรเริ่มคิดและตัดสินใจเองได้' },
+  1: { area: 1, text: 'กล่อง AI คือ "สมองกล" ส่วนกล้อง แฟลช จอ และเครื่องพิมพ์คือฮาร์ดแวร์ที่ต้องต่อเข้าด้วยกันแบบด่านที่ 1' },
+  2: { area: 1, text: 'ผลของ AI ต้องกลายเป็นเงื่อนไขที่สั่งงานระบบได้ นี่คือหัวใจของการบูรณาการ AI' },
+  3: { area: 1, text: 'สัญญาณทริกเกอร์ที่สั่งอุปกรณ์หลายชิ้นพร้อมกัน ใช้ทั้งในตู้ถ่ายรูป สายการผลิต และหุ่นยนต์' },
+  4: { area: 1, text: 'ระบบที่มี AI ต้องออกแบบให้ทำงานต่อได้เมื่อ AI ไม่แน่ใจ และบอกผู้ใช้ตรง ๆ' },
+  5: { area: 2, text: 'การต่อระบบจ่ายเงินและเซิร์ฟเวอร์ คือก้าวแรกของด้าน "บูรณาการซอฟต์แวร์": ให้ทุกส่วนทำงานประสานกันได้อย่างลงตัว' },
+  6: { area: 2, text: 'ขั้นถัดไป: ด้าน "บูรณาการซอฟต์แวร์" เขียนโปรแกรมควบคุมทั้งระบบ ตั้งแต่ตู้ในห้างไปจนถึงแอปที่เจ้าของร้านใช้ดูยอดขาย' },
 }
 
 export const PLAT_LINKS: Record<number, CurriculumLink> = {

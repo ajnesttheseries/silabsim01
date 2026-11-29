@@ -21,6 +21,8 @@ const StreamLabPage = lazy(() => import('./stream/ui/StreamLabPage'))
 const StreamSummary = lazy(() => import('./stream/ui/StreamSummary'))
 const ScanLabPage = lazy(() => import('./scan/ui/ScanLabPage'))
 const ScanSummary = lazy(() => import('./scan/ui/ScanSummary'))
+const BoothLabPage = lazy(() => import('./booth/ui/BoothLabPage'))
+const BoothSummary = lazy(() => import('./booth/ui/BoothSummary'))
 
 class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
   state = { error: null as Error | null }
@@ -105,6 +107,8 @@ export default function App() {
         {route === 'streamsummary' && <StreamSummary />}
         {route === 'scan' && <ScanLabPage />}
         {route === 'scansummary' && <ScanSummary />}
+        {route === 'booth' && <BoothLabPage />}
+        {route === 'boothsummary' && <BoothSummary />}
       </Suspense>
       <PresenterOverlay />
       <Toasts />
