@@ -18,6 +18,7 @@ import { PLAT_CAMERAS, type V3 } from './cameras'
 const POS: Record<DeviceId, V3> = {
   users: [-3.3, 0.9, 0],
   dns: [-2.2, 1.55, 0.5],
+  shield: [-1.65, 0.85, 0.85],
   lb: [-1.1, 1.05, 0],
   servers: [1.0, 1.05, 0],
   db: [3.3, 0.55, 0],
@@ -53,34 +54,42 @@ function CameraRig() {
 }
 
 /* ---------------- room ---------------- */
+/** The room follows the app theme: a dark ops room, or a bright daytime office. */
+const PAL = {
+  dark: { bg: '#070a18', floor: '#0e1224', grid1: '#1e2a5a', grid2: '#161d3d', wall: '#111633', title: '#e0e7ff', sub: '#c7d2fe', glow: '#818cf8', sky: '#e0e7ff', ground: '#111633', hemi: 1.15, amb: 0.45, flow: '#a5b4fc' },
+  light: { bg: '#eef2ff', floor: '#e2e8f0', grid1: '#a5b4fc', grid2: '#cbd5e1', wall: '#f8fafc', title: '#312e81', sub: '#4338ca', glow: 'rgba(0,0,0,0)', sky: '#ffffff', ground: '#cbd5e1', hemi: 1.5, amb: 0.7, flow: '#4f46e5' },
+}
+const usePal = () => PAL[useLab((s) => s.theme) === 'light' ? 'light' : 'dark']
+
 function Room() {
+  const p = usePal()
   const sign = useMemo(
     () =>
-      canvasTexture('plat-sign', 2048, 260, (g, w, h) => {
+      canvasTexture(`plat-sign-${p.title}`, 2048, 260, (g, w, h) => {
         g.textAlign = 'center'
         g.textBaseline = 'middle'
-        g.shadowColor = '#818cf8'
+        g.shadowColor = p.glow
         g.shadowBlur = 30
-        g.fillStyle = '#e0e7ff'
+        g.fillStyle = p.title
         g.font = `800 112px ${FONT}`
         g.fillText('Cloud Control Room — NOVA Friends', w / 2, h * 0.42)
         g.shadowBlur = 10
         g.font = `600 52px ${FONT}`
-        g.fillStyle = '#c7d2fe'
+        g.fillStyle = p.sub
         g.fillText('ห้องควบคุมคลาวด์ของแอปวันเด็ก', w / 2, h * 0.84)
       }),
-    [],
+    [p],
   )
   return (
     <group>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0.3, 0, 1.5]}>
         <planeGeometry args={[16, 10]} />
-        <meshStandardMaterial color="#0e1224" roughness={0.95} />
+        <meshStandardMaterial color={p.floor} roughness={0.95} />
       </mesh>
-      <gridHelper args={[16, 32, '#1e2a5a', '#161d3d']} position={[0.3, 0.003, 1.5]} />
+      <gridHelper key={p.grid1} args={[16, 32, p.grid1, p.grid2]} position={[0.3, 0.003, 1.5]} />
       <mesh position={[0.3, 2.5, -2.35]}>
         <planeGeometry args={[16, 5]} />
-        <meshStandardMaterial color="#111633" />
+        <meshStandardMaterial color={p.wall} />
       </mesh>
       <mesh position={[0.4, 4.05, -2.3]}>
         <planeGeometry args={[5.6, 0.71]} />
@@ -135,6 +144,57 @@ function Dns() {
         <planeGeometry args={[1.0, 0.28]} />
         <meshBasicMaterial map={labelTexture('nova-friends.app', { w: 512, h: 144, bg: on ? '#065f46' : '#334155' })} transparent toneMapped={false} />
       </mesh>
+    </group>
+  )
+}
+
+/** HTTPS + WAF: a shield emblem in front of the gate. Red bots gather by the users during an attack. */
+function Shield() {
+  const waf = usePlat((s) => s.cfg.waf)
+  const https = usePlat((s) => s.cfg.https)
+  const face = useRef<THREE.MeshStandardMaterial>(null)
+  const bots = useRef<THREE.Group>(null)
+  useFrame(({ clock }) => {
+    const v = platView(usePlat.getState(), performance.now())
+    const hit = v.attack && !waf
+    if (face.current) {
+      face.current.emissive.set(hit ? '#ef4444' : waf ? '#6366f1' : '#000')
+      face.current.emissiveIntensity = hit ? 0.6 + Math.sin(clock.elapsedTime * 8) * 0.3 : waf ? (v.attack ? 1.1 : 0.7) : 0
+    }
+    if (bots.current) {
+      bots.current.visible = v.attack
+      bots.current.children.forEach((b, i) => {
+        // with the WAF on the bots bounce off the shield; without it they stream past
+        const u = (clock.elapsedTime * 0.5 + i / 10) % 1
+        const x = waf ? POS.users[0] + 0.4 + Math.abs(Math.sin(u * Math.PI)) * (POS.shield[0] - POS.users[0] - 0.6) : POS.users[0] + 0.4 + u * (POS.lb[0] - POS.users[0])
+        b.position.set(x, 0.55 + ((i * 37) % 5) * 0.12, 0.75 + ((i * 53) % 4) * 0.1)
+      })
+    }
+  })
+  return (
+    <group>
+      <group position={POS.shield}>
+        <mesh position={[0, -0.4, 0]} raycast={() => null}>
+          <cylinderGeometry args={[0.025, 0.025, 0.8, 8]} />
+          <meshStandardMaterial color="#64748b" />
+        </mesh>
+        <mesh raycast={() => null}>
+          <cylinderGeometry args={[0.3, 0.3, 0.06, 6]} />
+          <meshStandardMaterial ref={face} color={waf ? '#818cf8' : '#475569'} transparent opacity={waf ? 0.95 : 0.7} />
+        </mesh>
+        <mesh position={[0, 0.5, 0]} raycast={() => null}>
+          <planeGeometry args={[1.05, 0.24]} />
+          <meshBasicMaterial map={labelTexture(`${https ? '🔒 HTTPS' : 'HTTPS ปิด'} · ${waf ? '🛡️ WAF' : 'WAF ปิด'}`, { w: 512, h: 112, bg: https && waf ? '#3730a3' : '#334155' })} transparent toneMapped={false} />
+        </mesh>
+      </group>
+      <group ref={bots} visible={false}>
+        {Array.from({ length: 10 }, (_, i) => (
+          <mesh key={i} raycast={() => null}>
+            <boxGeometry args={[0.09, 0.09, 0.09]} />
+            <meshBasicMaterial color="#ef4444" toneMapped={false} />
+          </mesh>
+        ))}
+      </group>
     </group>
   )
 }
@@ -223,6 +283,7 @@ function Data() {
   const cache = usePlat((s) => s.cfg.cache)
   const linked = usePlat((s) => s.cfg.dbLinked)
   const backup = usePlat((s) => s.cfg.backup)
+  const locked = usePlat((s) => s.cfg.dbPrivate)
   useFrame(() => {
     const v = platView(usePlat.getState(), performance.now())
     if (db.current) {
@@ -242,6 +303,12 @@ function Data() {
           <meshBasicMaterial color="#94a3b8" />
         </mesh>
       ))}
+      {locked && (
+        <mesh position={[POS.db[0], 0.5, POS.db[2]]} raycast={() => null}>
+          <cylinderGeometry args={[0.6, 0.6, 1.15, 6, 1, true]} />
+          <meshBasicMaterial color="#2dd4bf" wireframe transparent opacity={0.55} toneMapped={false} />
+        </mesh>
+      )}
       <mesh position={POS.cache} raycast={() => null}>
         <boxGeometry args={[0.28, 0.28, 0.28]} />
         <meshStandardMaterial color={cache ? '#facc15' : '#3f3f46'} emissive={cache ? '#eab308' : '#000'} emissiveIntensity={cache ? 0.7 : 0} />
@@ -252,7 +319,7 @@ function Data() {
       </mesh>
       <mesh position={[POS.db[0], 1.3, POS.db[2]]} raycast={() => null}>
         <planeGeometry args={[0.9, 0.22]} />
-        <meshBasicMaterial map={labelTexture('ฐานข้อมูล', { w: 384, h: 96, bg: '#1e293b' })} transparent toneMapped={false} />
+        <meshBasicMaterial map={labelTexture(locked ? 'ฐานข้อมูล 🔒' : 'ฐานข้อมูล', { w: 384, h: 96, bg: locked ? '#115e59' : '#1e293b' })} transparent toneMapped={false} />
       </mesh>
     </group>
   )
@@ -315,7 +382,7 @@ function Flow() {
       o.scale.setScalar(i < active ? 1 : 0.0001)
       o.updateMatrix()
       m.setMatrixAt(i, o.matrix)
-      m.setColorAt(i, col.set(failed ? '#ef4444' : '#a5b4fc'))
+      m.setColorAt(i, col.set(failed ? '#ef4444' : PAL[useLab.getState().theme === 'light' ? 'light' : 'dark'].flow))
     }
     m.instanceMatrix.needsUpdate = true
     if (m.instanceColor) m.instanceColor.needsUpdate = true
@@ -404,7 +471,7 @@ function Screen() {
       tile(270, 196, 'คำขอล้มเหลว', `${Math.round(v.errors * 100)}%`, v.errors > 0.01 ? '#ef4444' : '#86efac')
       const r = s.testResults
       tile(512, 196, 'ค่าคลาวด์ทั้งวัน', r ? `${r.cost.toLocaleString()} ฿` : '—', r && r.cost > BUDGET ? '#ef4444' : '#86efac')
-      tile(754, 196, 'ผลจำลองวันเด็ก', r ? `${r.score}/${r.total}` : '—', r?.score === 4 ? '#86efac' : '#fbbf24')
+      tile(754, 196, 'ผลจำลองวันเด็ก', r ? `${r.score}/${r.total}` : '—', r && r.score === r.total ? '#86efac' : '#fbbf24')
       // day chart: traffic (indigo) and errors (red)
       if (r) {
         const x0 = 28
@@ -470,16 +537,18 @@ function Screen() {
 
 /* ---------------- scene ---------------- */
 function Content({ quality }: { quality: 'low' | 'mid' | 'high' }) {
+  const p = usePal()
   return (
     <>
-      <color attach="background" args={['#070a18']} />
-      <fog attach="fog" args={['#070a18', 12, 28]} />
-      <hemisphereLight args={['#e0e7ff', '#111633', 1.15]} />
-      <ambientLight intensity={0.45} />
+      <color attach="background" args={[p.bg]} />
+      <fog attach="fog" args={[p.bg, 12, 28]} />
+      <hemisphereLight args={[p.sky, p.ground, p.hemi]} />
+      <ambientLight intensity={p.amb} />
       <directionalLight position={[2, 6, 5]} intensity={1.4} />
       <Room />
       <Users />
       <Dns />
+      <Shield />
       <Gate />
       <Servers />
       <Data />

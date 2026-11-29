@@ -66,7 +66,7 @@ export function PlatMissionPanel() {
   const done = p.completed.includes(m.id)
   const next = PLAT_MISSIONS[m.id + 1]
   const level = p.hintLevel[m.id] ?? 0
-  const hasSolution = m.id >= 2 && m.id <= 5
+  const hasSolution = m.id >= 2 && m.id <= 6
   return (
     <div className="space-y-3">
       <div className="flex gap-1 overflow-x-auto scroll-thin pb-1">
@@ -79,14 +79,14 @@ export function PlatMissionPanel() {
               onClick={() => s.goMission(x.id)}
               className={`min-h-11 shrink-0 rounded-xl border px-2 text-xs font-semibold ${p.current === x.id ? 'border-indigo-300 bg-indigo-500/25 text-white' : d ? 'border-emerald-400/50 bg-emerald-500/15 text-emerald-100' : unlocked ? 'border-white/15 text-slate-200' : 'border-white/5 text-slate-500'}`}
             >
-              {d ? '✅' : unlocked ? '🔓' : '🔒'} {x.id === 6 ? 'สุดท้าย' : x.id}. {x.short}
+              {d ? '✅' : unlocked ? '🔓' : '🔒'} {x.id === 7 ? 'สุดท้าย' : x.id}. {x.short}
             </button>
           )
         })}
       </div>
       <div>
         <p className="text-xs font-semibold text-indigo-300">
-          {m.id === 6 ? 'ภารกิจสุดท้าย' : `ภารกิจที่ ${m.id}`} · ประมาณ {m.minutes} นาที
+          {m.id === 7 ? 'ภารกิจสุดท้าย' : `ภารกิจที่ ${m.id}`} · ประมาณ {m.minutes} นาที
         </p>
         <h2 className="presenter-xl text-xl font-extrabold text-white">{m.title}</h2>
         <p className="mt-1 text-sm text-slate-300">{m.intro}</p>
@@ -106,7 +106,7 @@ export function PlatMissionPanel() {
           </Btn>
         )}
       </Section>
-      {m.id >= 2 && m.id <= 4 && <LiveStatus />}
+      {m.id >= 2 && m.id <= 5 && <LiveStatus />}
       <CurriculumCard career="platform" link={PLAT_LINKS[m.id]} done={done} />
       <PlatGuidePanelSection />
       {m.id === 1 && (
@@ -127,9 +127,9 @@ export function PlatMissionPanel() {
           </Section>
         </>
       )}
-      {m.id === 5 && <DayResults />}
-      {m.id === 6 && (
-        <Section title="แบบทดสอบ 5 ข้อ">
+      {m.id === 6 && <DayResults />}
+      {m.id === 7 && (
+        <Section title={`แบบทดสอบ ${PLAT_FINAL_QUIZ.length} ข้อ`}>
           <Quiz qs={PLAT_FINAL_QUIZ} answers={p.finalAnswers} onAnswer={s.answerFinal} oneAtATime />
           {p.finalAnswers.every((a) => a !== null) && (
             <div className="mt-3 rounded-xl bg-emerald-900/40 p-3 text-center">
@@ -190,6 +190,7 @@ export function PlatBuildPanel() {
     <div className="space-y-2">
       <p className="text-sm text-slate-300">แตะชิ้นส่วนในฉากก็ตั้งค่าได้เหมือนกัน</p>
       <DeviceControls d="dns" mission={mission} />
+      {mission >= 5 && <DeviceControls d="shield" mission={mission} />}
       <DeviceControls d="db" mission={mission} />
       <DeviceControls d="lb" mission={mission} />
       <DeviceControls d="servers" mission={Math.min(4, mission)} />
@@ -223,7 +224,7 @@ function DayResults() {
   const run = usePlat((s) => s.runTest)
   const show = r ?? live
   return (
-    <Section title="จำลองวันเด็ก 09:00–21:00 (4 ข้อ)" right={<Btn variant="primary" onClick={run}>▶ จำลองวันเด็กทั้งวัน</Btn>}>
+    <Section title={`จำลองวันเด็ก 09:00–21:00 (${show.total} ข้อ)`} right={<Btn variant="primary" onClick={run}>▶ จำลองวันเด็กทั้งวัน</Btn>}>
       {score && (
         <p className="mb-2 text-sm font-bold">
           ผลล่าสุด: <span className={score.score >= score.total ? 'text-emerald-300' : 'text-amber-300'}>{score.score}/{score.total}</span> · ค่าคลาวด์ {show.cost.toLocaleString()} / {BUDGET.toLocaleString()} บาท
@@ -245,12 +246,12 @@ function DayResults() {
 
 export function PlatDayPanel() {
   const mission = usePlat((s) => s.progress.current)
-  if (mission < 5) return <Locked at={5} />
+  if (mission < 6) return <Locked at={6} />
   return (
     <div className="space-y-2">
       <DeviceControls d="servers" mission={mission} />
       <p className="text-xs text-slate-400">
-        ราคา: เซิร์ฟเวอร์ {PRICE.serverHour} บาท/เครื่อง/ชม. · ฐานข้อมูล {PRICE.db} · Load Balancer {PRICE.lb} · แคช {PRICE.cache} · CDN {PRICE.cdn} · สำรองข้อมูล {PRICE.backup} บาท/วัน
+        ราคา: เซิร์ฟเวอร์ {PRICE.serverHour} บาท/เครื่อง/ชม. · ฐานข้อมูล {PRICE.db} · Load Balancer {PRICE.lb} · แคช {PRICE.cache} · CDN {PRICE.cdn} · WAF {PRICE.waf} · สำรองข้อมูล {PRICE.backup} บาท/วัน
       </p>
       <DayResults />
     </div>

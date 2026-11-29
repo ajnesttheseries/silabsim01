@@ -30,7 +30,7 @@ export default function PlatSummary() {
     duration: `${fmtDuration(duration)} นาที`,
     topLine: 'Virtual Digital Platform Lab · ด่านที่ 1 โครงสร้างพื้นฐานคลาวด์ (Cloud Infrastructure)',
     title: 'ใบประกาศนักวิศวกรแพลตฟอร์มดิจิทัลฝึกหัด',
-    lines: ['ได้ลงมือวางระบบคลาวด์ของแอป NOVA Friends ขยายเซิร์ฟเวอร์ ใช้แคชและ CDN', 'ตั้ง Autoscaling หลายโซน และสำรองข้อมูล จนแอปรับคนทั้งประเทศได้ในวันเด็ก'],
+    lines: ['ได้ลงมือวางระบบคลาวด์ของแอป NOVA Friends ขยายเซิร์ฟเวอร์ ใช้แคชและ CDN ป้องกันบอทและแฮกเกอร์', 'ตั้ง Autoscaling หลายโซน และสำรองข้อมูล จนแอปรับคนทั้งประเทศได้ในวันเด็ก'],
     careerLine: 'สาย Digital Platform Engineer',
     accent: '#818cf8',
   }
@@ -83,7 +83,7 @@ export default function PlatSummary() {
           <ul className="grid gap-1 text-sm sm:grid-cols-2">
             {PLAT_MISSIONS.map((m) => (
               <li key={m.id}>
-                {p.completed.includes(m.id) ? '✅' : '⬜'} {m.id === 6 ? 'สุดท้าย' : m.id}. {m.title}
+                {p.completed.includes(m.id) ? '✅' : '⬜'} {m.id === 7 ? 'สุดท้าย' : m.id}. {m.title}
               </li>
             ))}
           </ul>
@@ -109,7 +109,7 @@ export default function PlatSummary() {
         <section className="mb-6">
           <h2 className="mb-2 text-lg font-bold text-indigo-100">ทักษะนี้คือส่วนหนึ่งของสายแพลตฟอร์มดิจิทัลในหลักสูตร {PROGRAM.short}</h2>
           <p className="mb-3 text-sm text-slate-300">
-            Load Balancer, Scale out, แคช, CDN, Autoscaling, ระบบหลายโซน และการสำรองข้อมูล คือพื้นฐานของ <b>วิศวกรแพลตฟอร์มดิจิทัล</b> ใน{PROGRAM.nameTh} {PROGRAM.faculty} ซึ่งยังมีสายอาชีพอื่นให้ลองอีก:
+            Load Balancer, Scale out, แคช, CDN, ความปลอดภัยไซเบอร์ (HTTPS ไฟร์วอลล์ WAF), Autoscaling, ระบบหลายโซน และการสำรองข้อมูล คือพื้นฐานของ <b>วิศวกรแพลตฟอร์มดิจิทัล</b> ใน{PROGRAM.nameTh} {PROGRAM.faculty} ซึ่งยังมีสายอาชีพอื่นให้ลองอีก:
           </p>
           <div className="grid gap-2 sm:grid-cols-2">
             {CAREERS.filter((c) => c.id !== 'platform').map((c) => (

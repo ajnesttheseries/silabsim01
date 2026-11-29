@@ -73,6 +73,24 @@ function Action({ step }: { step: PlatGuideStep }) {
           🌏 เปิด CDN
         </Btn>
       )
+    case 'https':
+      return (
+        <Btn variant="primary" onClick={() => s.set({ https: true })}>
+          🔒 เปิด HTTPS
+        </Btn>
+      )
+    case 'waf':
+      return (
+        <Btn variant="primary" onClick={() => s.set({ waf: true })}>
+          🛡️ เปิด WAF
+        </Btn>
+      )
+    case 'dbPrivate':
+      return (
+        <Btn variant="primary" onClick={() => s.set({ dbPrivate: true })}>
+          🔒 ตั้งไฟร์วอลล์ฐานข้อมูล
+        </Btn>
+      )
     case 'autoscale':
       return (
         <Btn variant="primary" onClick={() => s.setAutoscale(true)}>

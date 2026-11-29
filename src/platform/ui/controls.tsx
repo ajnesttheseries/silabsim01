@@ -55,15 +55,35 @@ export function DeviceControls({ d, mission }: { d: DeviceId; mission: number })
   if (d === 'lb') return mission >= 3 ? <Row label="ตัวกระจายงาน (Load Balancer)" ok={c.lb}><Toggle on={c.lb} onSet={(v) => s.set({ lb: v })} yes="เปิด" no="ปิด" /></Row> : null
   if (d === 'db')
     return mission >= 2 ? (
-      <Row label="ต่อแอปกับฐานข้อมูล" ok={c.dbLinked}>
-        <Toggle on={c.dbLinked} onSet={(v) => s.set({ dbLinked: v })} yes="ต่อฐานข้อมูล" no="ยังไม่ต่อ" />
-      </Row>
+      <>
+        <Row label="ต่อแอปกับฐานข้อมูล" ok={c.dbLinked}>
+          <Toggle on={c.dbLinked} onSet={(v) => s.set({ dbLinked: v })} yes="ต่อฐานข้อมูล" no="ยังไม่ต่อ" />
+        </Row>
+        {mission >= 5 && (
+          <Row label="ไฟร์วอลล์: ใครเข้าฐานข้อมูลได้บ้าง" ok={c.dbPrivate}>
+            <Toggle on={c.dbPrivate} onSet={(v) => s.set({ dbPrivate: v })} yes="🔒 เฉพาะเซิร์ฟเวอร์แอป" no="เปิดสู่อินเทอร์เน็ต" />
+          </Row>
+        )}
+      </>
     ) : null
+  if (d === 'shield')
+    return mission >= 5 ? (
+      <>
+        <Row label="HTTPS: เข้ารหัสข้อมูลระหว่างมือถือกับแอป" ok={c.https}>
+          <Toggle on={c.https} onSet={(v) => s.set({ https: v })} yes="🔒 เปิด HTTPS" no="ปิด" />
+        </Row>
+        <Row label="WAF: กรองบอทและคำขอโจมตี (60 บาท/วัน)" ok={c.waf}>
+          <Toggle on={c.waf} onSet={(v) => s.set({ waf: v })} yes="🛡️ เปิด WAF" no="ปิด" />
+        </Row>
+      </>
+    ) : (
+      <p className="text-sm text-slate-300">🔒 ใช้งานได้ในภารกิจที่ 5</p>
+    )
   if (d === 'cache') return mission >= 4 ? <Row label="แคช: ตอบคำถามที่ถามบ่อยแทนฐานข้อมูล" ok={c.cache}><Toggle on={c.cache} onSet={(v) => s.set({ cache: v })} yes="เปิดแคช" no="ปิด" /></Row> : null
   if (d === 'cdn') return mission >= 4 ? <Row label="CDN: ส่งรูปและคลิปจากเครื่องใกล้ผู้ใช้" ok={c.cdn}><Toggle on={c.cdn} onSet={(v) => s.set({ cdn: v })} yes="เปิด CDN" no="ปิด" /></Row> : null
-  if (d === 'backup') return mission >= 5 ? <Row label="สำรองข้อมูลทุกคืน" ok={c.backup}><Toggle on={c.backup} onSet={(v) => s.set({ backup: v })} yes="เปิดสำรอง" no="ปิด" /></Row> : null
+  if (d === 'backup') return mission >= 6 ? <Row label="สำรองข้อมูลทุกคืน" ok={c.backup}><Toggle on={c.backup} onSet={(v) => s.set({ backup: v })} yes="เปิดสำรอง" no="ปิด" /></Row> : null
   if (d === 'monitor')
-    return mission >= 5 ? (
+    return mission >= 6 ? (
       <Btn variant="primary" onClick={s.runTest}>
         ▶ จำลองวันเด็กทั้งวัน
       </Btn>
@@ -73,7 +93,7 @@ export function DeviceControls({ d, mission }: { d: DeviceId; mission: number })
     const need = serversFor(c, PEAK_RPS, 0.75)
     return (
       <>
-        {(mission < 5 || !c.autoscale) && (
+        {(mission < 6 || !c.autoscale) && (
           <Row label={`จำนวนเซิร์ฟเวอร์ (ช่วงพีคต้องการราว ${need} เครื่อง)`} ok={c.lb && c.servers >= need && (mission < 4 || c.servers <= 5)}>
             <Stepper value={c.servers} onSet={s.setServers} min={1} max={MAX_SERVERS} />
             {c.servers !== need && (
@@ -83,7 +103,7 @@ export function DeviceControls({ d, mission }: { d: DeviceId; mission: number })
             )}
           </Row>
         )}
-        {mission >= 5 && (
+        {mission >= 6 && (
           <>
             <Row label="Autoscaling: เพิ่ม-ลดเครื่องเองตามจำนวนคน" ok={c.autoscale}>
               <Toggle on={c.autoscale} onSet={s.setAutoscale} yes="เปิด" no="ปิด (จำนวนคงที่)" />

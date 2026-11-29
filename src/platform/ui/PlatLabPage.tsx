@@ -78,7 +78,7 @@ function TopBar() {
       <Modal open={menu} onClose={() => setMenu(false)} title="ตั้งค่าและเมนู">
         <div className="space-y-4 text-sm">
           <div>
-            <p className="mb-2 font-semibold">ธีมหน้าจอ (ฉาก 3D มืดเสมอ)</p>
+            <p className="mb-2 font-semibold">ธีมหน้าจอ (ห้องควบคุม 3D เปลี่ยนตามด้วย)</p>
             <ThemeToggle withLabel />
           </div>
           <div>
@@ -259,7 +259,7 @@ function Intro() {
       </div>
       <p className="mb-2 text-lg font-bold text-white">สวัสดี{nickname ? ` ${nickname}` : ''}! วันเด็กนี้คนจะแห่เข้าแอป</p>
       <p className="text-sm text-slate-300">
-        แอป <b>NOVA Friends</b> เปิดให้เด็กทั้งประเทศจองคิวถ่ายรูปกับหุ่น NOVA-1 วันปกติมีคนเข้าไม่กี่ร้อยคน แต่วันเด็กจะพุ่งเป็นหลายพันคนต่อวินาที วันนี้น้องคือ <b className="text-indigo-200">วิศวกรแพลตฟอร์มดิจิทัล</b> (Digital Platform Engineer) ที่ต้องวางระบบคลาวด์ให้แอปไม่ล่ม และไม่เกินงบ
+        แอป <b>NOVA Friends</b> เปิดให้เด็กทั้งประเทศจองคิวถ่ายรูปกับหุ่น NOVA-1 วันปกติมีคนเข้าไม่กี่ร้อยคน แต่วันเด็กจะพุ่งเป็นหลายพันคนต่อวินาที วันนี้น้องคือ <b className="text-indigo-200">วิศวกรแพลตฟอร์มดิจิทัล</b> (Digital Platform Engineer) ที่ต้องวางระบบคลาวด์ให้แอปไม่ล่ม ปลอดภัยจากบอทและแฮกเกอร์ และไม่เกินงบ
       </p>
     </div>,
     <div key="1" className="space-y-2">

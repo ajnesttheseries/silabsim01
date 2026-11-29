@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { defaultCloud, loadAt, NORMAL_RPS, PEAK_RPS, runDayTest, serversFor, solutionCloud, trafficAt, type CloudCfg } from './cloud'
+import { BUDGET, defaultCloud, loadAt, NORMAL_RPS, PEAK_RPS, runDayTest, serversFor, solutionCloud, trafficAt, type CloudCfg } from './cloud'
 import { platGuide, platGuideSteps, PLAT_MISSIONS, platObjectives, type PlatCtx } from './missions'
 
 const sol = (p: Partial<CloudCfg> = {}): CloudCfg => ({ ...solutionCloud(), ...p })
+const cp = (c: CloudCfg, id: string) => runDayTest(c).checkpoints.find((x) => x.id === id)!
 
 describe('capacity model', () => {
   it('the app is offline until the domain and database are connected', () => {
@@ -36,10 +37,11 @@ describe('capacity model', () => {
 })
 
 describe("Children's Day test", () => {
-  it('the reference platform passes 4/4 within budget', () => {
+  it('the reference platform passes 5/5 within budget', () => {
     const r = runDayTest(sol())
     expect(r.checkpoints.filter((c) => !c.pass).map((c) => `${c.id}: ${c.note}`)).toEqual([])
-    expect(r.cost).toBeLessThanOrEqual(1600)
+    expect(r.total).toBe(5)
+    expect(r.cost).toBeLessThanOrEqual(BUDGET)
   })
   it('fixed servers handle the day but blow the budget', () => {
     const r = runDayTest(sol({ autoscale: false, servers: 5 }))
@@ -47,15 +49,22 @@ describe("Children's Day test", () => {
     expect(r.checkpoints.find((c) => c.id === 'cost')!.pass).toBe(false)
   })
   it('autoscaling too late (90% target) or capped too low cannot catch the noon spike', () => {
-    expect(runDayTest(sol({ asTarget: 0.9 })).checkpoints[0].pass).toBe(false)
-    expect(runDayTest(sol({ asMax: 3 })).checkpoints[0].pass).toBe(false)
+    expect(cp(sol({ asTarget: 0.9 }), 'peak').pass).toBe(false)
+    expect(cp(sol({ asMax: 3 }), 'peak').pass).toBe(false)
   })
   it('one zone means a full outage; no cache chokes the database; no backup loses the bookings', () => {
-    expect(runDayTest(sol({ zones: 1 })).checkpoints[1].pass).toBe(false)
-    const noCache = runDayTest(sol({ cache: false })).checkpoints[0]
+    expect(cp(sol({ zones: 1 }), 'zone').pass).toBe(false)
+    const noCache = cp(sol({ cache: false }), 'peak')
     expect(noCache.pass).toBe(false)
     expect(noCache.note).toContain('ฐานข้อมูล')
-    expect(runDayTest(sol({ backup: false })).checkpoints[3].pass).toBe(false)
+    expect(cp(sol({ backup: false }), 'backup').pass).toBe(false)
+  })
+  it('each missing protection fails the security checkpoint with its own reason', () => {
+    expect(cp(sol({ waf: false }), 'security').note).toContain('บอท')
+    expect(cp(sol({ dbPrivate: false }), 'security').note).toContain('ฐานข้อมูล')
+    expect(cp(sol({ https: false }), 'security').note).toContain('HTTPS')
+    // the bots only hit during their half hour: the noon peak still counts as fine
+    expect(cp(sol({ waf: false }), 'peak').pass).toBe(true)
   })
   it('the out-of-the-box platform fails the day', () => {
     expect(runDayTest(defaultCloud()).score).toBeLessThanOrEqual(1)
@@ -70,6 +79,7 @@ describe('missions and guide', () => {
     cfg,
     normal: loadAt(cfg, NORMAL_RPS, cfg.servers),
     peak: loadAt(cfg, PEAK_RPS, cfg.servers),
+    attack: loadAt(cfg, PEAK_RPS, cfg.servers, true),
     testCheckpoints: [],
     testScore: null,
     finalDone: false,
@@ -84,13 +94,25 @@ describe('missions and guide', () => {
     const m4 = { ...m3, cache: true, cdn: true, servers: 5 }
     expect(Object.values(platObjectives(PLAT_MISSIONS[4], ctx(m4))).every(Boolean)).toBe(true)
   })
+  it('a bot attack takes the mission-4 platform down; more servers do not help, the WAF does', () => {
+    const m4 = { ...defaultCloud(), dns: true, dbLinked: true, lb: true, cache: true, cdn: true, servers: 5 }
+    expect(loadAt(m4, PEAK_RPS, 5, true).errors).toBeGreaterThan(0.3)
+    expect(loadAt({ ...m4, servers: 12 }, PEAK_RPS, 12, true).errors).toBeGreaterThan(0)
+    expect(loadAt({ ...m4, waf: true }, PEAK_RPS, 5, true).errors).toBe(0)
+    const m5 = { ...m4, https: true, dbPrivate: true, waf: true }
+    expect(Object.values(platObjectives(PLAT_MISSIONS[5], ctx(m4))).some(Boolean)).toBe(false)
+    expect(Object.values(platObjectives(PLAT_MISSIONS[5], ctx(m5))).every(Boolean)).toBe(true)
+    expect(platGuide(5, ctx(m4)).note).toContain('WAF')
+  })
   it('the guide warns when servers are added without a load balancer', () => {
     const g = platGuide(3, ctx({ ...defaultCloud(), dns: true, dbLinked: true, servers: 6 }))
     expect(g.current?.id).toBe('lb')
     expect(g.note).toContain('ตัวกระจายงาน')
   })
-  it('every mission has guided steps; the challenge takes 4 steps', () => {
+  it('every mission has guided steps; security takes 3 steps and the challenge 4', () => {
     for (const m of PLAT_MISSIONS) expect(platGuideSteps(m.id).length).toBeGreaterThan(0)
-    expect(platGuideSteps(5)).toHaveLength(4)
+    expect(PLAT_MISSIONS.map((m) => m.id)).toEqual([0, 1, 2, 3, 4, 5, 6, 7])
+    expect(platGuideSteps(5)).toHaveLength(3)
+    expect(platGuideSteps(6)).toHaveLength(4)
   })
 })

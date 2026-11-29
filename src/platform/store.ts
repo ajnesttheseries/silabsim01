@@ -97,6 +97,7 @@ export function platCtx(s: Pick<PlatState, 'cfg' | 'progress' | 'testLive'>): Pl
     cfg: s.cfg,
     normal: loadAt(s.cfg, NORMAL_RPS, s.cfg.servers),
     peak: loadAt(s.cfg, PEAK_RPS, s.cfg.servers),
+    attack: loadAt(s.cfg, PEAK_RPS, s.cfg.servers, true),
     testCheckpoints: s.testLive.checkpoints.map((c) => c.pass),
     testScore: p.testScore,
     finalDone: p.finalAnswers.every((a) => a !== null),
@@ -108,7 +109,8 @@ function solutionFor(m: number, cur: CloudCfg): CloudCfg {
   if (m === 2) return { ...cur, dns: true, dbLinked: true }
   if (m === 3) return { ...cur, lb: true, servers: 8 }
   if (m === 4) return { ...cur, cache: true, cdn: true, servers: 5 }
-  if (m === 5) return { ...cur, autoscale: true, asMin: s.asMin, asMax: s.asMax, asTarget: s.asTarget, zones: 2, backup: true }
+  if (m === 5) return { ...cur, https: true, dbPrivate: true, waf: true }
+  if (m === 6) return { ...cur, autoscale: true, asMin: s.asMin, asMax: s.asMax, asTarget: s.asTarget, zones: 2, backup: true }
   return cur
 }
 
@@ -125,7 +127,7 @@ export const usePlat = create<PlatState>()(
         const m = PLAT_MISSIONS[s.progress.current]
         if (!m || s.progress.completed.includes(m.id)) return
         if (Object.values(platObjectives(m, platCtx(s))).every(Boolean)) {
-          set({ progress: { ...s.progress, completed: [...s.progress.completed, m.id], guidedUsed: s.progress.guidedUsed || (s.guided && m.id >= 2 && m.id <= 5) } })
+          set({ progress: { ...s.progress, completed: [...s.progress.completed, m.id], guidedUsed: s.progress.guidedUsed || (s.guided && m.id >= 2 && m.id <= 6) } })
           sfx.success()
           toast('ok', `ผ่านภารกิจ "${m.title}" แล้ว เก่งมาก! 🎉`)
         }
@@ -221,9 +223,9 @@ export const usePlat = create<PlatState>()(
           const d = defaultCloud()
           const c = get().cfg
           const back: Partial<CloudCfg> =
-            m === 2 ? { dns: d.dns, dbLinked: d.dbLinked } : m === 3 ? { lb: d.lb, servers: d.servers } : m === 4 ? { cache: d.cache, cdn: d.cdn, servers: 8 } : m === 5 ? { autoscale: d.autoscale, asMin: d.asMin, asMax: d.asMax, asTarget: d.asTarget, zones: d.zones, backup: d.backup } : {}
-          const extra: Partial<PlatProgress> = m === 1 ? { found: [], miniAnswers: [null, null, null] } : m === 5 ? { testScore: null } : m === 6 ? { finalAnswers: PLAT_FINAL_QUIZ.map(() => null) } : {}
-          set({ progress: { ...p, ...extra, completed: p.completed.filter((x) => x !== m) }, testResults: m === 5 ? null : get().testResults, replayAt: null })
+            m === 2 ? { dns: d.dns, dbLinked: d.dbLinked } : m === 3 ? { lb: d.lb, servers: d.servers } : m === 4 ? { cache: d.cache, cdn: d.cdn, servers: 8 } : m === 5 ? { https: d.https, dbPrivate: d.dbPrivate, waf: d.waf } : m === 6 ? { autoscale: d.autoscale, asMin: d.asMin, asMax: d.asMax, asTarget: d.asTarget, zones: d.zones, backup: d.backup } : {}
+          const extra: Partial<PlatProgress> = m === 1 ? { found: [], miniAnswers: [null, null, null] } : m === 6 ? { testScore: null } : m === 7 ? { finalAnswers: PLAT_FINAL_QUIZ.map(() => null) } : {}
+          set({ progress: { ...p, ...extra, completed: p.completed.filter((x) => x !== m) }, testResults: m === 6 ? null : get().testResults, replayAt: null })
           apply({ ...c, ...back })
           toast('info', 'เริ่มภารกิจนี้ใหม่แล้ว')
         },
@@ -280,8 +282,9 @@ export const usePlat = create<PlatState>()(
       }
     },
     {
-      name: 'plat-lab-state-v1',
-      version: 1,
+      // v2: the cyber security mission was inserted as mission 5, so v1 progress no longer lines up
+      name: 'plat-lab-state-v2',
+      version: 2,
       partialize: (s) => ({ cfg: s.cfg, progress: s.progress, guided: s.guided }),
       merge: (persisted, current) => {
         const p = (persisted ?? {}) as Partial<PlatState>
