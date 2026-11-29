@@ -109,7 +109,9 @@ export const STAGES = stagesOf('aiot', ['ต่อวงจร LED ติดเ�
 /** AIoT stage 2 (Edge AI) uses the same stage list */
 export const AIOT_STAGES2 = STAGES
 /** AV lab stages = the three areas of the AV career. */
-export const AV_STAGES = stagesOf('av', ['ระบบไฟ DMX ผสมสีแสง ระบบเสียงเวที ปราบเสียงหอน จอ LED และโชว์/นิทรรศการอัตโนมัติ', '', ''])
+export const AV_STAGES = stagesOf('av', ['ระบบไฟ DMX ผสมสีแสง ระบบเสียงเวที ปราบเสียงหอน จอ LED และโชว์/นิทรรศการอัตโนมัติ', 'ห้องไลฟ์สตรีมเมอร์: เซนเซอร์แสงปรับไฟเอง AI ตัดเสียงรบกวน กล้อง AI ตามหน้า เบลอฉากหลัง และปรับความชัดตามเน็ต', ''], 2)
+/** AV stage 2 (Sensing & AI) uses the same stage list */
+export const AV_STAGES2 = AV_STAGES
 /** System Integrator lab stages = the three areas of the Integrator career. */
 export const INT_STAGES = stagesOf('integrator', ['ต่อระบบไฟและฟิวส์ ตั้งค่าบัส CAN ของมอเตอร์ บัส I2C ของเซนเซอร์ ปุ่มหยุดฉุกเฉิน และทดสอบระบบรวม', '', ''])
 /** Digital Twin lab stages = the three areas of the Digital Twin career. */
@@ -174,6 +176,17 @@ export const VOICE_LINKS: Record<number, CurriculumLink> = {
   4: { area: 1, text: 'การตั้งความมั่นใจคือการชั่งน้ำหนักระหว่าง "ไม่พลาดคำสั่ง" กับ "ไม่ตื่นมั่ว" ซึ่งวิศวกรต้องตัดสินใจทุกครั้งที่นำ AI ไปใช้จริง' },
   5: { area: 1, text: '"ประมวลผลได้ทันทีโดยไม่ต้องส่งขึ้นคลาวด์" ตามหลักสูตรทุกคำ: เร็ว ใช้ได้แม้เน็ตล่ม และเป็นส่วนตัว' },
   6: { area: 2, text: 'ขั้นถัดไป: ด้าน "ระบบควบคุมและคลาวด์" เชื่อมโคมไฟและอุปกรณ์ทั้งบ้านเข้ากับคลาวด์ ควบคุมจากระยะไกลได้' },
+}
+
+/** AV stage 2 (Sensing & AI): the streamer room */
+export const STREAM_LINKS: Record<number, CurriculumLink> = {
+  0: { area: 1, text: 'ด่านที่ 2 ของสาย AV คือ "เซนเซอร์และปัญญาประดิษฐ์": ใช้เซนเซอร์ตรวจจับสภาพแสง เสียง และการเคลื่อนไหว แล้วให้ระบบปรับการทำงานเอง' },
+  1: { area: 1, text: 'กล้อง ไมโครโฟน ไฟ และคอมพิวเตอร์ไลฟ์ คืออุปกรณ์ AV ที่วันนี้มีเซนเซอร์และ AI คอยช่วย' },
+  2: { area: 1, text: '"ใช้เซนเซอร์ตรวจจับสภาพแสง" แล้วปรับไฟเอง ตามหลักสูตรทุกคำ' },
+  3: { area: 1, text: 'AI แยกเสียงคนออกจากเสียงรบกวน และระบบที่ตรวจจับเสียงพูดเพื่อลดเพลง คือ AV ยุคใหม่ที่ใช้ทั้งในไลฟ์ ห้องประชุม และรายการวิทยุ' },
+  4: { area: 1, text: 'AI ที่ตรวจจับการเคลื่อนไหวและแยกคนออกจากฉากหลัง ใช้ในกล้องห้องประชุม สตูดิโอข่าว และงานอีเวนต์' },
+  5: { area: 1, text: 'ระบบที่ "ปรับการทำงานตามเงื่อนไข" เองทั้งแสง เสียง ภาพ และเครือข่าย คือเป้าหมายของด้านนี้' },
+  6: { area: 2, text: 'ขั้นถัดไป: ด้าน "การจำลองและประเมินระบบ" ออกแบบห้องไลฟ์และสตูดิโอในคอมพิวเตอร์ แล้วทดสอบก่อนสร้างจริง' },
 }
 
 export const PLAT_LINKS: Record<number, CurriculumLink> = {

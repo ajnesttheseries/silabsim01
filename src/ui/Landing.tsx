@@ -11,6 +11,8 @@ import { PLAT_MISSIONS } from '../platform/engine/missions'
 import { usePlat } from '../platform/store'
 import { VOICE_MISSIONS } from '../voice/engine/missions'
 import { useVoice } from '../voice/store'
+import { STREAM_MISSIONS } from '../stream/engine/missions'
+import { useStream } from '../stream/store'
 import { useLab } from '../store/lab'
 import { Btn, ByteBot, Pill, ThemeToggle } from './common'
 
@@ -112,6 +114,8 @@ export function Landing() {
   const platRestart = usePlat((s) => s.restartAll)
   const voiceProgress = useVoice((s) => s.progress)
   const voiceRestart = useVoice((s) => s.restartAll)
+  const streamProgress = useStream((s) => s.progress)
+  const streamRestart = useStream((s) => s.restartAll)
   const [nick, setNick] = useState(profile.nickname)
   const [school, setSchool] = useState(profile.school)
   const webgl = hasWebGL()
@@ -141,6 +145,11 @@ export function Landing() {
     saveProfile()
     if (!voiceProgress.startedAt) useVoice.setState({ progress: { ...voiceProgress, startedAt: Date.now() } })
     setRoute('voice')
+  }
+  const startStream = () => {
+    saveProfile()
+    if (!streamProgress.startedAt) useStream.setState({ progress: { ...streamProgress, startedAt: Date.now() } })
+    setRoute('stream')
   }
 
   return (
@@ -230,6 +239,15 @@ export function Landing() {
             disabled={!webgl}
             onStart={startAv}
             onRestart={() => ask('เริ่มแล็บ AV ใหม่ทั้งหมด? ความคืบหน้าในเครื่องนี้จะถูกล้าง', avRestart)}
+            stage2={{
+              title: 'ห้องไลฟ์สตรีมเมอร์: เซนเซอร์และปัญญาประดิษฐ์',
+              desc: 'ช่วยมายด์ไลฟ์ 1 ชั่วโมง ให้เซนเซอร์แสงปรับไฟเอง AI ตัดเสียงรบกวน กล้อง AI ตามหน้า เบลอฉากหลังกันข้อมูลส่วนตัวหลุด และไลฟ์ไม่ค้างแม้เน็ตช้า ดูภาพที่คนดูเห็นบนจอโฮโลแกรม',
+              started: streamProgress.startedAt !== null,
+              done: streamProgress.completed.length,
+              total: STREAM_MISSIONS.length,
+              onStart: startStream,
+              onRestart: () => ask('เริ่มด่าน 2 ของแล็บ AV ใหม่ทั้งหมด? ความคืบหน้าในเครื่องนี้จะถูกล้าง', streamRestart),
+            }}
           />
           <LabCard
             icon="🪞"
