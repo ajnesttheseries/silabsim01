@@ -13,6 +13,8 @@ import { VOICE_MISSIONS } from '../voice/engine/missions'
 import { useVoice } from '../voice/store'
 import { STREAM_MISSIONS } from '../stream/engine/missions'
 import { useStream } from '../stream/store'
+import { SCAN_MISSIONS } from '../scan/engine/missions'
+import { useScan } from '../scan/store'
 import { useLab } from '../store/lab'
 import { Btn, ByteBot, Pill, ThemeToggle } from './common'
 
@@ -116,6 +118,8 @@ export function Landing() {
   const voiceRestart = useVoice((s) => s.restartAll)
   const streamProgress = useStream((s) => s.progress)
   const streamRestart = useStream((s) => s.restartAll)
+  const scanProgress = useScan((s) => s.progress)
+  const scanRestart = useScan((s) => s.restartAll)
   const [nick, setNick] = useState(profile.nickname)
   const [school, setSchool] = useState(profile.school)
   const webgl = hasWebGL()
@@ -150,6 +154,11 @@ export function Landing() {
     saveProfile()
     if (!streamProgress.startedAt) useStream.setState({ progress: { ...streamProgress, startedAt: Date.now() } })
     setRoute('stream')
+  }
+  const startScan = () => {
+    saveProfile()
+    if (!scanProgress.startedAt) useScan.setState({ progress: { ...scanProgress, startedAt: Date.now() } })
+    setRoute('scan')
   }
 
   return (
@@ -263,6 +272,15 @@ export function Landing() {
             disabled={!webgl}
             onStart={startTwin}
             onRestart={() => ask('เริ่มแล็บดิจิทัลทวินใหม่ทั้งหมด? ความคืบหน้าในเครื่องนี้จะถูกล้าง', twinRestart)}
+            stage2={{
+              title: 'สแกนรองเท้าเป็นโมเดล 3D: สร้างโมเดล 3 มิติ',
+              desc: 'ถ่ายรูปรองเท้าผ้าใบรอบตัวด้วยมือถือ ให้ AI สร้างเป็นโมเดล 3D ดูรูโหว่และข้อบกพร่องบนโฮโลแกรม แล้วขึ้นร้านออนไลน์ให้ลูกค้าหมุนดูและวางด้วย AR ขนาดเท่าของจริง',
+              started: scanProgress.startedAt !== null,
+              done: scanProgress.completed.length,
+              total: SCAN_MISSIONS.length,
+              onStart: startScan,
+              onRestart: () => ask('เริ่มด่าน 2 ของแล็บดิจิทัลทวินใหม่ทั้งหมด? ความคืบหน้าในเครื่องนี้จะถูกล้าง', scanRestart),
+            }}
           />
           <LabCard
             icon="🧩"

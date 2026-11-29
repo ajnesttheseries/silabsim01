@@ -17,6 +17,8 @@ if (import.meta.env.DEV) {
   void import('./voice/ui/guide').then((m) => Object.assign(window, { __voiceGuide: m.useVoiceGuideView }))
   void import('./stream/store').then((m) => Object.assign(window, { __stream: m.useStream }))
   void import('./stream/ui/guide').then((m) => Object.assign(window, { __streamGuide: m.useStreamGuideView }))
+  void import('./scan/store').then((m) => Object.assign(window, { __scan: m.useScan }))
+  void import('./scan/ui/guide').then((m) => Object.assign(window, { __scanGuide: m.useScanGuideView }))
 }
 
 createRoot(document.getElementById('root')!).render(

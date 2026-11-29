@@ -19,6 +19,8 @@ const VoiceLabPage = lazy(() => import('./voice/ui/VoiceLabPage'))
 const VoiceSummary = lazy(() => import('./voice/ui/VoiceSummary'))
 const StreamLabPage = lazy(() => import('./stream/ui/StreamLabPage'))
 const StreamSummary = lazy(() => import('./stream/ui/StreamSummary'))
+const ScanLabPage = lazy(() => import('./scan/ui/ScanLabPage'))
+const ScanSummary = lazy(() => import('./scan/ui/ScanSummary'))
 
 class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
   state = { error: null as Error | null }
@@ -101,6 +103,8 @@ export default function App() {
         {route === 'voicesummary' && <VoiceSummary />}
         {route === 'stream' && <StreamLabPage />}
         {route === 'streamsummary' && <StreamSummary />}
+        {route === 'scan' && <ScanLabPage />}
+        {route === 'scansummary' && <ScanSummary />}
       </Suspense>
       <PresenterOverlay />
       <Toasts />

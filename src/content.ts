@@ -115,7 +115,9 @@ export const AV_STAGES2 = AV_STAGES
 /** System Integrator lab stages = the three areas of the Integrator career. */
 export const INT_STAGES = stagesOf('integrator', ['ต่อระบบไฟและฟิวส์ ตั้งค่าบัส CAN ของมอเตอร์ บัส I2C ของเซนเซอร์ ปุ่มหยุดฉุกเฉิน และทดสอบระบบรวม', '', ''])
 /** Digital Twin lab stages = the three areas of the Digital Twin career. */
-export const TWIN_STAGES = stagesOf('twin', ['ติดเซนเซอร์บนหุ่นยนต์ ตั้งอัตราการวัดและช่องสัญญาณ ปรับเทียบ และเฝ้าระวังด้วยแฝดดิจิทัล', '', ''])
+export const TWIN_STAGES = stagesOf('twin', ['ติดเซนเซอร์บนหุ่นยนต์ ตั้งอัตราการวัดและช่องสัญญาณ ปรับเทียบ และเฝ้าระวังด้วยแฝดดิจิทัล', 'สแกนรองเท้าจริงเป็นโมเดล 3D ด้วยรูปถ่ายจากมือถือ จัดแสงและฉาก ย่อขนาดให้มือถือเปิดลื่น และวางด้วย AR ขนาดเท่าของจริง', ''], 2)
+/** Digital Twin stage 2 (3D Modeling) uses the same stage list */
+export const TWIN_STAGES2 = TWIN_STAGES
 
 /** Digital Platform lab stages = the three areas of the Platform career. */
 export const PLAT_STAGES = stagesOf('platform', ['วางระบบคลาวด์ของแอป ผูกชื่อเว็บ ขยายเซิร์ฟเวอร์ด้วย Load Balancer ใช้แคชและ CDN ป้องกันบอทและแฮกเกอร์ ตั้ง Autoscaling หลายโซน และสำรองข้อมูล', '', ''])
@@ -187,6 +189,17 @@ export const STREAM_LINKS: Record<number, CurriculumLink> = {
   4: { area: 1, text: 'AI ที่ตรวจจับการเคลื่อนไหวและแยกคนออกจากฉากหลัง ใช้ในกล้องห้องประชุม สตูดิโอข่าว และงานอีเวนต์' },
   5: { area: 1, text: 'ระบบที่ "ปรับการทำงานตามเงื่อนไข" เองทั้งแสง เสียง ภาพ และเครือข่าย คือเป้าหมายของด้านนี้' },
   6: { area: 2, text: 'ขั้นถัดไป: ด้าน "การจำลองและประเมินระบบ" ออกแบบห้องไลฟ์และสตูดิโอในคอมพิวเตอร์ แล้วทดสอบก่อนสร้างจริง' },
+}
+
+/** Digital Twin stage 2 (3D Modeling): scanning a sneaker */
+export const SCAN_LINKS: Record<number, CurriculumLink> = {
+  0: { area: 1, text: 'ด่านที่ 2 ของสายดิจิทัลทวินคือ "สร้างโมเดล 3 มิติ": เนรมิตแฝดดิจิทัลแบบ 3D ขึ้นมาในระบบคอมพิวเตอร์' },
+  1: { area: 1, text: 'มือถือ ไฟ แท่นหมุน และ AI Photogrammetry คือชุดเครื่องมือสร้างร่างแฝดจากของจริง' },
+  2: { area: 1, text: 'ร่างแฝดต้องครบทุกด้านเหมือนของจริง ด้านไหนไม่มีข้อมูลก็สร้างไม่ได้ เหมือนเซนเซอร์ในด่านที่ 1' },
+  3: { area: 1, text: 'สีและพื้นผิวที่ถูกต้อง ทำให้แฝด 3D "เหมือนจริง" ตามที่หลักสูตรต้องการ' },
+  4: { area: 1, text: 'โมเดลที่ดีต้องเบาพอใช้งานจริงบนอุปกรณ์ทั่วไป วิศวกรต้องชั่งน้ำหนักระหว่างความละเอียดกับความเร็ว' },
+  5: { area: 1, text: 'ขนาดจริงและ AR ทำให้แฝด 3D ใช้งานในโลกจริงได้ เป็นสะพานไปสู่การจำลองและควบคุม' },
+  6: { area: 2, text: 'ขั้นถัดไป: ด้าน "จำลองและควบคุม" ใช้โมเดล 3D ที่ต่อข้อมูลเซนเซอร์แล้ว ทดสอบสถานการณ์และควบคุมของจริงผ่านแฝด' },
 }
 
 export const PLAT_LINKS: Record<number, CurriculumLink> = {
