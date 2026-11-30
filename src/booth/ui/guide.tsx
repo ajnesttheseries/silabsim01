@@ -2,7 +2,7 @@ import { openMissionQuiz } from '../../ui/LabSheet'
 import { useEffect, useMemo, useState } from 'react'
 import { create } from 'zustand'
 import { useLab } from '../../store/lab'
-import { Btn, ByteBot } from '../../ui/common'
+import { Btn, ByteBot, Fold } from '../../ui/common'
 import type { BoothCfg } from '../engine/booth'
 import { boothGuide, BOOTH_MISSIONS, type BoothGuideStep } from '../engine/missions'
 import { boothCtx, useBooth } from '../store'
@@ -137,20 +137,9 @@ export function BoothGuidePanelSection() {
   const guided = useBooth((s) => s.guided)
   const setGuided = useBooth((s) => s.setGuided)
   const g = useBoothGuideView((s) => s.g)
-  return (
-    <section className="rounded-2xl border border-amber-400/30 bg-ink-900/70 p-3">
-      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-sm font-bold text-amber-200">วิธีทำภารกิจ</h3>
-        <div className="flex gap-1" role="radiogroup" aria-label="เลือกโหมด">
-          <Btn variant={guided ? 'primary' : 'soft'} role="radio" aria-checked={guided} onClick={() => setGuided(true)}>
-            🧭 พาทำทีละขั้น
-          </Btn>
-          <Btn variant={!guided ? 'primary' : 'soft'} role="radio" aria-checked={!guided} onClick={() => setGuided(false)}>
-            💪 ทำเอง
-          </Btn>
-        </div>
-      </div>
-      {guided && g ? (
+  if (guided && g)
+    return (
+      <Fold summary={`🧭 ขั้นตอนทั้งหมด (${g.steps.filter((x) => x.done).length}/${g.steps.length})`}>
         <ol className="space-y-1">
           {g.steps.map(({ step, done }, i) => (
             <li key={step.id} className={`flex gap-2 rounded-lg px-1.5 py-1 text-xs ${i === g.index ? 'bg-amber-500/20 font-semibold text-white' : done ? 'text-emerald-200' : 'text-slate-400'}`}>
@@ -161,9 +150,17 @@ export function BoothGuidePanelSection() {
             </li>
           ))}
         </ol>
-      ) : (
-        <p className="text-xs text-slate-300">โหมดทำเอง: แตะชิ้นส่วนในห้องเพื่อตั้งค่า ดูเป้าหมายด้านล่าง ติดตรงไหนกด "ขอคำใบ้" หรือสลับเป็นโหมดพาทำได้ทุกเมื่อ</p>
-      )}
+        <Btn className="mt-2" onClick={() => setGuided(false)}>
+          💪 ขอลองทำเอง
+        </Btn>
+      </Fold>
+    )
+  return (
+    <section className="rounded-2xl border border-white/10 bg-ink-900/60 p-3">
+      <p className="text-xs text-slate-300">โหมดทำเอง: แตะชิ้นส่วนในห้องเพื่อตั้งค่า ดูเป้าหมายด้านล่าง ติดตรงไหนกด "ขอคำใบ้" หรือสลับเป็นโหมดพาทำได้ทุกเมื่อ</p>
+      <Btn variant="primary" className="mt-2" onClick={() => setGuided(true)}>
+        🧭 กลับไปโหมดพาทำ
+      </Btn>
     </section>
   )
 }

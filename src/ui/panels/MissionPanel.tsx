@@ -4,7 +4,7 @@ import { CATALOG } from '../../engine/circuit/catalog'
 import { FINAL_QUIZ, MINI_QUIZ, scoreQuiz, type QuizQuestion } from '../../engine/quiz'
 import { SCENARIOS, type Challenge } from '../../engine/scenarios'
 import { missionCtx, useLab } from '../../store/lab'
-import { Btn, Modal, Pill, Section } from '../common'
+import { Btn, Modal, Pill, Section, Fold } from '../common'
 import { GuidePanelSection } from '../guide'
 import { CurriculumCard } from '../CurriculumCard'
 import { AIOT_LINKS } from '../../content'
@@ -454,14 +454,14 @@ export function MissionPanel() {
       {m.id === 4 && <Mission4Extras />}
       {m.id === 5 && <Mission5Extras />}
       {m.id === 6 && <FinalQuiz />}
-      <Section title="ตัวช่วย">
+      <Fold summary="🧰 ตัวช่วย: คำใบ้ · ทฤษฎี · เริ่มภารกิจใหม่">
         <div className="mb-2 flex flex-wrap gap-2">
           <Btn onClick={() => state.setTheory(true)}>📘 ทฤษฎี</Btn>
           <Btn onClick={() => state.ask('เริ่มภารกิจนี้ใหม่?', state.resetMission)}>↺ เริ่มภารกิจใหม่</Btn>
           <Btn onClick={() => void state.saveResult()}>💾 บันทึกผล</Btn>
         </div>
         <Hints m={m} />
-      </Section>
+      </Fold>
       <TheoryModal m={m} />
     </div>
   )

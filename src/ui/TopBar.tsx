@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { MISSIONS } from '../engine/missions'
 import { useLab, type Quality } from '../store/lab'
-import { Btn, fmtDuration, Modal, ThemeToggle, LangToggle } from './common'
+import { Btn, fmtDuration, Modal, ThemeToggle, LangToggle, SoundRow } from './common'
 
 function Timer() {
   const startedAt = useLab((s) => s.progress.startedAt)
@@ -22,8 +22,6 @@ function Timer() {
 export function TopBar() {
   const completed = useLab((s) => s.progress.completed)
   const current = useLab((s) => s.progress.current)
-  const soundOn = useLab((s) => s.soundOn)
-  const setSound = useLab((s) => s.setSound)
   const presenter = useLab((s) => s.presenter)
   const setPresenter = useLab((s) => s.setPresenter)
   const saveResult = useLab((s) => s.saveResult)
@@ -38,6 +36,7 @@ export function TopBar() {
 
   return (
     <header className="z-20 flex h-14 shrink-0 items-center gap-2 border-b border-white/10 bg-ink-950/95 px-2 sm:px-3">
+      <h1 className="sr-only">Virtual AIoT Lab</h1>
       <button className="flex min-h-11 min-w-11 items-center gap-2 rounded-xl px-2 text-left" onClick={() => setRoute('landing')}>
         <span className="text-xl" aria-hidden>🏠</span>
         <span className="sr-only">กลับหน้าแรก</span>
@@ -53,12 +52,11 @@ export function TopBar() {
         <span className="shrink-0 text-xs text-slate-300">
           {completed.length}/{MISSIONS.length}
         </span>
-        <Timer />
+        <span className="hidden sm:inline">
+          <Timer />
+        </span>
       </div>
       <LangToggle />
-      <Btn variant="ghost" onClick={() => setSound(!soundOn)} aria-label={soundOn ? 'ปิดเสียง' : 'เปิดเสียง'} aria-pressed={soundOn}>
-        {soundOn ? '🔊' : '🔇'}
-      </Btn>
       <Btn variant="ghost" onClick={() => setMenu(true)} aria-label="เมนูตั้งค่า">
         ⚙️
       </Btn>
@@ -68,6 +66,7 @@ export function TopBar() {
             <p className="mb-2 font-semibold text-cyan-100">ธีมหน้าจอ (ห้อง 3D เปลี่ยนตามด้วย)</p>
             <ThemeToggle withLabel />
           </div>
+          <SoundRow />
           <div>
             <p className="mb-2 font-semibold text-cyan-100">คุณภาพกราฟิก</p>
             <div className="flex flex-wrap gap-2">

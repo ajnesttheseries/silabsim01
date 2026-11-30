@@ -1,10 +1,10 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { useLab } from '../../store/lab'
-import { Btn, ByteBot, fmtDuration, Modal, Pill, ThemeToggle, LangToggle } from '../../ui/common'
+import { Btn, ByteBot, fmtDuration, Modal, Pill, ThemeToggle, LangToggle, CameraMenu, SoundRow } from '../../ui/common'
 import { AV_STAGES } from '../../content'
 import { AV_MISSIONS } from '../engine/missions'
 import { DEVICES, PORTS } from '../engine/patch'
-import { AV_CAMERAS, type AvCameraPreset } from '../scene/layout'
+import { AV_CAMERAS } from '../scene/layout'
 import { useAvSim } from '../sim'
 import { avSound } from '../sound'
 import { useAv, type AvTab } from '../store'
@@ -39,8 +39,6 @@ function TopBar() {
   const current = useAv((s) => s.progress.current)
   const startedAt = useAv((s) => s.progress.startedAt)
   const finishedAt = useAv((s) => s.progress.finishedAt)
-  const soundOn = useLab((s) => s.soundOn)
-  const setSound = useLab((s) => s.setSound)
   const setRoute = useLab((s) => s.setRoute)
   const presenter = useLab((s) => s.presenter)
   const setPresenter = useLab((s) => s.setPresenter)
@@ -71,12 +69,9 @@ function TopBar() {
         <span className="shrink-0 text-xs text-slate-300">
           {completed.length}/{AV_MISSIONS.length}
         </span>
-        <span className="font-mono text-sm tabular-nums text-fuchsia-100">⏱ {fmtDuration(startedAt ? ((finishedAt ?? now) - startedAt) / 1000 : 0)}</span>
+        <span className="hidden font-mono text-sm tabular-nums text-fuchsia-100 sm:inline">⏱ {fmtDuration(startedAt ? ((finishedAt ?? now) - startedAt) / 1000 : 0)}</span>
       </div>
       <LangToggle />
-      <Btn variant="ghost" onClick={() => setSound(!soundOn)} aria-label={soundOn ? 'ปิดเสียง' : 'เปิดเสียง'}>
-        {soundOn ? '🔊' : '🔇'}
-      </Btn>
       <Btn variant="ghost" onClick={() => setMenu(true)} aria-label="เมนูตั้งค่า">
         ⚙️
       </Btn>
@@ -86,6 +81,7 @@ function TopBar() {
             <p className="mb-2 font-semibold">ธีมหน้าจอ (ห้อง 3D เปลี่ยนตามด้วย)</p>
             <ThemeToggle withLabel />
           </div>
+          <SoundRow />
           <div>
             <p className="mb-2 font-semibold">คุณภาพกราฟิก</p>
             <div className="flex flex-wrap gap-2">
@@ -231,17 +227,7 @@ function Overlay() {
   return (
     <div className="pointer-events-none absolute inset-0 z-10 flex flex-col justify-between p-2">
       <div className="flex flex-col items-start gap-2">
-        <div className="pointer-events-auto flex gap-1 overflow-x-auto scroll-thin">
-          {(Object.keys(AV_CAMERAS) as AvCameraPreset[]).map((k) => (
-            <button
-              key={k}
-              onClick={() => setCamera(k)}
-              className={`min-h-11 shrink-0 rounded-xl px-3 text-xs font-semibold ${camera === k ? 'bg-fuchsia-500 text-on-accent' : 'border border-white/10 bg-ink-900/80 text-fuchsia-100'}`}
-            >
-              🎥 {AV_CAMERAS[k].th}
-            </button>
-          ))}
-        </div>
+        <CameraMenu presets={AV_CAMERAS} current={camera} onPick={setCamera} />
         <DeviceCard />
       </div>
       <div className="flex flex-col items-center gap-2">
@@ -262,7 +248,7 @@ function Overlay() {
             <Btn variant={mode === 'select' ? 'primary' : 'ghost'} onClick={() => setMode('select')} aria-label="โหมดเลือก" className="px-2 sm:px-3">
               👆<span className="hidden sm:inline"> เลือก</span>
             </Btn>
-            <Btn variant={mode === 'cable' ? 'primary' : 'ghost'} onClick={() => setMode(mode === 'cable' ? 'select' : 'cable')} aria-label="โหมดเสียบสาย" className="px-2 sm:px-3">
+            <Btn variant={mode === 'cable' ? 'primary' : 'ghost'} onClick={() => setMode(mode === 'cable' ? 'select' : 'cable')} title="โหมดเสียบสาย" className="px-2 sm:px-3">
               🔌<span className="hidden sm:inline"> เสียบสาย</span>
             </Btn>
           </div>

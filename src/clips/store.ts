@@ -132,7 +132,7 @@ export const useClips = create<ClipsState>()(
         selection: null,
         camera: { preset: 'overview', nonce: 0 },
         panelTab: 'mission',
-        sheet: 'half',
+        sheet: 'peek',
         showTheory: false,
 
         set: (p) => {

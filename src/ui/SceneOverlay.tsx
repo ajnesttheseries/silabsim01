@@ -18,10 +18,10 @@ import {
 } from '../engine/circuit/catalog'
 import type { WireColor } from '../engine/circuit/netlist'
 import { MISSIONS, objectivesStatus } from '../engine/missions'
-import { CAMERAS, type CameraPreset } from '../scene/layout'
+import { CAMERAS } from '../scene/layout'
 import { WIRE_HEX } from '../scene/models/boards'
 import { missionCtx, useLab, type Selection } from '../store/lab'
-import { Btn, ByteBot } from './common'
+import { Btn, ByteBot, CameraMenu } from './common'
 import { GuideCard } from './guide'
 
 export function describeNode(node: string, comps: PlacedComponent[]): string {
@@ -51,17 +51,7 @@ function CameraChips() {
   const setCamera = useLab((s) => s.setCamera)
   const preset = useLab((s) => s.camera.preset)
   return (
-    <div className="pointer-events-auto flex gap-1 overflow-x-auto scroll-thin">
-      {(Object.keys(CAMERAS) as CameraPreset[]).map((k) => (
-        <button
-          key={k}
-          onClick={() => setCamera(k)}
-          className={`min-h-11 shrink-0 rounded-xl px-3 text-xs font-semibold backdrop-blur ${preset === k ? 'bg-cyan-500 text-on-accent' : 'bg-ink-900/80 text-cyan-100 border border-white/10'}`}
-        >
-          🎥 {CAMERAS[k].th}
-        </button>
-      ))}
-    </div>
+    <CameraMenu presets={CAMERAS} current={preset} onPick={setCamera} />
   )
 }
 
@@ -83,7 +73,7 @@ function Toolbar() {
         <Btn variant={mode === 'select' ? 'primary' : 'ghost'} onClick={() => setMode('select')} aria-pressed={mode === 'select'} aria-label="โหมดเลือก" className="px-2 sm:px-3">
           👆<span className="hidden sm:inline"> เลือก</span>
         </Btn>
-        <Btn variant={mode === 'wire' ? 'primary' : 'ghost'} onClick={() => setMode(mode === 'wire' ? 'select' : 'wire')} aria-pressed={mode === 'wire'} aria-label="โหมดต่อสาย" className="px-2 sm:px-3">
+        <Btn variant={mode === 'wire' ? 'primary' : 'ghost'} onClick={() => setMode(mode === 'wire' ? 'select' : 'wire')} aria-pressed={mode === 'wire'} title="โหมดต่อสาย" className="px-2 sm:px-3">
           〰️<span className="hidden sm:inline"> ต่อสาย</span>
         </Btn>
         <button

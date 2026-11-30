@@ -235,7 +235,7 @@ export const useAv = create<AvState>()(
         selection: null,
         camera: { preset: 'overview', nonce: 0 },
         panelTab: 'mission',
-        sheet: 'half',
+        sheet: 'peek',
         showTheory: false,
 
         connect: (port) => {

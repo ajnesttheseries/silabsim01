@@ -94,4 +94,13 @@
 "สว่าง":"Light",
 "มืด":"Dark",
 "เปลี่ยนเป็นธีมมืด":"Switch to dark theme",
-"เปลี่ยนเป็นธีมสว่าง":"Switch to light theme"}
+"เปลี่ยนเป็นธีมสว่าง":"Switch to light theme",
+"ดูขั้นตอนทั้งหมด ({x}/{x})":"See all steps ({x}/{x})",
+"มุมกล้อง:":"Camera:",
+"เสียงประกอบ":"Sound effects",
+"🎓 เรื่องนี้เรียนใน{x} ด้านที่ {x}{x}":"🎓 Where this fits in {x}: area {x}{x}",
+"🧰 ตัวช่วย: คำใบ้ · ทฤษฎี · เริ่มภารกิจใหม่":"🧰 Help: hints · theory · restart mission",
+"🧭 ขั้นตอนทั้งหมด ({x}/{x})":"🧭 All steps ({x}/{x})",
+"💪 ขอลองทำเอง":"💪 Let me try on my own",
+"🧭 กลับไปโหมดพาทำ":"🧭 Back to guided mode",
+"🎓 เรื่องนี้เรียนใน{x} ด้านที่ {x}":"🎓 Where this fits in {x}: area {x}"}

@@ -1,9 +1,9 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { AIOT_STAGES2 } from '../../content'
 import { useLab } from '../../store/lab'
-import { Btn, ByteBot, fmtDuration, Modal, Pill, ThemeToggle, LangToggle } from '../../ui/common'
+import { Btn, ByteBot, fmtDuration, Modal, Pill, ThemeToggle, LangToggle, CameraMenu, SoundRow } from '../../ui/common'
 import { LabSheet } from '../../ui/LabSheet'
-import { DEVICE_INFO, VOICE_MISSIONS, type VoiceCamera } from '../engine/missions'
+import { DEVICE_INFO, VOICE_MISSIONS } from '../engine/missions'
 import { VOICE_CAMERAS } from '../scene/cameras'
 import { useVoice, type VoiceTab } from '../store'
 import { DeviceControls } from './controls'
@@ -37,8 +37,6 @@ function TopBar() {
   const startedAt = useVoice((s) => s.progress.startedAt)
   const finishedAt = useVoice((s) => s.progress.finishedAt)
   const save = useVoice((s) => s.saveResult)
-  const soundOn = useLab((s) => s.soundOn)
-  const setSound = useLab((s) => s.setSound)
   const setRoute = useLab((s) => s.setRoute)
   const presenter = useLab((s) => s.presenter)
   const setPresenter = useLab((s) => s.setPresenter)
@@ -68,12 +66,9 @@ function TopBar() {
         <span className="shrink-0 text-xs text-slate-300">
           {completed.length}/{VOICE_MISSIONS.length}
         </span>
-        <span className="font-mono text-sm tabular-nums text-cyan-100">⏱ {fmtDuration(startedAt ? ((finishedAt ?? now) - startedAt) / 1000 : 0)}</span>
+        <span className="hidden font-mono text-sm tabular-nums text-cyan-100 sm:inline">⏱ {fmtDuration(startedAt ? ((finishedAt ?? now) - startedAt) / 1000 : 0)}</span>
       </div>
       <LangToggle />
-      <Btn variant="ghost" onClick={() => setSound(!soundOn)} aria-label={soundOn ? 'ปิดเสียง' : 'เปิดเสียง'}>
-        {soundOn ? '🔊' : '🔇'}
-      </Btn>
       <Btn variant="ghost" onClick={() => setMenu(true)} aria-label="เมนูตั้งค่า">
         ⚙️
       </Btn>
@@ -83,6 +78,7 @@ function TopBar() {
             <p className="mb-2 font-semibold">ธีมหน้าจอ (ห้องควบคุม 3D เปลี่ยนตามด้วย)</p>
             <ThemeToggle withLabel />
           </div>
+          <SoundRow />
           <div>
             <p className="mb-2 font-semibold">คุณภาพกราฟิก</p>
             <div className="flex flex-wrap gap-2">
@@ -173,17 +169,7 @@ function Overlay() {
   return (
     <div className="pointer-events-none absolute inset-0 z-10 flex flex-col justify-between p-2">
       <div className="flex items-start justify-between gap-2">
-        <div className="pointer-events-auto flex gap-1 overflow-x-auto scroll-thin">
-          {(Object.keys(VOICE_CAMERAS) as VoiceCamera[]).map((k) => (
-            <button
-              key={k}
-              onClick={() => setCamera(k)}
-              className={`min-h-11 shrink-0 rounded-xl px-3 text-xs font-semibold ${camera === k ? 'bg-cyan-500 text-on-accent' : 'border border-white/10 bg-ink-900/80 text-cyan-100'}`}
-            >
-              🎥 {VOICE_CAMERAS[k].th}
-            </button>
-          ))}
-        </div>
+        <CameraMenu presets={VOICE_CAMERAS} current={camera} onPick={setCamera} />
       </div>
       <div className="flex min-h-0 flex-1 items-start justify-end py-2">
         <DeviceCard />

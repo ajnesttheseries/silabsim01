@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { STREAM_LINKS } from '../../content'
 import { scoreQuiz } from '../../engine/quiz'
 import { useLab } from '../../store/lab'
-import { Btn, Modal, Pill, Section } from '../../ui/common'
+import { Btn, Modal, Pill, Section, Fold } from '../../ui/common'
 import { CurriculumCard } from '../../ui/CurriculumCard'
 import { Quiz } from '../../ui/panels/MissionPanel'
 import { DEVICE_INFO, STREAM_FIND_LIST, STREAM_FIND_TARGET, STREAM_FINAL_QUIZ, STREAM_MINI_QUIZ, STREAM_MISSIONS, streamObjectives } from '../engine/missions'
@@ -148,7 +148,7 @@ export function StreamMissionPanel() {
           )}
         </Section>
       )}
-      <Section title="ตัวช่วย">
+      <Fold summary="🧰 ตัวช่วย: คำใบ้ · ทฤษฎี · เริ่มภารกิจใหม่">
         <div className="mb-2 flex flex-wrap gap-2">
           <Btn onClick={() => s.setTheory(true)}>📘 ทฤษฎี</Btn>
           <Btn onClick={() => useLab.getState().ask('เริ่มภารกิจนี้ใหม่?', s.resetMission)}>↺ เริ่มภารกิจใหม่</Btn>
@@ -175,7 +175,7 @@ export function StreamMissionPanel() {
             </Btn>
           )}
         </div>
-      </Section>
+      </Fold>
       <Modal open={s.showTheory} onClose={() => s.setTheory(false)} title={`📘 ทฤษฎี: ${m.theory.title}`}>
         {m.theory.formula && <p className="mb-3 rounded-xl bg-ink-800 p-3 text-center font-mono text-base text-fuchsia-100">{m.theory.formula}</p>}
         <ul className="space-y-2 text-sm text-slate-200">

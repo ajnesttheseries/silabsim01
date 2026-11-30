@@ -181,7 +181,7 @@ export const useTwin = create<TwinState>()(
         selection: null,
         camera: { preset: 'overview', nonce: 0 },
         panelTab: 'mission',
-        sheet: 'half',
+        sheet: 'peek',
         showTheory: false,
 
         pick: (picked) => {

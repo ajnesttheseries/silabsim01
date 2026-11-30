@@ -54,7 +54,7 @@ export function LangToggle({ className = '' }: { className?: string }) {
   )
 }
 
-/** Light/dark switch: shows what a press will do ("☀️ สว่าง" while dark, "🌙 มืด" while light). */
+/** Light/dark switch: shows what a press will do (sun + "light" while dark, moon + "dark" while light). */
 export function ThemeToggle({ withLabel = false, className = '' }: { withLabel?: boolean; className?: string }) {
   const theme = useLab((s) => s.theme)
   const setTheme = useLab((s) => s.setTheme)
@@ -228,4 +228,88 @@ export const fmtDuration = (s: number) => {
   const m = Math.floor(s / 60)
   const ss = Math.floor(s % 60)
   return `${m}:${String(ss).padStart(2, '0')}`
+}
+
+/** A tidy "show more" section: closed by default so the panel shows only what matters now. */
+export function Fold({ summary, children, defaultOpen = false }: { summary: ReactNode; children: ReactNode; defaultOpen?: boolean }) {
+  return (
+    <details className="group rounded-2xl border border-white/10 bg-ink-900/50" open={defaultOpen}>
+      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-2xl px-3 text-sm font-semibold text-slate-200 hover:bg-white/5 [&::-webkit-details-marker]:hidden">
+        <span>{summary}</span>
+        <span aria-hidden className="text-slate-400 transition group-open:rotate-180">
+          ▾
+        </span>
+      </summary>
+      <div className="px-3 pb-3">{children}</div>
+    </details>
+  )
+}
+
+/** One 🎥 button instead of a row of camera buttons (the guide still moves the camera by itself). */
+export function CameraMenu<K extends string>({ presets, current, onPick }: { presets: Record<K, { th: string }>; current: K; onPick: (k: K) => void }) {
+  const [open, setOpen] = useState(false)
+  const box = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!open) return
+    const close = (e: PointerEvent) => {
+      if (!box.current?.contains(e.target as Node)) setOpen(false)
+    }
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+    window.addEventListener('pointerdown', close)
+    window.addEventListener('keydown', esc)
+    return () => {
+      window.removeEventListener('pointerdown', close)
+      window.removeEventListener('keydown', esc)
+    }
+  }, [open])
+  const keys = Object.keys(presets) as K[]
+  return (
+    <div ref={box} className="pointer-events-auto relative">
+      <button
+        type="button"
+        className="flex min-h-11 items-center gap-1.5 rounded-xl border border-white/10 bg-ink-900/85 px-3 text-xs font-semibold text-cyan-100 backdrop-blur hover:bg-ink-800"
+        onClick={() => setOpen(!open)}
+        aria-expanded={open}
+        aria-haspopup="menu"
+      >
+        <span aria-hidden>🎥</span>
+        <span className="sr-only">มุมกล้อง: </span>
+        {presets[current]?.th ?? ''}
+        <span aria-hidden className="text-slate-400">
+          ▾
+        </span>
+      </button>
+      {open && (
+        <div role="menu" className="glass anim-pop absolute left-0 top-12 z-30 w-48 rounded-2xl p-1">
+          {keys.map((k) => (
+            <button
+              key={k}
+              type="button"
+              role="menuitemradio"
+              aria-checked={k === current}
+              className={`flex min-h-11 w-full items-center gap-2 rounded-xl px-3 text-left text-sm ${k === current ? 'bg-cyan-500/20 font-semibold text-white' : 'text-slate-200 hover:bg-white/5'}`}
+              onClick={() => {
+                onPick(k)
+                setOpen(false)
+              }}
+            >
+              {presets[k].th}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
+/** Sound on/off for the ⚙️ settings menu (moved out of the top bar). */
+export function SoundRow() {
+  const soundOn = useLab((s) => s.soundOn)
+  const setSound = useLab((s) => s.setSound)
+  return (
+    <label className="flex min-h-11 items-center justify-between gap-3">
+      <span className="font-semibold">{soundOn ? '🔊' : '🔇'} เสียงประกอบ</span>
+      <input type="checkbox" className="h-6 w-6 accent-cyan-400" checked={soundOn} onChange={(e) => setSound(e.target.checked)} />
+    </label>
+  )
 }

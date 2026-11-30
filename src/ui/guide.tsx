@@ -7,7 +7,7 @@ import { MISSIONS } from '../engine/missions'
 import { ACTUATOR_INFO } from '../engine/rules'
 import { WIRE_HEX } from '../scene/models/boards'
 import { missionCtx, useLab } from '../store/lab'
-import { Btn, ByteBot } from './common'
+import { Btn, ByteBot, Fold } from './common'
 
 /** Latest guide result, shared by the 3D markers and the 2D guide card. */
 export const useGuideView = create<{ g: GuideResult | null }>(() => ({ g: null }))
@@ -231,20 +231,9 @@ export function GuidePanelSection() {
   const guided = useLab((s) => s.guided)
   const setGuided = useLab((s) => s.setGuided)
   const g = useGuideView((s) => s.g)
-  return (
-    <section className="rounded-2xl border border-cyan-400/30 bg-ink-900/70 p-3">
-      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-sm font-bold text-cyan-200">วิธีทำภารกิจ</h3>
-        <div className="flex gap-1" role="radiogroup" aria-label="เลือกโหมด">
-          <Btn variant={guided ? 'primary' : 'soft'} role="radio" aria-checked={guided} onClick={() => setGuided(true)}>
-            🧭 พาทำทีละขั้น
-          </Btn>
-          <Btn variant={!guided ? 'primary' : 'soft'} role="radio" aria-checked={!guided} onClick={() => setGuided(false)}>
-            💪 ทำเอง
-          </Btn>
-        </div>
-      </div>
-      {guided && g ? (
+  if (guided && g)
+    return (
+      <Fold summary={`🧭 ขั้นตอนทั้งหมด (${g.steps.filter((x) => x.done).length}/${g.steps.length})`}>
         <ol className="space-y-1">
           {g.steps.map(({ step, done }, i) => (
             <li key={step.id} className={`flex gap-2 rounded-lg px-1.5 py-1 text-xs ${i === g.index ? 'bg-cyan-500/20 font-semibold text-white' : done ? 'text-emerald-200' : 'text-slate-400'}`}>
@@ -255,9 +244,17 @@ export function GuidePanelSection() {
             </li>
           ))}
         </ol>
-      ) : (
-        <p className="text-xs text-slate-300">โหมดทำเอง: ดูเป้าหมายด้านล่างแล้วออกแบบวงจรด้วยตัวเอง ติดตรงไหนกด "ขอคำใบ้" หรือสลับเป็นโหมดพาทำได้ทุกเมื่อ</p>
-      )}
+        <Btn className="mt-2" onClick={() => setGuided(false)}>
+          💪 ขอลองทำเอง
+        </Btn>
+      </Fold>
+    )
+  return (
+    <section className="rounded-2xl border border-white/10 bg-ink-900/60 p-3">
+      <p className="text-xs text-slate-300">โหมดทำเอง: ดูเป้าหมายด้านล่างแล้วออกแบบวงจรด้วยตัวเอง ติดตรงไหนกด "ขอคำใบ้" หรือสลับเป็นโหมดพาทำได้ทุกเมื่อ</p>
+      <Btn variant="primary" className="mt-2" onClick={() => setGuided(true)}>
+        🧭 กลับไปโหมดพาทำ
+      </Btn>
     </section>
   )
 }

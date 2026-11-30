@@ -341,7 +341,7 @@ export const useLab = create<LabState>()(
         dataFlow: true,
         camera: { preset: 'overview', nonce: 0 },
         panelTab: 'mission',
-        sheet: 'half',
+        sheet: 'peek',
         showSchematic: false,
         showTheory: false,
         toasts: [],
