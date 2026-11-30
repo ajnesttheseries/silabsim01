@@ -82,4 +82,6 @@
 "🎉 ผ่านครบทั้ง {n} ห้องแล้ว! สุดยอดมาก ลองเล่นห้องที่ชอบอีกรอบ หรือชวนเพื่อนมาแข่งกันก็ได้":"🎉 You finished all {n} labs! Amazing. Replay your favourite, or challenge a friend",
 "· ด่าน":"· Stage",
 "ห้องอื่น ๆ ทั้งหมด":"All the other labs",
-"ด่าน":"Stage"}
+"ด่าน":"Stage",
+"📴 อินเทอร์เน็ตหลุด แต่ยังเล่นแล็บต่อได้ตามปกติ ผลจะบันทึกไว้ในเครื่องนี้":"📴 You are offline, but the labs keep working. Results are saved on this device",
+"📶 กลับมาออนไลน์แล้ว":"📶 Back online"}

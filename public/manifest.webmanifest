@@ -1,0 +1,12 @@
+{
+  "name": "Virtual SI Lab",
+  "short_name": "SI Lab",
+  "description": "ห้องปฏิบัติการวิศวกรรมเสมือนจริง 5 สายอาชีพ · สาขาวิชาวิศวกรรมระบบอัจฉริยะและนวัตกรรมดิจิทัล มหาวิทยาลัยกรุงเทพ",
+  "lang": "th",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#04050d",
+  "theme_color": "#050b1f",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

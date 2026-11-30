@@ -2,7 +2,10 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './App'
 import './index.css'
+import { registerOffline } from './services/offline'
 import { sim, useLab } from './store/lab'
+
+registerOffline()
 
 // dev-only handle for scripted end-to-end checks; stripped from production builds
 if (import.meta.env.DEV) {
