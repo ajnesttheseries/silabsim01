@@ -74,7 +74,7 @@ interface Room {
 
 const PROGRAM_EN = {
   name: 'Intelligent Systems and Digital Innovation Engineering',
-  faculty: 'Faculty of Engineering, Bangkok University',
+  faculty: 'School of Engineering, Bangkok University',
   intro:
     'For students who love technology and want to build it, not just use it: smart devices, AI, 3D worlds, sound and light, robots and the apps millions of people use. Try being a real engineer here in 15–20 minutes, no experience needed.',
 }
@@ -389,7 +389,7 @@ export function Landing() {
           </>
         )}
         <div className="cin-copy cin-reveal relative z-10 mx-auto max-w-4xl text-center">
-          <p className="cin-kicker">{L('มหาวิทยาลัยกรุงเทพ · คณะวิศวกรรมศาสตร์ นำเสนอ', 'Bangkok University · Faculty of Engineering presents')}</p>
+          <p className="cin-kicker">{L('มหาวิทยาลัยกรุงเทพ · คณะวิศวกรรมศาสตร์ นำเสนอ', 'Bangkok University · School of Engineering presents')}</p>
           <h1 className="cin-title mt-4 text-4xl sm:text-6xl lg:text-7xl">{L(PROGRAM.nameTh, PROGRAM_EN.name)}</h1>
           <p className="mt-3 text-sm font-semibold tracking-wide text-cyan-100/90 sm:text-base">{L(PROGRAM_EN.name, PROGRAM.nameTh)}</p>
           <p className="cin-hook mx-auto mt-4 max-w-2xl text-lg sm:mt-6 sm:text-3xl">{L('5 ห้องจำลอง · 10 ภารกิจ · 1 อนาคตที่คุณเลือกเอง', '5 simulated labs · 10 missions · 1 future you choose')}</p>
