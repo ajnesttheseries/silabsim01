@@ -109,7 +109,7 @@ export default function BoothSummary() {
         <section className="mb-6">
           <h2 className="mb-2 text-lg font-bold text-amber-100">ทักษะนี้คือส่วนหนึ่งของสายบูรณาการระบบในหลักสูตร {PROGRAM.short}</h2>
           <p className="mb-3 text-sm text-slate-300">
-            การต่อผลของ AI ไปสั่งอุปกรณ์ สัญญาณทริกเกอร์ ทางสำรองเมื่อ AI ไม่แน่ใจ และการดูแลข้อมูลส่วนบุคคล คือพื้นฐานของด้าน <b>บูรณาการปัญญาประดิษฐ์</b> ของ<b>วิศวกรบูรณาการระบบอัจฉริยะ</b> ใน{PROGRAM.nameTh} {PROGRAM.faculty} ซึ่งยังมีสายอาชีพอื่นให้ลองอีก:
+            การต่อผลของ AI ไปสั่งอุปกรณ์ สัญญาณทริกเกอร์ ทางสำรองเมื่อ AI ไม่แน่ใจ และการดูแลข้อมูลส่วนบุคคล คือพื้นฐานของด้าน <b>บูรณาการปัญญาประดิษฐ์</b> ของ<b>วิศวกรบูรณาการระบบอัจฉริยะ</b> ใน{`${PROGRAM.nameTh} ${PROGRAM.faculty}`} ซึ่งยังมีสายอาชีพอื่นให้ลองอีก:
           </p>
           <div className="grid gap-2 sm:grid-cols-2">
             {CAREERS.filter((c) => c.id !== 'integrator').map((c) => (

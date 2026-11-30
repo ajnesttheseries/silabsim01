@@ -109,7 +109,7 @@ export default function ClipsSummary() {
         <section className="mb-6">
           <h2 className="mb-2 text-lg font-bold text-indigo-100">ทักษะนี้คือส่วนหนึ่งของสายแพลตฟอร์มดิจิทัลในหลักสูตร {PROGRAM.short}</h2>
           <p className="mb-3 text-sm text-slate-300">
-            ข้อมูลพฤติกรรมผู้ใช้ แดชบอร์ด ระบบแนะนำ ฟองสบู่ข้อมูล ผู้ใช้ใหม่ (Cold start) และการตรวจเนื้อหาด้วย AI + คน คือพื้นฐานของด้าน <b>ปัญญาประดิษฐ์แพลตฟอร์ม</b> ของ<b>วิศวกรแพลตฟอร์มดิจิทัล</b> ใน{PROGRAM.nameTh} {PROGRAM.faculty} ซึ่งยังมีสายอาชีพอื่นให้ลองอีก:
+            ข้อมูลพฤติกรรมผู้ใช้ แดชบอร์ด ระบบแนะนำ ฟองสบู่ข้อมูล ผู้ใช้ใหม่ (Cold start) และการตรวจเนื้อหาด้วย AI + คน คือพื้นฐานของด้าน <b>ปัญญาประดิษฐ์แพลตฟอร์ม</b> ของ<b>วิศวกรแพลตฟอร์มดิจิทัล</b> ใน{`${PROGRAM.nameTh} ${PROGRAM.faculty}`} ซึ่งยังมีสายอาชีพอื่นให้ลองอีก:
           </p>
           <div className="grid gap-2 sm:grid-cols-2">
             {CAREERS.filter((c) => c.id !== 'platform').map((c) => (

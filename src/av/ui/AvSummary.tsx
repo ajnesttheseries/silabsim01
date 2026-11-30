@@ -109,7 +109,7 @@ export default function AvSummary() {
         <section className="mb-6">
           <h2 className="mb-2 text-lg font-bold text-fuchsia-100">ทักษะนี้คือส่วนหนึ่งของสาย AV &amp; Lighting ในหลักสูตร {PROGRAM.short}</h2>
           <p className="mb-3 text-sm text-slate-300">
-            DMX512, การผสมสีแสง, Gain staging, การควบคุมเสียงหอน และ Show control คือพื้นฐานของ <b>วิศวกรระบบภาพ เสียง และแสงอัจฉริยะ</b> ใน{PROGRAM.nameTh} {PROGRAM.faculty} ซึ่งยังมีสายอาชีพอื่นให้ลองอีก:
+            DMX512, การผสมสีแสง, Gain staging, การควบคุมเสียงหอน และ Show control คือพื้นฐานของ <b>วิศวกรระบบภาพ เสียง และแสงอัจฉริยะ</b> ใน{`${PROGRAM.nameTh} ${PROGRAM.faculty}`} ซึ่งยังมีสายอาชีพอื่นให้ลองอีก:
           </p>
           <div className="grid gap-2 sm:grid-cols-2">
             {CAREERS.filter((c) => c.id !== 'av').map((c) => (

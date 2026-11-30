@@ -109,7 +109,7 @@ export default function PlatSummary() {
         <section className="mb-6">
           <h2 className="mb-2 text-lg font-bold text-indigo-100">ทักษะนี้คือส่วนหนึ่งของสายแพลตฟอร์มดิจิทัลในหลักสูตร {PROGRAM.short}</h2>
           <p className="mb-3 text-sm text-slate-300">
-            Load Balancer, Scale out, แคช, CDN, ความปลอดภัยไซเบอร์ (HTTPS ไฟร์วอลล์ WAF), Autoscaling, ระบบหลายโซน และการสำรองข้อมูล คือพื้นฐานของ <b>วิศวกรแพลตฟอร์มดิจิทัล</b> ใน{PROGRAM.nameTh} {PROGRAM.faculty} ซึ่งยังมีสายอาชีพอื่นให้ลองอีก:
+            Load Balancer, Scale out, แคช, CDN, ความปลอดภัยไซเบอร์ (HTTPS ไฟร์วอลล์ WAF), Autoscaling, ระบบหลายโซน และการสำรองข้อมูล คือพื้นฐานของ <b>วิศวกรแพลตฟอร์มดิจิทัล</b> ใน{`${PROGRAM.nameTh} ${PROGRAM.faculty}`} ซึ่งยังมีสายอาชีพอื่นให้ลองอีก:
           </p>
           <div className="grid gap-2 sm:grid-cols-2">
             {CAREERS.filter((c) => c.id !== 'platform').map((c) => (

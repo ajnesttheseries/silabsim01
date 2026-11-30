@@ -109,7 +109,7 @@ export default function TwinSummary() {
         <section className="mb-6">
           <h2 className="mb-2 text-lg font-bold text-teal-100">ทักษะนี้คือส่วนหนึ่งของสายดิจิทัลทวินในหลักสูตร {PROGRAM.short}</h2>
           <p className="mb-3 text-sm text-slate-300">
-            การเลือกและติดตั้งเซนเซอร์, Sampling และ Nyquist, งบช่องสัญญาณ, การปรับเทียบ และการบำรุงรักษาเชิงพยากรณ์ คือพื้นฐานของ <b>วิศวกรดิจิทัลทวิน</b> ใน{PROGRAM.nameTh} {PROGRAM.faculty} ซึ่งยังมีสายอาชีพอื่นให้ลองอีก:
+            การเลือกและติดตั้งเซนเซอร์, Sampling และ Nyquist, งบช่องสัญญาณ, การปรับเทียบ และการบำรุงรักษาเชิงพยากรณ์ คือพื้นฐานของ <b>วิศวกรดิจิทัลทวิน</b> ใน{`${PROGRAM.nameTh} ${PROGRAM.faculty}`} ซึ่งยังมีสายอาชีพอื่นให้ลองอีก:
           </p>
           <div className="grid gap-2 sm:grid-cols-2">
             {CAREERS.filter((c) => c.id !== 'twin').map((c) => (

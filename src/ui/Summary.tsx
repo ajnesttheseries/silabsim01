@@ -113,7 +113,7 @@ export default function Summary() {
         <section className="mb-6">
           <h2 className="mb-2 text-lg font-bold text-cyan-100">ทักษะที่น้องเพิ่งลอง คือส่วนหนึ่งของสาย AIoT ในหลักสูตร {PROGRAM.short}</h2>
           <p className="mb-3 text-sm text-slate-300">
-            การเลือกอุปกรณ์ อ่านขาต่อ คำนวณตัวต้านทานด้วยกฎของโอห์ม อ่านค่า Analog/Digital และตั้งเงื่อนไขควบคุม คือพื้นฐานของ <b>วิศวกรระบบ AIoT และสมองกลฝังตัว</b> ใน{PROGRAM.nameTh} {PROGRAM.faculty} ซึ่งยังมีอีก 4 สายอาชีพให้เลือก:
+            การเลือกอุปกรณ์ อ่านขาต่อ คำนวณตัวต้านทานด้วยกฎของโอห์ม อ่านค่า Analog/Digital และตั้งเงื่อนไขควบคุม คือพื้นฐานของ <b>วิศวกรระบบ AIoT และสมองกลฝังตัว</b> ใน{`${PROGRAM.nameTh} ${PROGRAM.faculty}`} ซึ่งยังมีอีก 4 สายอาชีพให้เลือก:
           </p>
           <div className="grid gap-2 sm:grid-cols-2">
             {CAREERS.filter((c) => !c.thisLab).map((c) => (

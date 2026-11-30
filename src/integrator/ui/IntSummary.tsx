@@ -109,7 +109,7 @@ export default function IntSummary() {
         <section className="mb-6">
           <h2 className="mb-2 text-lg font-bold text-amber-100">ทักษะนี้คือส่วนหนึ่งของสายบูรณาการระบบในหลักสูตร {PROGRAM.short}</h2>
           <p className="mb-3 text-sm text-slate-300">
-            การจ่ายไฟและเลือกฟิวส์, บัส CAN และ I2C, การตั้ง ID และที่อยู่, ระบบหยุดฉุกเฉิน และการทดสอบระบบรวม คือพื้นฐานของ <b>วิศวกรบูรณาการระบบอัจฉริยะ</b> ใน{PROGRAM.nameTh} {PROGRAM.faculty} ซึ่งยังมีสายอาชีพอื่นให้ลองอีก:
+            การจ่ายไฟและเลือกฟิวส์, บัส CAN และ I2C, การตั้ง ID และที่อยู่, ระบบหยุดฉุกเฉิน และการทดสอบระบบรวม คือพื้นฐานของ <b>วิศวกรบูรณาการระบบอัจฉริยะ</b> ใน{`${PROGRAM.nameTh} ${PROGRAM.faculty}`} ซึ่งยังมีสายอาชีพอื่นให้ลองอีก:
           </p>
           <div className="grid gap-2 sm:grid-cols-2">
             {CAREERS.filter((c) => c.id !== 'integrator').map((c) => (

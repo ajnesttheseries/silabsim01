@@ -109,7 +109,7 @@ export default function VoiceSummary() {
         <section className="mb-6">
           <h2 className="mb-2 text-lg font-bold text-cyan-100">ทักษะนี้คือส่วนหนึ่งของสาย AIoT ในหลักสูตร {PROGRAM.short}</h2>
           <p className="mb-3 text-sm text-slate-300">
-            การเก็บข้อมูลเสียง การฝึกโมเดล (Underfitting / Overfitting) ความมั่นใจ (Threshold) และการฝังโมเดลลงชิป คือพื้นฐานของ <b>Edge AI</b> ด้านที่ 2 ของ<b>วิศวกรระบบ AIoT และสมองกลฝังตัว</b> ใน{PROGRAM.nameTh} {PROGRAM.faculty} ซึ่งยังมีสายอาชีพอื่นให้ลองอีก:
+            การเก็บข้อมูลเสียง การฝึกโมเดล (Underfitting / Overfitting) ความมั่นใจ (Threshold) และการฝังโมเดลลงชิป คือพื้นฐานของ <b>Edge AI</b> ด้านที่ 2 ของ<b>วิศวกรระบบ AIoT และสมองกลฝังตัว</b> ใน{`${PROGRAM.nameTh} ${PROGRAM.faculty}`} ซึ่งยังมีสายอาชีพอื่นให้ลองอีก:
           </p>
           <div className="grid gap-2 sm:grid-cols-2">
             {CAREERS.filter((c) => c.id !== 'aiot').map((c) => (
