@@ -50,8 +50,12 @@ interface Door {
   done: number
   total: number
   started: boolean
+  finished: boolean
+  /** whole-lab estimate from the missions' own minutes */
+  minutes: number
   onStart: () => void
   onRestart: () => void
+  onResult: () => void
 }
 interface Room {
   id: RoomId
@@ -111,7 +115,30 @@ export function Landing() {
     const a = CAREERS.find((c) => c.id === id)!.areas[i]
     return { th: a.th, en: a.en }
   }
-  const door = (id: string, i: number, desc: Bi, p: { completed: number[]; startedAt: number | null }, total: number, onStart: () => void, onRestart: () => void): Door => ({ area: area(id, i), desc, done: p.completed.length, total, started: p.startedAt !== null, onStart, onRestart })
+  const door = (
+    id: string,
+    i: number,
+    desc: Bi,
+    p: { completed: number[]; startedAt: number | null; finishedAt: number | null },
+    missions: Array<{ minutes: number }>,
+    onStart: () => void,
+    onRestart: () => void,
+    result: Parameters<typeof setRoute>[0],
+  ): Door => ({
+    area: area(id, i),
+    desc,
+    done: p.completed.length,
+    total: missions.length,
+    started: p.startedAt !== null,
+    finished: p.finishedAt !== null,
+    minutes: missions.reduce((a, m) => a + m.minutes, 0),
+    onStart,
+    onRestart,
+    onResult: () => {
+      saveProfile()
+      setRoute(result)
+    },
+  })
 
   const rooms: Room[] = [
     {
@@ -122,8 +149,8 @@ export function Landing() {
       hook: { th: 'ถ้าสิ่งของรอบตัว… คิดเองได้', en: 'What if everything around you could think?' },
       desc: { th: 'ต่อวงจร ติดเซนเซอร์ แล้วฝัง AI ลงชิป ให้อุปกรณ์คิดและทำงานเองได้', en: 'Wire circuits, add sensors, then put AI on a chip so devices think and act on their own.' },
       doors: [
-        door('aiot', 0, { th: 'ต่อวงจร LED ติดเซนเซอร์อุณหภูมิและแสง แล้วตั้งกฎให้ระบบคิดเอง', en: 'Wire LEDs, add temperature and light sensors, and set rules so the system decides.' }, progress, MISSIONS.length, () => { saveProfile(); startLab() }, restart('แล็บ AIoT', restartAll)),
-        door('aiot', 1, { th: 'โคมไฟสั่งด้วยเสียง: สอน AI ฟัง "เฮ้ไบต์ เปิดไฟ" แล้วฝังลงชิปให้ทำงานแม้เน็ตล่ม', en: 'Voice lamp: teach an AI to hear "Hey Byte, lights on" and run it on a chip, even offline.' }, voice, VOICE_MISSIONS.length, go(useVoice, voice, 'voice'), restart('ด่าน 2 AIoT', useVoice.getState().restartAll)),
+        door('aiot', 0, { th: 'ต่อวงจร LED ติดเซนเซอร์อุณหภูมิและแสง แล้วตั้งกฎให้ระบบคิดเอง', en: 'Wire LEDs, add temperature and light sensors, and set rules so the system decides.' }, progress, MISSIONS, () => { saveProfile(); startLab() }, restart('แล็บ AIoT', restartAll), 'summary'),
+        door('aiot', 1, { th: 'โคมไฟสั่งด้วยเสียง: สอน AI ฟัง "เฮ้ไบต์ เปิดไฟ" แล้วฝังลงชิปให้ทำงานแม้เน็ตล่ม', en: 'Voice lamp: teach an AI to hear "Hey Byte, lights on" and run it on a chip, even offline.' }, voice, VOICE_MISSIONS, go(useVoice, voice, 'voice'), restart('ด่าน 2 AIoT', useVoice.getState().restartAll), 'voicesummary'),
       ],
       locked: area('aiot', 2),
     },
@@ -135,8 +162,8 @@ export function Landing() {
       hook: { th: 'แสง เสียง ภาพ… ที่รู้ใจผู้ชม', en: 'Light, sound and screens that read the room.' },
       desc: { th: 'คุมไฟเวที เสียง และจอ LED แล้วให้เซนเซอร์กับ AI ช่วยไลฟ์ให้ปังทุกครั้ง', en: 'Run stage lights, sound and LED walls, then let sensors and AI make every live stream shine.' },
       doors: [
-        door('av', 0, { th: 'เวทีคอนเสิร์ตและนิทรรศการ: ไฟ DMX ระบบเสียง ปราบเสียงหอน และจอ LED', en: 'Concert and exhibition: DMX lighting, stage sound, feedback control and LED walls.' }, av, AV_MISSIONS.length, go(useAv, av, 'av'), restart('แล็บ AV', useAv.getState().restartAll)),
-        door('av', 1, { th: 'ห้องไลฟ์สตรีมเมอร์: เซนเซอร์แสง AI ตัดเสียงรบกวน กล้อง AI และเบลอฉากหลัง', en: 'Streamer room: light sensor, AI noise removal, AI camera and background blur.' }, stream, STREAM_MISSIONS.length, go(useStream, stream, 'stream'), restart('ด่าน 2 AV', useStream.getState().restartAll)),
+        door('av', 0, { th: 'เวทีคอนเสิร์ตและนิทรรศการ: ไฟ DMX ระบบเสียง ปราบเสียงหอน และจอ LED', en: 'Concert and exhibition: DMX lighting, stage sound, feedback control and LED walls.' }, av, AV_MISSIONS, go(useAv, av, 'av'), restart('แล็บ AV', useAv.getState().restartAll), 'avsummary'),
+        door('av', 1, { th: 'ห้องไลฟ์สตรีมเมอร์: เซนเซอร์แสง AI ตัดเสียงรบกวน กล้อง AI และเบลอฉากหลัง', en: 'Streamer room: light sensor, AI noise removal, AI camera and background blur.' }, stream, STREAM_MISSIONS, go(useStream, stream, 'stream'), restart('ด่าน 2 AV', useStream.getState().restartAll), 'streamsummary'),
       ],
       locked: area('av', 2),
     },
@@ -148,8 +175,8 @@ export function Landing() {
       hook: { th: 'ทุกสิ่งจริง… มีแฝดในโลกดิจิทัล', en: 'Every real thing has a digital twin.' },
       desc: { th: 'ส่งข้อมูลจริงให้ร่างแฝด 3 มิติ แล้วสแกนของจริงเป็นโมเดลด้วยมือถือ', en: 'Feed real data into a 3D twin, then scan real objects into 3D with just a phone.' },
       doors: [
-        door('twin', 0, { th: 'แฝดดิจิทัลของหุ่น NOVA-1: ติดเซนเซอร์ ตั้งอัตราการวัด ปรับเทียบ และเฝ้าระวัง', en: "NOVA-1's twin: place sensors, set sampling, calibrate and keep watch." }, twin, TWIN_MISSIONS.length, go(useTwin, twin, 'twin'), restart('แล็บดิจิทัลทวิน', useTwin.getState().restartAll)),
-        door('twin', 1, { th: 'สแกนรองเท้าเป็นโมเดล 3D ด้วยมือถือ ขึ้นร้านออนไลน์ และวางด้วย AR ขนาดเท่าของจริง', en: 'Scan a sneaker into 3D with a phone, for an online shop and true-size AR.' }, scan, SCAN_MISSIONS.length, go(useScan, scan, 'scan'), restart('ด่าน 2 ดิจิทัลทวิน', useScan.getState().restartAll)),
+        door('twin', 0, { th: 'แฝดดิจิทัลของหุ่น NOVA-1: ติดเซนเซอร์ ตั้งอัตราการวัด ปรับเทียบ และเฝ้าระวัง', en: "NOVA-1's twin: place sensors, set sampling, calibrate and keep watch." }, twin, TWIN_MISSIONS, go(useTwin, twin, 'twin'), restart('แล็บดิจิทัลทวิน', useTwin.getState().restartAll), 'twinsummary'),
+        door('twin', 1, { th: 'สแกนรองเท้าเป็นโมเดล 3D ด้วยมือถือ ขึ้นร้านออนไลน์ และวางด้วย AR ขนาดเท่าของจริง', en: 'Scan a sneaker into 3D with a phone, for an online shop and true-size AR.' }, scan, SCAN_MISSIONS, go(useScan, scan, 'scan'), restart('ด่าน 2 ดิจิทัลทวิน', useScan.getState().restartAll), 'scansummary'),
       ],
       locked: area('twin', 2),
     },
@@ -161,8 +188,8 @@ export function Landing() {
       hook: { th: 'ชิ้นส่วนนับร้อย… ต้องทำงานเป็นหนึ่งเดียว', en: 'Hundreds of parts. One system.' },
       desc: { th: 'ทำให้ฮาร์ดแวร์หลายยี่ห้อคุยกันรู้เรื่อง แล้วต่อ AI เข้ากับระบบจริงให้ใช้ได้ทุกวัน', en: 'Make hardware from many makers talk to each other, then wire AI into real systems people use every day.' },
       doors: [
-        door('integrator', 0, { th: 'ประกอบระบบหุ่น NOVA-1: ระบบไฟ บัส CAN และ I2C ปุ่มหยุดฉุกเฉิน', en: 'Bring NOVA-1 to life: power, CAN and I2C buses, emergency stop.' }, int, INT_MISSIONS.length, go(useInt, int, 'integrator'), restart('แล็บบูรณาการระบบ', useInt.getState().restartAll)),
-        door('integrator', 1, { th: 'ตู้ถ่ายรูปสติกเกอร์ AI: หาหน้า จับรอยยิ้ม ยิงแฟลช และจ่ายเงิน QR', en: 'AI photo booth: find faces, catch smiles, fire the flash and take QR payments.' }, booth, BOOTH_MISSIONS.length, go(useBooth, booth, 'booth'), restart('ด่าน 2 บูรณาการระบบ', useBooth.getState().restartAll)),
+        door('integrator', 0, { th: 'ประกอบระบบหุ่น NOVA-1: ระบบไฟ บัส CAN และ I2C ปุ่มหยุดฉุกเฉิน', en: 'Bring NOVA-1 to life: power, CAN and I2C buses, emergency stop.' }, int, INT_MISSIONS, go(useInt, int, 'integrator'), restart('แล็บบูรณาการระบบ', useInt.getState().restartAll), 'intsummary'),
+        door('integrator', 1, { th: 'ตู้ถ่ายรูปสติกเกอร์ AI: หาหน้า จับรอยยิ้ม ยิงแฟลช และจ่ายเงิน QR', en: 'AI photo booth: find faces, catch smiles, fire the flash and take QR payments.' }, booth, BOOTH_MISSIONS, go(useBooth, booth, 'booth'), restart('ด่าน 2 บูรณาการระบบ', useBooth.getState().restartAll), 'boothsummary'),
       ],
       locked: area('integrator', 2),
     },
@@ -174,8 +201,8 @@ export function Landing() {
       hook: { th: 'แอปที่คนเป็นล้าน… ต้องไม่ล่ม', en: 'Millions of users. Zero downtime.' },
       desc: { th: 'วางระบบคลาวด์ให้รับคนทั้งประเทศ แล้วใช้ข้อมูลกับ AI ทำแอปที่ทุกคนใช้ทุกวัน', en: 'Build cloud systems for a whole country, then use data and AI in apps everyone uses daily.' },
       doors: [
-        door('platform', 0, { th: 'คลาวด์วันเด็ก: เพิ่มเซิร์ฟเวอร์ แคช CDN ความปลอดภัยไซเบอร์ และ Autoscaling', en: "Children's Day cloud: servers, cache, CDN, cyber security and autoscaling." }, plat, PLAT_MISSIONS.length, go(usePlat, plat, 'platform'), restart('แล็บแพลตฟอร์มดิจิทัล', usePlat.getState().restartAll)),
-        door('platform', 1, { th: 'แอปคลิปสั้น NOVA Clips: ข้อมูลการใช้งาน AI แนะนำคลิป และกรองคลิปอันตราย', en: 'NOVA Clips: usage data, AI recommendations and harmful-clip moderation.' }, clips, CLIPS_MISSIONS.length, go(useClips, clips, 'clips'), restart('ด่าน 2 แพลตฟอร์มดิจิทัล', useClips.getState().restartAll)),
+        door('platform', 0, { th: 'คลาวด์วันเด็ก: เพิ่มเซิร์ฟเวอร์ แคช CDN ความปลอดภัยไซเบอร์ และ Autoscaling', en: "Children's Day cloud: servers, cache, CDN, cyber security and autoscaling." }, plat, PLAT_MISSIONS, go(usePlat, plat, 'platform'), restart('แล็บแพลตฟอร์มดิจิทัล', usePlat.getState().restartAll), 'platsummary'),
+        door('platform', 1, { th: 'แอปคลิปสั้น NOVA Clips: ข้อมูลการใช้งาน AI แนะนำคลิป และกรองคลิปอันตราย', en: 'NOVA Clips: usage data, AI recommendations and harmful-clip moderation.' }, clips, CLIPS_MISSIONS, go(useClips, clips, 'clips'), restart('ด่าน 2 แพลตฟอร์มดิจิทัล', useClips.getState().restartAll), 'clipssummary'),
       ],
       locked: area('platform', 2),
     },
@@ -317,9 +344,37 @@ export function Landing() {
           <p className="cin-kicker">{L('มหาวิทยาลัยกรุงเทพ · คณะวิศวกรรมศาสตร์ นำเสนอ', 'Bangkok University · Faculty of Engineering presents')}</p>
           <h1 className="cin-title mt-4 text-4xl sm:text-6xl lg:text-7xl">{L(PROGRAM.nameTh, PROGRAM_EN.name)}</h1>
           <p className="mt-3 text-sm font-semibold tracking-wide text-cyan-100/90 sm:text-base">{L(PROGRAM_EN.name, PROGRAM.nameTh)}</p>
-          <p className="cin-hook mx-auto mt-6 max-w-2xl text-xl sm:text-3xl">{L('5 ห้องจำลอง · 10 ภารกิจ · 1 อนาคตที่คุณเลือกเอง', '5 simulated labs · 10 missions · 1 future you choose')}</p>
-          <div className="cin-glass mx-auto mt-8 max-w-xl rounded-2xl p-4 text-left">
-            <p className="mb-2 text-sm font-bold text-white">{L('ก่อนเข้าห้อง บอกชื่อเล่นไว้ขึ้นใบประกาศ (ไม่บังคับ)', 'Before you enter, tell us your nickname for the certificate (optional)')}</p>
+          <p className="cin-hook mx-auto mt-4 max-w-2xl text-lg sm:mt-6 sm:text-3xl">{L('5 ห้องจำลอง · 10 ภารกิจ · 1 อนาคตที่คุณเลือกเอง', '5 simulated labs · 10 missions · 1 future you choose')}</p>
+          {/* quick picker: every lab one tap away, with time and progress */}
+          <div className="mx-auto mt-5 max-w-3xl text-left">
+            <p className="mb-2 text-center text-sm font-bold text-white">{L('เลือกห้องแล้วเริ่มได้เลย', 'Pick a lab and start')}</p>
+            <ul className="grid grid-cols-2 gap-2 sm:grid-cols-5" aria-label={L('ห้องจำลองทั้งหมด', 'All labs')}>
+              {rooms.flatMap((r) =>
+                r.doors.map((d, k) => (
+                  <li key={`${r.id}-${k}`}>
+                    <button
+                      className="cin-door cin-pick flex h-full min-h-11 w-full flex-col items-start rounded-xl p-2.5 text-left"
+                      style={{ '--accent': r.accent } as CSSProperties}
+                      onClick={d.finished ? d.onResult : d.onStart}
+                      disabled={!webgl}
+                    >
+                      <span className="flex w-full items-center justify-between gap-1">
+                        <span className="text-lg leading-none">{r.icon}</span>
+                        <span className="cin-pick-tag">{L('ด่าน', 'Stage')} {k + 1}</span>
+                      </span>
+                      <span className="mt-1 block text-xs font-bold leading-snug text-white">{pick(SHORT[r.id])}</span>
+                      <span className="block text-[0.7rem] leading-snug text-white/70">{pick(d.area)}</span>
+                      <span className="mt-auto block pt-1 text-[0.7rem] font-semibold" style={{ color: d.finished ? '#86efac' : r.accent }}>
+                        {d.finished ? `✓ ${L('ผ่านแล้ว', 'Finished')}` : d.started ? `▶ ${L('เล่นต่อ', 'Continue')} ${d.done}/${d.total}` : `⏱ ~${d.minutes} ${L('นาที', 'min')}`}
+                      </span>
+                    </button>
+                  </li>
+                )),
+              )}
+            </ul>
+          </div>
+          <div className="cin-glass mx-auto mt-5 max-w-xl rounded-2xl p-4 text-left">
+            <p className="mb-2 text-sm font-bold text-white">{L('ชื่อเล่นบนใบประกาศ (ไม่บังคับ · ใส่ตอนจบก็ได้)', 'Nickname for your certificate (optional, you can add it at the end too)')}</p>
             <div className="grid gap-2 sm:grid-cols-2">
               <input aria-label={L('ชื่อเล่น', 'Nickname')} value={nick} onChange={(e) => setNick(e.target.value)} onBlur={saveProfile} maxLength={30} placeholder={L('ชื่อเล่น เช่น น้องฟ้า', 'Nickname, e.g. Fah')} className="cin-input" />
               <input aria-label={L('โรงเรียน', 'School')} value={school} onChange={(e) => setSchool(e.target.value)} onBlur={saveProfile} maxLength={60} placeholder={L('ชื่อโรงเรียน', 'School')} className="cin-input" />
@@ -327,8 +382,8 @@ export function Landing() {
             <p className="cin-muted mt-2 text-xs">{L('เก็บแค่ชื่อเล่นและโรงเรียน เพื่อแสดงบนใบประกาศและสถิติกิจกรรมเท่านั้น', 'Only your nickname and school are kept, for the certificate and event statistics.')}</p>
             {!webgl && <p className="mt-2 rounded-lg bg-rose-950/80 p-2 text-xs text-rose-200">⚠️ {L('เบราว์เซอร์นี้ไม่รองรับ WebGL ลองเปิดด้วย Chrome, Edge หรือ Safari รุ่นล่าสุด', 'This browser cannot show 3D (no WebGL). Try the latest Chrome, Edge or Safari.')}</p>}
           </div>
-          <button className="cin-btn mt-8" onClick={() => goTo(1)}>
-            {L('เข้าชมห้องจำลอง', 'Enter the labs')} <span className="cin-scrollcue inline-block">↓</span>
+          <button className="cin-btn-ghost mt-6" onClick={() => goTo(1)}>
+            {L('หรือชมทีละห้องแบบภาพยนตร์', 'Or take the cinematic tour')} <span className="cin-scrollcue inline-block">↓</span>
           </button>
         </div>
       </section>
@@ -481,7 +536,11 @@ export function Landing() {
 function DoorCard({ n, d, lang, disabled }: { n: number; d: Door; lang: 'th' | 'en'; disabled: boolean }) {
   const L = (th: string, en: string) => (lang === 'en' ? en : th)
   const pct = d.total ? Math.round((d.done / d.total) * 100) : 0
-  const label: ReactNode = d.started ? `▶ ${L('เล่นต่อ', 'Continue')} ${d.done}/${d.total}` : `🚪 ${L('เข้าห้อง', 'Enter')}`
+  const label: ReactNode = d.finished
+    ? `🏅 ${L('ดูผลและใบประกาศ', 'Results & certificate')}`
+    : d.started
+      ? `▶ ${L('เล่นต่อ', 'Continue')} ${d.done}/${d.total}`
+      : `🚪 ${L('เข้าห้อง', 'Enter')}`
   return (
     <div className="cin-door rounded-2xl p-3">
       <div className="flex flex-wrap items-start justify-between gap-2">
@@ -490,9 +549,12 @@ function DoorCard({ n, d, lang, disabled }: { n: number; d: Door; lang: 'th' | '
             {L('ด่าน', 'Stage')} {n} · {lang === 'en' ? d.area.en : d.area.th}
           </p>
           <p className="mt-1 text-sm text-white/85">{lang === 'en' ? d.desc.en : d.desc.th}</p>
+          <p className="mt-1 text-xs text-white/55">
+            {d.finished ? `✓ ${L('ผ่านแล้ว', 'Finished')}` : `⏱ ${L(`ประมาณ ${d.minutes} นาที`, `about ${d.minutes} min`)}`}
+          </p>
         </div>
         <div className="flex items-center gap-1.5">
-          <button className="cin-btn" onClick={d.onStart} disabled={disabled}>
+          <button className="cin-btn" onClick={d.finished ? d.onResult : d.onStart} disabled={disabled}>
             {label}
           </button>
           {d.started && (

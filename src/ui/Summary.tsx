@@ -4,7 +4,7 @@ import { MISSIONS } from '../engine/missions'
 import { FINAL_QUIZ, scoreQuiz } from '../engine/quiz'
 import { downloadCanvasPdf, downloadCanvasPng, drawCertificate } from '../services/certificate'
 import { useLab } from '../store/lab'
-import { Btn, ByteBot, fmtDuration, Pill } from './common'
+import { Btn, ByteBot, fmtDuration, Pill, CertNameFields } from './common'
 
 export default function Summary() {
   const profile = useLab((s) => s.profile)
@@ -98,6 +98,7 @@ export default function Summary() {
 
         <section className="mb-6 rounded-2xl border border-cyan-400/40 bg-ink-900/60 p-4">
           <h2 className="mb-3 font-bold text-cyan-100">🎓 ใบประกาศนักวิศวกร AIoT ฝึกหัด</h2>
+          <CertNameFields />
           {preview ? <img src={preview} alt="ตัวอย่างใบประกาศ" className="mb-3 w-full rounded-xl border border-white/10" /> : <p className="mb-3 text-sm">กำลังสร้างใบประกาศ…</p>}
           <div className="flex flex-wrap gap-2">
             <Btn variant="primary" disabled={busy} onClick={() => void dl('png')}>

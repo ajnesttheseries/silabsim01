@@ -1,5 +1,32 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react'
+import { useEffect, useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
 import { useLab } from '../store/lab'
+
+/** Name on the certificate, editable right above it (for students who skipped it on the home page). */
+export function CertNameFields() {
+  const profile = useLab((s) => s.profile)
+  const setProfile = useLab((s) => s.setProfile)
+  const [nick, setNick] = useState(profile.nickname)
+  const [school, setSchool] = useState(profile.school)
+  // redraw the certificate shortly after typing stops
+  useEffect(() => {
+    const t = setTimeout(() => {
+      const next = { nickname: nick.trim().slice(0, 30), school: school.trim().slice(0, 60) }
+      if (next.nickname !== profile.nickname || next.school !== profile.school) setProfile(next)
+    }, 400)
+    return () => clearTimeout(t)
+  }, [nick, school, profile.nickname, profile.school, setProfile])
+  const input = 'min-h-11 w-full rounded-xl border border-white/15 bg-ink-900/70 px-3 text-sm text-white placeholder:text-slate-500 focus:border-cyan-400 focus:outline-none'
+  return (
+    <div className="mb-3 rounded-xl bg-ink-800/60 p-3">
+      <p className="mb-2 text-sm font-semibold text-white">✏️ ชื่อบนใบประกาศ</p>
+      <div className="grid gap-2 sm:grid-cols-2">
+        <input aria-label="ชื่อเล่น" value={nick} onChange={(e) => setNick(e.target.value)} maxLength={30} placeholder="ชื่อเล่น เช่น น้องฟ้า" className={input} />
+        <input aria-label="โรงเรียน" value={school} onChange={(e) => setSchool(e.target.value)} maxLength={60} placeholder="โรงเรียน (ไม่บังคับ)" className={input} />
+      </div>
+      <p className="mt-1.5 text-xs text-slate-400">พิมพ์แล้วใบประกาศด้านล่างจะเปลี่ยนตามทันที</p>
+    </div>
+  )
+}
 
 type Variant = 'primary' | 'ghost' | 'danger' | 'success' | 'soft'
 
@@ -17,9 +44,9 @@ export function LangToggle({ className = '' }: { className?: string }) {
   const lang = useLab((s) => s.lang)
   const setLang = useLab((s) => s.setLang)
   return (
-    <div className={`inline-flex min-h-11 items-center rounded-xl border border-white/15 bg-white/5 p-0.5 text-xs font-bold ${className}`} role="group" aria-label="Language / ภาษา" data-no-tr>
+    <div className={`inline-flex min-h-11 items-center overflow-hidden rounded-xl border border-white/15 bg-white/5 text-xs font-bold ${className}`} role="group" aria-label="Language / ภาษา" data-no-tr>
       {(['th', 'en'] as const).map((l) => (
-        <button key={l} type="button" onClick={() => setLang(l)} aria-pressed={lang === l} className={`min-h-10 min-w-10 rounded-lg px-2 transition ${lang === l ? 'bg-cyan-500 text-on-accent' : 'text-slate-300 hover:bg-white/10'}`}>
+        <button key={l} type="button" onClick={() => setLang(l)} aria-pressed={lang === l} className={`min-h-11 min-w-11 px-2 transition ${lang === l ? 'bg-cyan-500 text-on-accent' : 'text-slate-300 hover:bg-white/10'}`}>
           {l === 'th' ? 'ไทย' : 'EN'}
         </button>
       ))}

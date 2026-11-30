@@ -3,7 +3,7 @@ import { AIOT_STAGES2, CAREERS, PROGRAM } from '../../content'
 import { scoreQuiz } from '../../engine/quiz'
 import { downloadCanvasPdf, downloadCanvasPng, drawCertificate, type CertData } from '../../services/certificate'
 import { useLab } from '../../store/lab'
-import { Btn, ByteBot, fmtDuration, Pill } from '../../ui/common'
+import { Btn, ByteBot, fmtDuration, Pill, CertNameFields } from '../../ui/common'
 import { VOICE_FINAL_QUIZ, VOICE_MISSIONS } from '../engine/missions'
 import { useVoice } from '../store'
 
@@ -95,6 +95,7 @@ export default function VoiceSummary() {
         </section>
         <section className="mb-6 rounded-2xl border border-cyan-400/40 bg-ink-900/60 p-4">
           <h2 className="mb-3 font-bold text-cyan-100">🎓 ใบประกาศนักวิศวกร Edge AI ฝึกหัด</h2>
+          <CertNameFields />
           {preview ? <img src={preview} alt="ตัวอย่างใบประกาศ" className="mb-3 w-full rounded-xl border border-white/10" /> : <p className="mb-3 text-sm">กำลังสร้างใบประกาศ…</p>}
           <div className="flex flex-wrap gap-2">
             <Btn variant="primary" disabled={busy} onClick={() => void dl('png')}>

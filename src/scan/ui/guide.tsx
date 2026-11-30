@@ -124,10 +124,10 @@ function Action({ step }: { step: ScanGuideStep }) {
           {header}
         </div>
         <div className="flex gap-1">
-          <button className="min-h-9 rounded-lg px-2 text-xs text-slate-300 hover:bg-white/10" onClick={() => setGuided(false)}>
+          <button className="min-h-11 min-w-11 rounded-lg px-2 text-xs text-slate-300 hover:bg-white/10" onClick={() => setGuided(false)}>
             💪 ทำเอง
           </button>
-          <button className="min-h-9 rounded-lg px-2 text-xs text-slate-300 hover:bg-white/10" onClick={() => setOpen(false)} aria-label="ย่อการ์ดพาทำ">
+          <button className="min-h-11 min-w-11 rounded-lg px-2 text-xs text-slate-300 hover:bg-white/10" onClick={() => setOpen(false)} aria-label="ย่อการ์ดพาทำ">
             ▾
           </button>
         </div>

@@ -108,6 +108,26 @@
   transform: translateY(-3px);
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06) inset, 0 26px 70px -24px var(--accent, #22d3ee);
 }
+/* quick-picker tiles on the first screen */
+.cin-pick {
+  background: linear-gradient(160deg, rgba(10, 14, 32, 0.86), rgba(4, 5, 13, 0.78));
+  backdrop-filter: blur(6px);
+}
+.cin-pick:focus-visible {
+  outline: 2px solid var(--accent, #22d3ee);
+  outline-offset: 2px;
+}
+.cin-pick:disabled {
+  opacity: 0.5;
+}
+.cin-pick-tag {
+  border-radius: 999px;
+  padding: 0.05rem 0.45rem;
+  font-size: 0.6rem;
+  font-weight: 700;
+  color: #04050d;
+  background: var(--accent, #22d3ee);
+}
 /* buttons live in the components layer so Tailwind utilities (hidden, sm:inline-flex…) still win */
 @layer components {
 .cin-btn {

@@ -63,4 +63,10 @@
 "กลาง {n}k":"Medium {n}k",
 "หยาบ {n}k":"Low {n}k",
 "🔄 หมุนดู {n}D 🪄 ลองวางด้วย AR":"🔄 Spin in {n}D 🪄 Try it with AR",
-"สาขาวิชาวิศวกรรมระบบอัจฉริยะและนวัตกรรมดิจิทัล คณะวิศวกรรมศาสตร์ มหาวิทยาลัยกรุงเทพ":"Intelligent Systems and Digital Innovation Engineering program, Faculty of Engineering, Bangkok University"}
+"สาขาวิชาวิศวกรรมระบบอัจฉริยะและนวัตกรรมดิจิทัล คณะวิศวกรรมศาสตร์ มหาวิทยาลัยกรุงเทพ":"Intelligent Systems and Digital Innovation Engineering program, Faculty of Engineering, Bangkok University",
+"✏️ ชื่อบนใบประกาศ":"✏️ Name on the certificate",
+"ชื่อเล่น":"Nickname",
+"ชื่อเล่น เช่น น้องฟ้า":"Nickname, e.g. Fah",
+"โรงเรียน (ไม่บังคับ)":"School (optional)",
+"พิมพ์แล้วใบประกาศด้านล่างจะเปลี่ยนตามทันที":"The certificate below updates as you type",
+"โรงเรียน":"School"}

@@ -3,7 +3,7 @@ import { CAREERS, PROGRAM, TWIN_STAGES } from '../../content'
 import { scoreQuiz } from '../../engine/quiz'
 import { downloadCanvasPdf, downloadCanvasPng, drawCertificate, type CertData } from '../../services/certificate'
 import { useLab } from '../../store/lab'
-import { Btn, ByteBot, fmtDuration, Pill } from '../../ui/common'
+import { Btn, ByteBot, fmtDuration, Pill, CertNameFields } from '../../ui/common'
 import { TWIN_FINAL_QUIZ, TWIN_MISSIONS } from '../engine/missions'
 import { useTwin } from '../store'
 
@@ -95,6 +95,7 @@ export default function TwinSummary() {
         </section>
         <section className="mb-6 rounded-2xl border border-teal-400/40 bg-ink-900/60 p-4">
           <h2 className="mb-3 font-bold text-teal-100">🎓 ใบประกาศนักวิศวกรดิจิทัลทวินฝึกหัด</h2>
+          <CertNameFields />
           {preview ? <img src={preview} alt="ตัวอย่างใบประกาศ" className="mb-3 w-full rounded-xl border border-white/10" /> : <p className="mb-3 text-sm">กำลังสร้างใบประกาศ…</p>}
           <div className="flex flex-wrap gap-2">
             <Btn variant="primary" disabled={busy} onClick={() => void dl('png')}>
