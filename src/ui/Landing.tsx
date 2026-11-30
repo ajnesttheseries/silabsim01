@@ -401,7 +401,19 @@ export function Landing() {
         )}
         <div className="cin-copy cin-reveal relative z-10 mx-auto max-w-4xl text-center">
           <p className="cin-kicker">{L('มหาวิทยาลัยกรุงเทพ · คณะวิศวกรรมศาสตร์ นำเสนอ', 'Bangkok University · School of Engineering presents')}</p>
-          <h1 className="cin-title mt-4 text-4xl sm:text-6xl lg:text-7xl">{L(PROGRAM.nameTh, PROGRAM_EN.name)}</h1>
+          {/* Thai: sized to the screen so "ระบบอัจฉริยะและนวัตกรรมดิจิทัล" (≈13.3× the font size wide) fits on one line */}
+          <h1 className={`cin-title mt-4 ${lang === 'en' ? 'text-4xl sm:text-6xl lg:text-7xl' : 'text-[clamp(1.25rem,6.6vw,4.1rem)]'}`}>
+            {lang === 'en' ? (
+              PROGRAM_EN.name
+            ) : (
+              <>
+                {/* "ระบบอัจฉริยะและนวัตกรรมดิจิทัล" stays together on its own line */}
+                สาขาวิชาวิศวกรรม
+                <br />
+                <span className="inline-block">ระบบอัจฉริยะและนวัตกรรมดิจิทัล</span>
+              </>
+            )}
+          </h1>
           <p className="mt-3 text-sm font-semibold tracking-wide text-cyan-100/90 sm:text-base">{L(PROGRAM_EN.name, PROGRAM.nameTh)}</p>
           <p className="cin-hook mx-auto mt-4 max-w-2xl text-lg sm:mt-6 sm:text-3xl">{L('5 สายอาชีพ · 15 ด่าน · 1 อนาคตที่คุณเลือกเอง', '5 careers · 15 stages · 1 future you choose')}</p>
           {/* quick picker: every lab one tap away, with time and progress */}
