@@ -8,7 +8,8 @@ import { join, relative, sep } from 'node:path'
 
 const SRC = 'src'
 const THAI = /[฀-๿]/
-const SKIP = [/\.test\.ts$/, /[\\/]i18n[\\/]/, /Landing\.tsx$/, /landing[\\/]RoomArt\.tsx$/]
+// the home page (Landing + ui/landing/*) is bilingual inline, so it needs no dictionary
+const SKIP = [/\.test\.ts$/, /[\\/]i18n[\\/]/, /Landing\.tsx$/, /[\\/]ui[\\/]landing[\\/]/]
 
 function walk(d, out = []) {
   for (const f of readdirSync(d)) {
@@ -58,7 +59,8 @@ function extract(text) {
     // pieces between expressions also appear on their own when rendered as separate text
   }
   // JSX text segments: between > or } and < or {
-  for (const m of text.matchAll(/[>}]([^<>{}`'"]*[฀-๿][^<>{}`'"]*)(?=[<{])/g)) add(m[1])
+  // (JSX text may contain quotation marks, e.g. สร้าง "ร่างแฝด" ของ …)
+  for (const m of text.matchAll(/[>}]([^<>{}`]*[฀-๿][^<>{}`]*)(?=[<{])/g)) if (!/[=;]|\)\s*$/.test(m[1])) add(m[1])
   return keys
 }
 

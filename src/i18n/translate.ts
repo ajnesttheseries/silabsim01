@@ -21,6 +21,8 @@ let patterns: Array<{ re: RegExp; en: string; kinds: Array<'n' | 'x'> }> = []
 const memo = new Map<string, string>()
 /** Thai strings shown on screen that have no English yet (for finding gaps while testing) */
 export const missing = new Set<string>()
+// dev only (stripped from production builds): `__i18nMissing` in the console lists gaps
+if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__i18nMissing = missing
 
 export const englishReady = () => !!dict
 
