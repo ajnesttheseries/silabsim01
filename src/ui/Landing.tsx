@@ -1,26 +1,38 @@
-import { useState } from 'react'
-import { useAv } from '../av/store'
+/**
+ * Home page as a movie-teaser parallax: a prologue, then one full-screen "room" per
+ * career of the Intelligent Systems and Digital Innovation Engineering program, each
+ * with layered art that moves at different speeds, title-card reveals and two doors
+ * (stage 1 and stage 2). Thai and English throughout.
+ */
+import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { AV_MISSIONS } from '../av/engine/missions'
-import { AV_STAGES, CAREERS, INT_STAGES, PLAT_STAGES, PROGRAM, STAGES, TWIN_STAGES } from '../content'
-import { MISSIONS } from '../engine/missions'
-import { TWIN_MISSIONS } from '../twin/engine/missions'
-import { useTwin } from '../twin/store'
-import { INT_MISSIONS } from '../integrator/engine/missions'
-import { useInt } from '../integrator/store'
-import { PLAT_MISSIONS } from '../platform/engine/missions'
-import { usePlat } from '../platform/store'
-import { VOICE_MISSIONS } from '../voice/engine/missions'
-import { useVoice } from '../voice/store'
-import { STREAM_MISSIONS } from '../stream/engine/missions'
-import { useStream } from '../stream/store'
-import { SCAN_MISSIONS } from '../scan/engine/missions'
-import { useScan } from '../scan/store'
+import { useAv } from '../av/store'
 import { BOOTH_MISSIONS } from '../booth/engine/missions'
 import { useBooth } from '../booth/store'
 import { CLIPS_MISSIONS } from '../clips/engine/missions'
 import { useClips } from '../clips/store'
+import { CAREERS, PROGRAM } from '../content'
+import { MISSIONS } from '../engine/missions'
+import { INT_MISSIONS } from '../integrator/engine/missions'
+import { useInt } from '../integrator/store'
+import { PLAT_MISSIONS } from '../platform/engine/missions'
+import { usePlat } from '../platform/store'
+import { SCAN_MISSIONS } from '../scan/engine/missions'
+import { useScan } from '../scan/store'
 import { useLab } from '../store/lab'
-import { Btn, ByteBot, Pill, ThemeToggle } from './common'
+import { STREAM_MISSIONS } from '../stream/engine/missions'
+import { useStream } from '../stream/store'
+import { TWIN_MISSIONS } from '../twin/engine/missions'
+import { useTwin } from '../twin/store'
+import { VOICE_MISSIONS } from '../voice/engine/missions'
+import { useVoice } from '../voice/store'
+import './cinema.css'
+import { ByteBot, LangToggle, ThemeToggle } from './common'
+import { JOURNEY, ROOM_COURSES, type Course } from './landing/courses'
+import { RoomFg, RoomMid, type RoomId } from './landing/RoomArt'
+import { STATIONS, world } from './landing/worldState'
+
+const World3D = lazy(() => import('./landing/World3D'))
 
 function hasWebGL() {
   try {
@@ -31,76 +43,38 @@ function hasWebGL() {
   }
 }
 
-interface LabCardProps {
-  icon: string
-  accent: 'cyan' | 'fuchsia' | 'teal' | 'amber' | 'indigo'
-  wide?: boolean
-  career: string
-  careerEn: string
-  title: string
-  desc: string
-  stages: Array<{ id: number; th: string; open: boolean }>
+type Bi = { th: string; en: string }
+interface Door {
+  area: Bi
+  desc: Bi
   done: number
   total: number
   started: boolean
-  disabled: boolean
   onStart: () => void
   onRestart: () => void
-  /** a newer stage of this career, playable on its own */
-  stage2?: { title: string; desc: string; started: boolean; done: number; total: number; onStart: () => void; onRestart: () => void }
+}
+interface Room {
+  id: RoomId
+  accent: string
+  icon: string
+  career: Bi
+  hook: Bi
+  desc: Bi
+  doors: [Door, Door]
+  locked: Bi
 }
 
-function LabCard(p: LabCardProps) {
-  const ring = { cyan: 'border-cyan-400/60 bg-cyan-400/10', fuchsia: 'border-fuchsia-400/60 bg-fuchsia-400/10', teal: 'border-teal-400/60 bg-teal-400/10', amber: 'border-amber-400/60 bg-amber-400/10', indigo: 'border-indigo-400/60 bg-indigo-400/10' }[p.accent]
-  const sub = { cyan: 'text-cyan-300', fuchsia: 'text-fuchsia-300', teal: 'text-teal-300', amber: 'text-amber-300', indigo: 'text-indigo-300' }[p.accent]
-  return (
-    <div className={`flex flex-col rounded-3xl border p-4 ${ring} ${p.wide ? 'md:col-span-2' : ''}`}>
-      <div className="mb-1 text-3xl">{p.icon}</div>
-      <p className={`text-xs font-semibold ${sub}`}>{p.careerEn}</p>
-      <h2 className="text-lg font-extrabold text-white">{p.career}</h2>
-      <p className="mb-1 text-sm font-semibold text-slate-100">{p.title}</p>
-      <p className="mb-3 text-sm text-slate-300">{p.desc}</p>
-      <div className="mb-3 flex flex-wrap gap-1">
-        {p.stages.map((s) => (
-          <Pill key={s.id} className={s.open ? 'bg-emerald-500/20 text-emerald-100' : 'bg-slate-600/40 text-slate-300'}>
-            {s.open ? '🔓' : '🔒'} ด่าน {s.id}: {s.th}
-            {!s.open && ' (เร็ว ๆ นี้)'}
-          </Pill>
-        ))}
-      </div>
-      <div className="mt-auto flex flex-wrap gap-2">
-        <Btn variant="primary" className="px-5" onClick={p.onStart} disabled={p.disabled}>
-          {p.stage2 ? 'ด่าน 1 · ' : ''}
-          {p.started ? `▶ เล่นต่อ (ผ่าน ${p.done}/${p.total})` : '🚪 เข้าแล็บ'}
-        </Btn>
-        {p.started && (
-          <Btn variant="ghost" onClick={p.onRestart}>
-            เริ่มใหม่
-          </Btn>
-        )}
-      </div>
-      {p.stage2 && (
-        <div className={`mt-3 rounded-2xl border p-3 ${ring}`}>
-          <p className={`text-xs font-bold ${sub}`}>✨ ใหม่ · ด่าน 2</p>
-          <p className="text-sm font-semibold text-white">{p.stage2.title}</p>
-          <p className="mb-2 text-xs text-slate-300">{p.stage2.desc}</p>
-          <div className="flex flex-wrap gap-2">
-            <Btn variant="primary" className="px-5" onClick={p.stage2.onStart} disabled={p.disabled}>
-              ด่าน 2 · {p.stage2.started ? `▶ เล่นต่อ (ผ่าน ${p.stage2.done}/${p.stage2.total})` : '🚪 เข้าแล็บ'}
-            </Btn>
-            {p.stage2.started && (
-              <Btn variant="ghost" onClick={p.stage2.onRestart}>
-                เริ่มใหม่
-              </Btn>
-            )}
-          </div>
-        </div>
-      )}
-    </div>
-  )
+const PROGRAM_EN = {
+  name: 'Intelligent Systems and Digital Innovation Engineering',
+  faculty: 'Faculty of Engineering, Bangkok University',
+  intro:
+    'For students who love technology and want to build it, not just use it: smart devices, AI, 3D worlds, sound and light, robots and the apps millions of people use. Try being a real engineer here in 15–20 minutes, no experience needed.',
 }
 
 export function Landing() {
+  const lang = useLab((s) => s.lang)
+  const L = (th: string, en: string) => (lang === 'en' ? en : th)
+  const pick = (b: Bi) => (lang === 'en' ? b.en : b.th)
   const profile = useLab((s) => s.profile)
   const progress = useLab((s) => s.progress)
   const setProfile = useLab((s) => s.setProfile)
@@ -110,296 +84,429 @@ export function Landing() {
   const presenter = useLab((s) => s.presenter)
   const setPresenter = useLab((s) => s.setPresenter)
   const setRoute = useLab((s) => s.setRoute)
-  const avProgress = useAv((s) => s.progress)
-  const avRestart = useAv((s) => s.restartAll)
-  const twinProgress = useTwin((s) => s.progress)
-  const twinRestart = useTwin((s) => s.restartAll)
-  const intProgress = useInt((s) => s.progress)
-  const intRestart = useInt((s) => s.restartAll)
-  const platProgress = usePlat((s) => s.progress)
-  const platRestart = usePlat((s) => s.restartAll)
-  const voiceProgress = useVoice((s) => s.progress)
-  const voiceRestart = useVoice((s) => s.restartAll)
-  const streamProgress = useStream((s) => s.progress)
-  const streamRestart = useStream((s) => s.restartAll)
-  const scanProgress = useScan((s) => s.progress)
-  const scanRestart = useScan((s) => s.restartAll)
-  const boothProgress = useBooth((s) => s.progress)
-  const boothRestart = useBooth((s) => s.restartAll)
-  const clipsProgress = useClips((s) => s.progress)
-  const clipsRestart = useClips((s) => s.restartAll)
+  const av = useAv((s) => s.progress)
+  const twin = useTwin((s) => s.progress)
+  const int = useInt((s) => s.progress)
+  const plat = usePlat((s) => s.progress)
+  const voice = useVoice((s) => s.progress)
+  const stream = useStream((s) => s.progress)
+  const scan = useScan((s) => s.progress)
+  const booth = useBooth((s) => s.progress)
+  const clips = useClips((s) => s.progress)
   const [nick, setNick] = useState(profile.nickname)
   const [school, setSchool] = useState(profile.school)
-  const webgl = hasWebGL()
+  const [webgl] = useState(hasWebGL)
+  const [active, setActive] = useState(0)
+  const scroller = useRef<HTMLDivElement>(null)
 
   const saveProfile = () => setProfile({ nickname: nick.trim().slice(0, 30), school: school.trim().slice(0, 60) })
-  const startAv = () => {
+  /** start a lab: remember the name, stamp the start time once, open the room */
+  const go = <P extends { startedAt: number | null }>(store: { setState: (p: { progress: P }) => void }, p: P, route: Parameters<typeof setRoute>[0]) => () => {
     saveProfile()
-    if (!avProgress.startedAt) useAv.setState({ progress: { ...avProgress, startedAt: Date.now() } })
-    setRoute('av')
+    if (!p.startedAt) store.setState({ progress: { ...p, startedAt: Date.now() } })
+    setRoute(route)
   }
-  const startTwin = () => {
-    saveProfile()
-    if (!twinProgress.startedAt) useTwin.setState({ progress: { ...twinProgress, startedAt: Date.now() } })
-    setRoute('twin')
+  const restart = (name: string, fn: () => void) => () => ask(L(`เริ่ม${name}ใหม่ทั้งหมด? ความคืบหน้าในเครื่องนี้จะถูกล้าง`, `Restart ${name} from scratch? Progress on this device will be cleared.`), fn)
+  const area = (id: string, i: number): Bi => {
+    const a = CAREERS.find((c) => c.id === id)!.areas[i]
+    return { th: a.th, en: a.en }
   }
-  const startInt = () => {
-    saveProfile()
-    if (!intProgress.startedAt) useInt.setState({ progress: { ...intProgress, startedAt: Date.now() } })
-    setRoute('integrator')
+  const door = (id: string, i: number, desc: Bi, p: { completed: number[]; startedAt: number | null }, total: number, onStart: () => void, onRestart: () => void): Door => ({ area: area(id, i), desc, done: p.completed.length, total, started: p.startedAt !== null, onStart, onRestart })
+
+  const rooms: Room[] = [
+    {
+      id: 'aiot',
+      accent: '#22d3ee',
+      icon: '🤖',
+      career: { th: 'วิศวกรระบบ AIoT และสมองกลฝังตัว', en: 'AIoT & Embedded Control Systems Engineer' },
+      hook: { th: 'ถ้าสิ่งของรอบตัว… คิดเองได้', en: 'What if everything around you could think?' },
+      desc: { th: 'ต่อวงจร ติดเซนเซอร์ แล้วฝัง AI ลงชิป ให้อุปกรณ์คิดและทำงานเองได้', en: 'Wire circuits, add sensors, then put AI on a chip so devices think and act on their own.' },
+      doors: [
+        door('aiot', 0, { th: 'ต่อวงจร LED ติดเซนเซอร์อุณหภูมิและแสง แล้วตั้งกฎให้ระบบคิดเอง', en: 'Wire LEDs, add temperature and light sensors, and set rules so the system decides.' }, progress, MISSIONS.length, () => { saveProfile(); startLab() }, restart('แล็บ AIoT', restartAll)),
+        door('aiot', 1, { th: 'โคมไฟสั่งด้วยเสียง: สอน AI ฟัง "เฮ้ไบต์ เปิดไฟ" แล้วฝังลงชิปให้ทำงานแม้เน็ตล่ม', en: 'Voice lamp: teach an AI to hear "Hey Byte, lights on" and run it on a chip, even offline.' }, voice, VOICE_MISSIONS.length, go(useVoice, voice, 'voice'), restart('ด่าน 2 AIoT', useVoice.getState().restartAll)),
+      ],
+      locked: area('aiot', 2),
+    },
+    {
+      id: 'av',
+      accent: '#e879f9',
+      icon: '🎛️',
+      career: { th: 'วิศวกรระบบภาพ เสียง และแสงอัจฉริยะ', en: 'Intelligent AV & Lighting Systems Engineer' },
+      hook: { th: 'แสง เสียง ภาพ… ที่รู้ใจผู้ชม', en: 'Light, sound and screens that read the room.' },
+      desc: { th: 'คุมไฟเวที เสียง และจอ LED แล้วให้เซนเซอร์กับ AI ช่วยไลฟ์ให้ปังทุกครั้ง', en: 'Run stage lights, sound and LED walls, then let sensors and AI make every live stream shine.' },
+      doors: [
+        door('av', 0, { th: 'เวทีคอนเสิร์ตและนิทรรศการ: ไฟ DMX ระบบเสียง ปราบเสียงหอน และจอ LED', en: 'Concert and exhibition: DMX lighting, stage sound, feedback control and LED walls.' }, av, AV_MISSIONS.length, go(useAv, av, 'av'), restart('แล็บ AV', useAv.getState().restartAll)),
+        door('av', 1, { th: 'ห้องไลฟ์สตรีมเมอร์: เซนเซอร์แสง AI ตัดเสียงรบกวน กล้อง AI และเบลอฉากหลัง', en: 'Streamer room: light sensor, AI noise removal, AI camera and background blur.' }, stream, STREAM_MISSIONS.length, go(useStream, stream, 'stream'), restart('ด่าน 2 AV', useStream.getState().restartAll)),
+      ],
+      locked: area('av', 2),
+    },
+    {
+      id: 'twin',
+      accent: '#2dd4bf',
+      icon: '🪞',
+      career: { th: 'วิศวกรดิจิทัลทวิน', en: 'Digital Twin Engineer' },
+      hook: { th: 'ทุกสิ่งจริง… มีแฝดในโลกดิจิทัล', en: 'Every real thing has a digital twin.' },
+      desc: { th: 'ส่งข้อมูลจริงให้ร่างแฝด 3 มิติ แล้วสแกนของจริงเป็นโมเดลด้วยมือถือ', en: 'Feed real data into a 3D twin, then scan real objects into 3D with just a phone.' },
+      doors: [
+        door('twin', 0, { th: 'แฝดดิจิทัลของหุ่น NOVA-1: ติดเซนเซอร์ ตั้งอัตราการวัด ปรับเทียบ และเฝ้าระวัง', en: "NOVA-1's twin: place sensors, set sampling, calibrate and keep watch." }, twin, TWIN_MISSIONS.length, go(useTwin, twin, 'twin'), restart('แล็บดิจิทัลทวิน', useTwin.getState().restartAll)),
+        door('twin', 1, { th: 'สแกนรองเท้าเป็นโมเดล 3D ด้วยมือถือ ขึ้นร้านออนไลน์ และวางด้วย AR ขนาดเท่าของจริง', en: 'Scan a sneaker into 3D with a phone, for an online shop and true-size AR.' }, scan, SCAN_MISSIONS.length, go(useScan, scan, 'scan'), restart('ด่าน 2 ดิจิทัลทวิน', useScan.getState().restartAll)),
+      ],
+      locked: area('twin', 2),
+    },
+    {
+      id: 'integrator',
+      accent: '#fbbf24',
+      icon: '🧩',
+      career: { th: 'วิศวกรบูรณาการระบบอัจฉริยะ', en: 'Intelligent System Integrator' },
+      hook: { th: 'ชิ้นส่วนนับร้อย… ต้องทำงานเป็นหนึ่งเดียว', en: 'Hundreds of parts. One system.' },
+      desc: { th: 'ทำให้ฮาร์ดแวร์หลายยี่ห้อคุยกันรู้เรื่อง แล้วต่อ AI เข้ากับระบบจริงให้ใช้ได้ทุกวัน', en: 'Make hardware from many makers talk to each other, then wire AI into real systems people use every day.' },
+      doors: [
+        door('integrator', 0, { th: 'ประกอบระบบหุ่น NOVA-1: ระบบไฟ บัส CAN และ I2C ปุ่มหยุดฉุกเฉิน', en: 'Bring NOVA-1 to life: power, CAN and I2C buses, emergency stop.' }, int, INT_MISSIONS.length, go(useInt, int, 'integrator'), restart('แล็บบูรณาการระบบ', useInt.getState().restartAll)),
+        door('integrator', 1, { th: 'ตู้ถ่ายรูปสติกเกอร์ AI: หาหน้า จับรอยยิ้ม ยิงแฟลช และจ่ายเงิน QR', en: 'AI photo booth: find faces, catch smiles, fire the flash and take QR payments.' }, booth, BOOTH_MISSIONS.length, go(useBooth, booth, 'booth'), restart('ด่าน 2 บูรณาการระบบ', useBooth.getState().restartAll)),
+      ],
+      locked: area('integrator', 2),
+    },
+    {
+      id: 'platform',
+      accent: '#818cf8',
+      icon: '☁️',
+      career: { th: 'วิศวกรแพลตฟอร์มดิจิทัล', en: 'Digital Platform Engineer' },
+      hook: { th: 'แอปที่คนเป็นล้าน… ต้องไม่ล่ม', en: 'Millions of users. Zero downtime.' },
+      desc: { th: 'วางระบบคลาวด์ให้รับคนทั้งประเทศ แล้วใช้ข้อมูลกับ AI ทำแอปที่ทุกคนใช้ทุกวัน', en: 'Build cloud systems for a whole country, then use data and AI in apps everyone uses daily.' },
+      doors: [
+        door('platform', 0, { th: 'คลาวด์วันเด็ก: เพิ่มเซิร์ฟเวอร์ แคช CDN ความปลอดภัยไซเบอร์ และ Autoscaling', en: "Children's Day cloud: servers, cache, CDN, cyber security and autoscaling." }, plat, PLAT_MISSIONS.length, go(usePlat, plat, 'platform'), restart('แล็บแพลตฟอร์มดิจิทัล', usePlat.getState().restartAll)),
+        door('platform', 1, { th: 'แอปคลิปสั้น NOVA Clips: ข้อมูลการใช้งาน AI แนะนำคลิป และกรองคลิปอันตราย', en: 'NOVA Clips: usage data, AI recommendations and harmful-clip moderation.' }, clips, CLIPS_MISSIONS.length, go(useClips, clips, 'clips'), restart('ด่าน 2 แพลตฟอร์มดิจิทัล', useClips.getState().restartAll)),
+      ],
+      locked: area('platform', 2),
+    },
+  ]
+
+  // ---- parallax: each section gets --p in [-1.2, 1.2] (0 = centred on screen) ----
+  useEffect(() => {
+    const root = scroller.current
+    if (!root) return
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    world.reduce = reduce
+    const sections = [...root.querySelectorAll<HTMLElement>('.cin-section')]
+    let raf = 0
+    /** camera station: stays put while a (tall) section fills the screen, flies during the hand-over */
+    const station = (vh: number) => {
+      const st = root.scrollTop
+      const rootTop = root.getBoundingClientRect().top
+      const tops = sections.map((s) => s.getBoundingClientRect().top - rootTop + st)
+      const n = Math.min(sections.length, STATIONS)
+      for (let i = 0; i < n; i++) {
+        const dwellEnd = tops[i] + Math.max(0, sections[i].offsetHeight - vh)
+        if (st <= dwellEnd || i === n - 1) return i
+        if (st < tops[i + 1]) return i + (st - dwellEnd) / Math.max(1, tops[i + 1] - dwellEnd)
+      }
+      return 0
+    }
+    const update = () => {
+      raf = 0
+      const vh = root.clientHeight
+      world.s = station(vh)
+      let best = 0
+      let bestD = Infinity
+      sections.forEach((s, i) => {
+        const r = s.getBoundingClientRect()
+        const top = r.top - root.getBoundingClientRect().top
+        const p = (top + r.height / 2 - vh / 2) / vh
+        if (!reduce) s.style.setProperty('--p', String(Math.max(-1.2, Math.min(1.2, p))))
+        if (Math.abs(p) < bestD) {
+          bestD = Math.abs(p)
+          best = i
+        }
+      })
+      setActive(best)
+    }
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update)
+    }
+    const onPointer = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return
+      world.px = (e.clientX / window.innerWidth) * 2 - 1
+      world.py = (e.clientY / window.innerHeight) * 2 - 1
+    }
+    update()
+    root.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
+    window.addEventListener('pointermove', onPointer, { passive: true })
+    // title-card reveals
+    const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && e.target.classList.add('cin-in')), { root, threshold: 0.2 })
+    root.querySelectorAll('.cin-reveal').forEach((el) => io.observe(el))
+    return () => {
+      root.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+      window.removeEventListener('pointermove', onPointer)
+      world.s = 0
+      io.disconnect()
+      if (raf) cancelAnimationFrame(raf)
+    }
+  }, [])
+
+  const goTo = (i: number) => scroller.current?.querySelectorAll<HTMLElement>('.cin-section')[i]?.scrollIntoView({ behavior: 'smooth' })
+  const chapters = [L('เปิดเรื่อง', 'Prologue'), ...rooms.map((r) => pick(r.career)), L('เส้นทาง 4 ปี', '4-year journey'), L('ตอนจบ', 'Finale')]
+  const SHORT: Record<RoomId, Bi> = {
+    aiot: { th: 'AIoT', en: 'AIoT' },
+    av: { th: 'ภาพ เสียง แสง', en: 'AV & Light' },
+    twin: { th: 'ดิจิทัลทวิน', en: 'Digital Twin' },
+    integrator: { th: 'บูรณาการระบบ', en: 'Integration' },
+    platform: { th: 'แพลตฟอร์ม', en: 'Platform' },
   }
-  const startPlat = () => {
-    saveProfile()
-    if (!platProgress.startedAt) usePlat.setState({ progress: { ...platProgress, startedAt: Date.now() } })
-    setRoute('platform')
-  }
-  const startVoice = () => {
-    saveProfile()
-    if (!voiceProgress.startedAt) useVoice.setState({ progress: { ...voiceProgress, startedAt: Date.now() } })
-    setRoute('voice')
-  }
-  const startStream = () => {
-    saveProfile()
-    if (!streamProgress.startedAt) useStream.setState({ progress: { ...streamProgress, startedAt: Date.now() } })
-    setRoute('stream')
-  }
-  const startScan = () => {
-    saveProfile()
-    if (!scanProgress.startedAt) useScan.setState({ progress: { ...scanProgress, startedAt: Date.now() } })
-    setRoute('scan')
-  }
-  const startBooth = () => {
-    saveProfile()
-    if (!boothProgress.startedAt) useBooth.setState({ progress: { ...boothProgress, startedAt: Date.now() } })
-    setRoute('booth')
-  }
-  const startClips = () => {
-    saveProfile()
-    if (!clipsProgress.startedAt) useClips.setState({ progress: { ...clipsProgress, startedAt: Date.now() } })
-    setRoute('clips')
-  }
+  const worldRooms = rooms.map((r, i) => ({ id: r.id, accent: r.accent, label: `${String(i + 1).padStart(2, '0')} · ${pick(SHORT[r.id])}` }))
+  const courseLabel = (c: Course) => (lang === 'en' ? c.en : c.th)
 
   return (
-    <div className="h-full overflow-y-auto scroll-thin">
-      <div className="relative mx-auto max-w-5xl px-4 pb-16 pt-6 sm:pt-10">
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-80 bg-[radial-gradient(ellipse_at_top,rgba(34,211,238,0.22),transparent_65%)]" />
-        <header className="relative mb-6 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <ByteBot size={52} />
-            <div>
-              <p className="text-xs font-semibold tracking-wide text-cyan-300">{PROGRAM.nameEn}</p>
-              <p className="text-sm text-slate-300">
-                {PROGRAM.nameTh} · {PROGRAM.faculty}
+    <div ref={scroller} lang={lang} data-no-tr className={`cin h-full overflow-y-auto overflow-x-hidden scroll-thin ${webgl ? 'cin-3d' : ''}`}>
+      {/* ---- the 3D world behind everything (camera follows the scroll) ---- */}
+      {webgl && (
+        <div className="pointer-events-none fixed inset-0 z-0" aria-hidden>
+          <Suspense fallback={null}>
+            <World3D rooms={worldRooms} />
+          </Suspense>
+        </div>
+      )}
+      {/* ---- top bar ---- */}
+      <header className="fixed inset-x-0 top-0 z-30 flex items-center justify-between gap-2 bg-gradient-to-b from-black/80 to-transparent px-3 py-2 sm:px-6">
+        <button className="flex min-h-11 items-center gap-2 text-left" onClick={() => goTo(0)} aria-label={L('กลับด้านบน', 'Back to top')}>
+          <ByteBot size={34} />
+          <span className="leading-tight">
+            <span className="block text-sm font-extrabold text-white">Virtual SI Lab</span>
+            <span className="cin-kicker hidden !text-[0.55rem] sm:block">{PROGRAM.short} · Bangkok University</span>
+          </span>
+        </button>
+        <div className="flex items-center gap-1.5">
+          <LangToggle />
+          <ThemeToggle />
+          <button className="cin-btn-ghost hidden sm:inline-flex" onClick={() => setPresenter(!presenter)} aria-pressed={presenter}>
+            📽️ {presenter ? L('ปิดโหมดนำเสนอ', 'Exit presenter') : L('โหมดนำเสนอ', 'Presenter')}
+          </button>
+          <button className="cin-btn-ghost" onClick={() => setRoute('staff')} aria-label={L('ผู้สอน/สตาฟ', 'Teachers / staff')}>
+            👩‍🏫<span className="hidden md:inline">{L('ผู้สอน/สตาฟ', 'Staff')}</span>
+          </button>
+        </div>
+      </header>
+
+      {/* ---- chapter dots ---- */}
+      <nav className="fixed right-2 top-1/2 z-30 hidden -translate-y-1/2 flex-col gap-2 sm:flex" aria-label={L('ห้องจำลอง', 'Labs')}>
+        {chapters.map((c, i) => (
+          <button key={i} onClick={() => goTo(i)} className="group flex items-center justify-end gap-2" aria-label={c} aria-current={active === i}>
+            <span className="pointer-events-none whitespace-nowrap rounded-md bg-black/70 px-2 py-0.5 text-xs text-white opacity-0 transition group-hover:opacity-100">{c}</span>
+            <span className={`block rounded-full transition-all ${active === i ? 'h-6 w-2 bg-white' : 'h-2 w-2 bg-white/40'}`} />
+          </button>
+        ))}
+      </nav>
+
+      {/* ---- prologue ---- */}
+      <section className="cin-section cin-letterbox flex items-center justify-center px-4 pb-16 pt-24" style={{ '--accent': '#67e8f9' } as CSSProperties}>
+        {webgl ? (
+          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(4,5,13,0.55),rgba(4,5,13,0.15)_55%,transparent_75%)]" />
+        ) : (
+          <>
+            <div className="cin-layer cin-bg">
+              <div className="cin-stars" />
+              <div className="absolute left-1/2 top-[30%] h-[60vmin] w-[60vmin] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(34,211,238,0.35),rgba(168,85,247,0.18)_45%,transparent_70%)] blur-2xl" />
+            </div>
+            <div className="cin-layer cin-mid">
+              <div className="cin-floor" />
+            </div>
+          </>
+        )}
+        <div className="cin-copy cin-reveal relative z-10 mx-auto max-w-4xl text-center">
+          <p className="cin-kicker">{L('มหาวิทยาลัยกรุงเทพ · คณะวิศวกรรมศาสตร์ นำเสนอ', 'Bangkok University · Faculty of Engineering presents')}</p>
+          <h1 className="cin-title mt-4 text-4xl sm:text-6xl lg:text-7xl">{L(PROGRAM.nameTh, PROGRAM_EN.name)}</h1>
+          <p className="mt-3 text-sm font-semibold tracking-wide text-cyan-100/90 sm:text-base">{L(PROGRAM_EN.name, PROGRAM.nameTh)}</p>
+          <p className="cin-hook mx-auto mt-6 max-w-2xl text-xl sm:text-3xl">{L('5 ห้องจำลอง · 10 ภารกิจ · 1 อนาคตที่คุณเลือกเอง', '5 simulated labs · 10 missions · 1 future you choose')}</p>
+          <div className="cin-glass mx-auto mt-8 max-w-xl rounded-2xl p-4 text-left">
+            <p className="mb-2 text-sm font-bold text-white">{L('ก่อนเข้าห้อง บอกชื่อเล่นไว้ขึ้นใบประกาศ (ไม่บังคับ)', 'Before you enter, tell us your nickname for the certificate (optional)')}</p>
+            <div className="grid gap-2 sm:grid-cols-2">
+              <input aria-label={L('ชื่อเล่น', 'Nickname')} value={nick} onChange={(e) => setNick(e.target.value)} onBlur={saveProfile} maxLength={30} placeholder={L('ชื่อเล่น เช่น น้องฟ้า', 'Nickname, e.g. Fah')} className="cin-input" />
+              <input aria-label={L('โรงเรียน', 'School')} value={school} onChange={(e) => setSchool(e.target.value)} onBlur={saveProfile} maxLength={60} placeholder={L('ชื่อโรงเรียน', 'School')} className="cin-input" />
+            </div>
+            <p className="cin-muted mt-2 text-xs">{L('เก็บแค่ชื่อเล่นและโรงเรียน เพื่อแสดงบนใบประกาศและสถิติกิจกรรมเท่านั้น', 'Only your nickname and school are kept, for the certificate and event statistics.')}</p>
+            {!webgl && <p className="mt-2 rounded-lg bg-rose-950/80 p-2 text-xs text-rose-200">⚠️ {L('เบราว์เซอร์นี้ไม่รองรับ WebGL ลองเปิดด้วย Chrome, Edge หรือ Safari รุ่นล่าสุด', 'This browser cannot show 3D (no WebGL). Try the latest Chrome, Edge or Safari.')}</p>}
+          </div>
+          <button className="cin-btn mt-8" onClick={() => goTo(1)}>
+            {L('เข้าชมห้องจำลอง', 'Enter the labs')} <span className="cin-scrollcue inline-block">↓</span>
+          </button>
+        </div>
+      </section>
+
+      {/* ---- the five rooms ---- */}
+      {rooms.map((r, i) => (
+        <section
+          key={r.id}
+          className={`cin-section flex px-4 sm:items-center sm:px-10 ${webgl ? 'items-end pb-16 pt-[46svh] sm:py-20' : 'items-center py-20'}`}
+          style={{ '--accent': r.accent } as CSSProperties}
+          aria-label={pick(r.career)}
+        >
+          {webgl ? (
+            <div
+              className={`cin-scrim pointer-events-none absolute inset-0 ${i % 2 ? 'cin-scrim-r' : 'cin-scrim-l'}`}
+            />
+          ) : (
+            <>
+              <div className="cin-layer cin-bg" style={{ background: `radial-gradient(ellipse at ${i % 2 ? '25%' : '75%'} 45%, ${r.accent}38, transparent 60%), linear-gradient(180deg, #04050d, #070a1c 50%, #04050d)` }} />
+              <div className={`cin-layer cin-mid opacity-90 ${i % 2 ? 'sm:-translate-x-[8%]' : 'sm:translate-x-[18%]'}`}>
+                <div className={`absolute inset-y-0 w-full sm:w-[70%] ${i % 2 ? 'left-0' : 'right-0'} opacity-40 sm:opacity-100`}>
+                  <RoomMid id={r.id} />
+                </div>
+              </div>
+              <div className="cin-layer cin-fg">
+                <RoomFg id={r.id} />
+              </div>
+            </>
+          )}
+          <div className={`cin-copy cin-reveal relative z-10 w-full max-w-xl ${i % 2 ? 'ml-auto' : ''}`}>
+            <p className="cin-kicker">
+              {L('ห้องที่', 'Room')} {String(i + 1).padStart(2, '0')} / 05 · {r.icon}
+            </p>
+            <h2 className="cin-hook mt-3 text-3xl sm:text-5xl">{pick(r.hook)}</h2>
+            <p className="mt-3 text-lg font-bold" style={{ color: r.accent }}>
+              {pick(r.career)}
+              <span className="block text-xs font-semibold tracking-wide text-white/60">{lang === 'en' ? r.career.th : r.career.en}</span>
+            </p>
+            <p className="cin-muted mt-2 text-base">{pick(r.desc)}</p>
+            <div className="mt-4">
+              <p className="cin-kicker !text-[0.6rem]">📚 {L('วิชาที่เรียนจริงในหลักสูตร', 'Real courses in the program')}</p>
+              <ul className="mt-2 flex flex-wrap gap-1.5">
+                {ROOM_COURSES[r.id].map((c) => (
+                  <li key={c.code} title={c.full} className="cin-chip">
+                    <b>{c.code}</b> {courseLabel(c)}
+                    {c.elective && <span className="cin-chip-tag">{L('เลือก', 'elective')}</span>}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="mt-5 grid gap-3">
+              {r.doors.map((d, k) => (
+                <DoorCard key={k} n={k + 1} d={d} lang={lang} disabled={!webgl} />
+              ))}
+              <p className="text-xs text-white/50">
+                🔒 {L('ด่าน 3', 'Stage 3')}: {pick(r.locked)} · {L('เร็ว ๆ นี้', 'coming soon')}
               </p>
             </div>
           </div>
-          <div className="flex flex-wrap gap-2">
-            <ThemeToggle />
-            <Btn variant="ghost" onClick={() => setPresenter(!presenter)} aria-pressed={presenter}>
-              📽️ {presenter ? 'ปิดโหมดนำเสนอ' : 'โหมดนำเสนอ'}
-            </Btn>
-            <Btn variant="ghost" onClick={() => setRoute('staff')}>
-              👩‍🏫 ผู้สอน/สตาฟ
-            </Btn>
-          </div>
-        </header>
-
-        <section className="relative mb-6">
-          <h1 className="neon-text mb-2 text-3xl font-extrabold leading-tight text-white sm:text-5xl">Virtual SI Lab</h1>
-          <p className="mb-2 text-lg font-semibold text-cyan-100 sm:text-xl">ห้องปฏิบัติการวิศวกรรมเสมือนจริง ลองเป็นวิศวกรตัวจริงใน 15–20 นาที</p>
-          <p className="mb-4 max-w-3xl text-slate-300">เลือกสายอาชีพที่สนใจ แล้วลงมือทำงานแบบวิศวกรจริงในแล็บ 3 มิติ ไม่ต้องมีพื้นฐานมาก่อน มีโหมดพาทำทีละขั้นให้ตลอดทาง</p>
-          <div className="glass max-w-3xl rounded-2xl p-4">
-            <div className="grid gap-3 sm:grid-cols-2">
-              <label className="text-sm">
-                <span className="mb-1 block text-cyan-100">ชื่อเล่น (ไม่บังคับ)</span>
-                <input value={nick} onChange={(e) => setNick(e.target.value)} onBlur={saveProfile} maxLength={30} placeholder="เช่น น้องฟ้า" className="min-h-11 w-full rounded-xl border border-white/15 bg-ink-950/80 px-3 text-white outline-none focus:border-cyan-400" />
-              </label>
-              <label className="text-sm">
-                <span className="mb-1 block text-cyan-100">โรงเรียน (ไม่บังคับ)</span>
-                <input value={school} onChange={(e) => setSchool(e.target.value)} onBlur={saveProfile} maxLength={60} placeholder="ชื่อโรงเรียน" className="min-h-11 w-full rounded-xl border border-white/15 bg-ink-950/80 px-3 text-white outline-none focus:border-cyan-400" />
-              </label>
-            </div>
-            <p className="mt-2 text-xs text-slate-400">เราเก็บแค่ชื่อเล่นและชื่อโรงเรียน เพื่อแสดงบนใบประกาศและสถิติของกิจกรรมเท่านั้น</p>
-            {!webgl && <p className="mt-3 rounded-xl bg-rose-950/80 p-3 text-sm text-rose-200">⚠️ เบราว์เซอร์นี้ไม่รองรับ WebGL จึงแสดงฉาก 3 มิติไม่ได้ ลองเปิดด้วย Chrome, Edge หรือ Safari รุ่นล่าสุด</p>}
-          </div>
         </section>
+      ))}
 
-        <section className="mb-8 grid gap-4 md:grid-cols-2">
-          <LabCard
-            icon="🤖"
-            accent="cyan"
-            career="วิศวกรระบบ AIoT และสมองกลฝังตัว"
-            careerEn="AIoT & Embedded Control Systems Engineer"
-            title="Virtual AIoT Lab: ฮาร์ดแวร์และเซนเซอร์"
-            desc="ต่อวงจรบนเบรดบอร์ด ติดเซนเซอร์ อ่านค่าจากสภาพแวดล้อม แล้วตั้งกฎให้ระบบคิดและทำงานเอง"
-            stages={STAGES}
-            done={progress.completed.length}
-            total={MISSIONS.length}
-            started={progress.startedAt !== null}
-            disabled={!webgl}
-            onStart={() => {
-              saveProfile()
-              startLab()
-            }}
-            onRestart={() => ask('เริ่มแล็บ AIoT ใหม่ทั้งหมด? ความคืบหน้าและวงจรในเครื่องนี้จะถูกล้าง', restartAll)}
-            stage2={{
-              title: 'โคมไฟสั่งด้วยเสียง: ฝังปัญญาประดิษฐ์ (Edge AI)',
-              desc: 'สอน AI ในโคมไฟให้ฟังคำว่า "เฮ้ไบต์ เปิดไฟ" อัดเสียงตัวอย่าง ดูภาพของเสียงบนจอโฮโลแกรม ฝึก AI แล้วฝังลงชิป ให้ทำงานได้แม้เน็ตล่ม',
-              started: voiceProgress.startedAt !== null,
-              done: voiceProgress.completed.length,
-              total: VOICE_MISSIONS.length,
-              onStart: startVoice,
-              onRestart: () => ask('เริ่มด่าน 2 ของแล็บ AIoT ใหม่ทั้งหมด? ความคืบหน้าในเครื่องนี้จะถูกล้าง', voiceRestart),
-            }}
-          />
-          <LabCard
-            icon="🎛️"
-            accent="fuchsia"
-            career="วิศวกรระบบภาพ เสียง และแสงอัจฉริยะ"
-            careerEn="Intelligent AV & Lighting Systems Engineer"
-            title="Virtual AV & Lighting Lab: ระบบภาพ เสียง และแสง"
-            desc="ต่อระบบไฟ DMX ผสมสีแสง ต่อระบบเสียงเวที ปราบเสียงหอน แล้วสร้างโชว์คอนเสิร์ต หรือนิทรรศการอินเทอร์แอคทีฟที่แสง เสียง และจอ LED ทำงานพร้อมกันอัตโนมัติ"
-            stages={AV_STAGES}
-            done={avProgress.completed.length}
-            total={AV_MISSIONS.length}
-            started={avProgress.startedAt !== null}
-            disabled={!webgl}
-            onStart={startAv}
-            onRestart={() => ask('เริ่มแล็บ AV ใหม่ทั้งหมด? ความคืบหน้าในเครื่องนี้จะถูกล้าง', avRestart)}
-            stage2={{
-              title: 'ห้องไลฟ์สตรีมเมอร์: เซนเซอร์และปัญญาประดิษฐ์',
-              desc: 'ช่วยมายด์ไลฟ์ 1 ชั่วโมง ให้เซนเซอร์แสงปรับไฟเอง AI ตัดเสียงรบกวน กล้อง AI ตามหน้า เบลอฉากหลังกันข้อมูลส่วนตัวหลุด และไลฟ์ไม่ค้างแม้เน็ตช้า ดูภาพที่คนดูเห็นบนจอโฮโลแกรม',
-              started: streamProgress.startedAt !== null,
-              done: streamProgress.completed.length,
-              total: STREAM_MISSIONS.length,
-              onStart: startStream,
-              onRestart: () => ask('เริ่มด่าน 2 ของแล็บ AV ใหม่ทั้งหมด? ความคืบหน้าในเครื่องนี้จะถูกล้าง', streamRestart),
-            }}
-          />
-          <LabCard
-            icon="🪞"
-            accent="teal"
-            career="วิศวกรดิจิทัลทวิน"
-            careerEn="Digital Twin Engineer"
-            title="Virtual Digital Twin Lab: จำลองข้อมูลจริง"
-            desc="ติดเซนเซอร์ให้หุ่นยนต์ผู้ช่วย NOVA-1 แล้วดูร่างแฝดบนโต๊ะโฮโลแกรมประกอบร่างทีละชิ้นตามข้อมูลจริง ตั้งอัตราการวัด ปรับเทียบ และใช้แฝดเฝ้าระวังไม่ให้หุ่นพังกลางโชว์"
-            stages={TWIN_STAGES}
-            done={twinProgress.completed.length}
-            total={TWIN_MISSIONS.length}
-            started={twinProgress.startedAt !== null}
-            disabled={!webgl}
-            onStart={startTwin}
-            onRestart={() => ask('เริ่มแล็บดิจิทัลทวินใหม่ทั้งหมด? ความคืบหน้าในเครื่องนี้จะถูกล้าง', twinRestart)}
-            stage2={{
-              title: 'สแกนรองเท้าเป็นโมเดล 3D: สร้างโมเดล 3 มิติ',
-              desc: 'ถ่ายรูปรองเท้าผ้าใบรอบตัวด้วยมือถือ ให้ AI สร้างเป็นโมเดล 3D ดูรูโหว่และข้อบกพร่องบนโฮโลแกรม แล้วขึ้นร้านออนไลน์ให้ลูกค้าหมุนดูและวางด้วย AR ขนาดเท่าของจริง',
-              started: scanProgress.startedAt !== null,
-              done: scanProgress.completed.length,
-              total: SCAN_MISSIONS.length,
-              onStart: startScan,
-              onRestart: () => ask('เริ่มด่าน 2 ของแล็บดิจิทัลทวินใหม่ทั้งหมด? ความคืบหน้าในเครื่องนี้จะถูกล้าง', scanRestart),
-            }}
-          />
-          <LabCard
-            icon="🧩"
-            accent="amber"
-            career="วิศวกรบูรณาการระบบอัจฉริยะ"
-            careerEn="Intelligent System Integrator"
-            title="Virtual System Integrator Lab: บูรณาการฮาร์ดแวร์"
-            desc="ทำให้ชิ้นส่วนหลายยี่ห้อของหุ่นยนต์ NOVA-1 ทำงานร่วมกัน: จ่ายไฟให้ถูก ตั้งค่าบัสของมอเตอร์และเซนเซอร์ ต่อปุ่มหยุดฉุกเฉิน จนหุ่นโบกมือทักทายเด็ก ๆ ได้ แค่แตะชิ้นส่วนแล้วกดปุ่ม"
-            stages={INT_STAGES}
-            done={intProgress.completed.length}
-            total={INT_MISSIONS.length}
-            started={intProgress.startedAt !== null}
-            disabled={!webgl}
-            onStart={startInt}
-            onRestart={() => ask('เริ่มแล็บบูรณาการระบบใหม่ทั้งหมด? ความคืบหน้าในเครื่องนี้จะถูกล้าง', intRestart)}
-            stage2={{
-              title: 'ตู้ถ่ายรูปสติกเกอร์ AI: บูรณาการปัญญาประดิษฐ์',
-              desc: 'ต่อกล่อง AI เข้ากับตู้ถ่ายรูปในห้าง ให้หาหน้า นับคน เลือกกรอบ รอทุกคนยิ้มแล้วยิงแฟลช ทำทางสำรองเมื่อ AI ไม่แน่ใจ ต่อระบบจ่ายเงิน QR และดูแลรูปลูกค้าตาม PDPA',
-              started: boothProgress.startedAt !== null,
-              done: boothProgress.completed.length,
-              total: BOOTH_MISSIONS.length,
-              onStart: startBooth,
-              onRestart: () => ask('เริ่มด่าน 2 ของแล็บบูรณาการระบบใหม่ทั้งหมด? ความคืบหน้าในเครื่องนี้จะถูกล้าง', boothRestart),
-            }}
-          />
-          <LabCard
-            wide
-            icon="☁️"
-            accent="indigo"
-            career="วิศวกรแพลตฟอร์มดิจิทัล"
-            careerEn="Digital Platform Engineer"
-            title="Virtual Digital Platform Lab: โครงสร้างพื้นฐานคลาวด์"
-            desc="วันเด็กนี้เด็กทั้งประเทศจะแห่เข้าแอป NOVA Friends เพื่อจองคิวถ่ายรูปกับหุ่น NOVA-1 วางระบบคลาวด์ให้แอปไม่ล่ม: เพิ่มเซิร์ฟเวอร์ ใช้แคชและ CDN ป้องกันบอทและแฮกเกอร์ด้วย HTTPS ไฟร์วอลล์ และ WAF ตั้งให้ขยายเครื่องเอง รับมือศูนย์ข้อมูลดับ และไม่เกินงบ แค่แตะชิ้นส่วนแล้วกดปุ่ม"
-            stages={PLAT_STAGES}
-            done={platProgress.completed.length}
-            total={PLAT_MISSIONS.length}
-            started={platProgress.startedAt !== null}
-            disabled={!webgl}
-            onStart={startPlat}
-            onRestart={() => ask('เริ่มแล็บแพลตฟอร์มดิจิทัลใหม่ทั้งหมด? ความคืบหน้าในเครื่องนี้จะถูกล้าง', platRestart)}
-            stage2={{
-              title: 'แอปคลิปสั้น NOVA Clips: ปัญญาประดิษฐ์แพลตฟอร์ม',
-              desc: 'ดูเบื้องหลังแอปคลิปสั้น เก็บข้อมูลการดูโดยไม่เห็นชื่อใคร อ่านแดชบอร์ด ให้ AI แนะนำคลิปแบบไม่ติดฟองสบู่ ต้อนรับผู้ใช้ใหม่ และกรองคลิปอันตรายด้วย AI ร่วมกับคน',
-              started: clipsProgress.startedAt !== null,
-              done: clipsProgress.completed.length,
-              total: CLIPS_MISSIONS.length,
-              onStart: startClips,
-              onRestart: () => ask('เริ่มด่าน 2 ของแล็บแพลตฟอร์มดิจิทัลใหม่ทั้งหมด? ความคืบหน้าในเครื่องนี้จะถูกล้าง', clipsRestart),
-            }}
-          />
-        </section>
-
-        <section className="mb-8">
-          <h2 className="mb-3 text-lg font-bold text-cyan-100">5 สายอาชีพของหลักสูตร {PROGRAM.short}</h2>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {CAREERS.map((c) => (
-              <div key={c.id} className={`rounded-2xl border p-4 ${c.lab ? 'border-cyan-400/50 bg-cyan-400/5' : 'border-white/10 bg-ink-900/60'}`}>
-                <div className="mb-1 text-2xl">{c.icon}</div>
-                <p className="font-semibold text-white">{c.th}</p>
-                <p className="mb-1 text-xs text-cyan-300">{c.en}</p>
-                <p className="text-sm text-slate-300">{c.desc}</p>
-                <ul className="mt-2 space-y-1 text-xs">
-                  {c.areas.map((a) => (
-                    <li key={a.en} className="rounded-lg bg-white/5 px-2 py-1">
-                      <b className="text-slate-100">{a.th}</b> <span className="text-cyan-300">({a.en})</span>
-                      <span className="block text-slate-400">{a.desc}</span>
+      {/* ---- the 4-year journey (from the real curriculum) ---- */}
+      <section className="cin-section px-4 pb-16 pt-24 sm:px-10" style={{ '--accent': '#67e8f9' } as CSSProperties} aria-label={L('เส้นทาง 4 ปี', '4-year journey')}>
+        {webgl && <div className="pointer-events-none absolute inset-0 bg-[#04050d]/55" />}
+        <div className="cin-reveal relative z-10 mx-auto max-w-6xl">
+          <p className="cin-kicker text-center">{L('หลักสูตรวิศวกรรมศาสตรบัณฑิต · ปรับปรุง พ.ศ. 2570', 'B.Eng. curriculum · revised B.E. 2570 (2027)')}</p>
+          <h2 className="cin-title mt-3 text-center text-3xl sm:text-5xl">{L('เส้นทาง 4 ปี สู่วิศวกรตัวจริง', 'Four years to a real engineer')}</h2>
+          <ul className="mx-auto mt-5 flex max-w-3xl flex-wrap justify-center gap-2">
+            {[
+              ['133', L('หน่วยกิตตลอดหลักสูตร', 'credits in total')],
+              ['5', L('สายอาชีพให้เลือกเจาะลึก', 'careers to specialise in')],
+              ['15+', L('วิชาเลือกเฉพาะทาง (SI401–SI415)', 'specialist electives (SI401–SI415)')],
+              ['16', L('สัปดาห์สหกิจศึกษาในสถานประกอบการ', 'weeks of co-op in a real company')],
+            ].map(([n, t]) => (
+              <li key={t} className="cin-glass flex items-baseline gap-2 rounded-xl px-3 py-2">
+                <span className="text-2xl font-black text-white">{n}</span>
+                <span className="text-xs text-white/70">{t}</span>
+              </li>
+            ))}
+          </ul>
+          <ol className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {JOURNEY.map((y) => (
+              <li key={y.n} className="cin-glass relative overflow-hidden rounded-2xl p-4">
+                <span className="cin-year" aria-hidden>
+                  {y.n}
+                </span>
+                <p className="cin-kicker !text-[0.6rem]">
+                  {L('ปีที่', 'Year')} {y.n}
+                </p>
+                <p className="mt-1 text-lg font-extrabold text-white">{L(y.th, y.en)}</p>
+                <ul className="mt-3 grid gap-1.5">
+                  {y.courses.map((c) => (
+                    <li key={c.code} title={c.full} className="text-sm text-white/80">
+                      <span className="mr-1.5 font-mono text-[0.7rem] font-bold text-cyan-300">{c.code}</span>
+                      {courseLabel(c)}
                     </li>
                   ))}
                 </ul>
-                {c.lab ? (
-                  <Btn
-                    variant="soft"
-                    className="mt-2"
-                    disabled={!webgl}
-                    onClick={() => {
-                      if (c.lab === 'av') startAv()
-                      else if (c.lab === 'twin') startTwin()
-                      else if (c.lab === 'integrator') startInt()
-                      else if (c.lab === 'platform') startPlat()
-                      else {
-                        saveProfile()
-                        startLab()
-                      }
-                    }}
-                  >
-                    🚪 เข้าแล็บสายนี้
-                  </Btn>
-                ) : (
-                  <Pill className="mt-2 bg-slate-600/40 text-slate-200">🔒 แล็บเร็ว ๆ นี้</Pill>
-                )}
-              </div>
+              </li>
+            ))}
+          </ol>
+          <p className="mt-4 text-center text-xs text-white/50">
+            {L(
+              'เลือกได้ 2 แผน: แผนปกติ (โครงงาน 2 ภาค + ฝึกงาน) หรือแผนสหกิจศึกษา (ทำงานจริงเต็มเวลาในสถานประกอบการ) · แผนการเรียนอาจปรับตามรุ่น',
+              'Two plans: regular (2-term project + internship) or co-op (full-time work in a real company) · study plans may vary by cohort',
+            )}
+          </p>
+        </div>
+      </section>
+
+      {/* ---- finale ---- */}
+      <section className="cin-section px-4 pb-16 pt-24 sm:px-10" style={{ '--accent': '#f0abfc' } as CSSProperties}>
+        {webgl ? (
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#04050d]/20 via-[#04050d]/60 to-[#04050d]/85" />
+        ) : (
+          <div className="cin-layer cin-bg">
+            <div className="cin-stars" />
+          </div>
+        )}
+        <div className="cin-reveal relative z-10 mx-auto max-w-5xl">
+          <p className="cin-kicker text-center">{L('ตอนจบ… หรือจุดเริ่มต้น', 'The end… or the beginning')}</p>
+          <h2 className="cin-title mt-3 text-center text-3xl sm:text-5xl">{L('5 เส้นทาง ในหลักสูตรเดียว', '5 careers, one program')}</h2>
+          <p className="cin-muted mx-auto mt-3 max-w-3xl text-center">{L(PROGRAM.intro, PROGRAM_EN.intro)}</p>
+          <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            {rooms.map((r, i) => (
+              <button key={r.id} onClick={() => goTo(i + 1)} className="cin-door rounded-2xl p-3 text-left" style={{ '--accent': r.accent } as CSSProperties}>
+                <span className="text-3xl">{r.icon}</span>
+                <span className="mt-1 block text-sm font-bold text-white">{pick(r.career)}</span>
+                <span className="mt-1 block text-xs text-white/60">{CAREERS.find((c) => c.id === r.id)!.areas.map((a) => (lang === 'en' ? a.en : a.th)).join(' · ')}</span>
+              </button>
             ))}
           </div>
-        </section>
+          <p className="mt-10 text-center text-xs text-white/40">
+            {L(PROGRAM.nameTh, PROGRAM_EN.name)} · {L(PROGRAM.faculty, PROGRAM_EN.faculty)}
+            <br />
+            {L('แล็บใช้แบบจำลองอย่างง่ายเพื่อการเรียนรู้ ค่าที่แสดงเป็นค่าประมาณ ไม่ใช่โปรแกรมจำลองทางวิศวกรรมเต็มรูปแบบ', 'The labs use simplified models for learning; values are approximate, not full engineering simulations.')}
+          </p>
+          <div className="mt-6 text-center">
+            <button className="cin-btn-ghost" onClick={() => goTo(0)}>
+              ↑ {L('กลับขึ้นด้านบน', 'Back to top')}
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+  )
+}
 
-        <section className="rounded-2xl border border-white/10 bg-ink-900/60 p-4">
-          <h2 className="mb-2 text-lg font-bold text-cyan-100">หลักสูตรนี้เหมาะกับใคร</h2>
-          <p className="text-sm text-slate-300">{PROGRAM.intro}</p>
-        </section>
-        <p className="mt-6 text-center text-xs text-slate-500">แล็บใช้แบบจำลองอย่างง่ายเพื่อการเรียนรู้ ค่าที่แสดงเป็นค่าประมาณ ไม่ใช่โปรแกรมจำลองทางวิศวกรรมเต็มรูปแบบ</p>
+function DoorCard({ n, d, lang, disabled }: { n: number; d: Door; lang: 'th' | 'en'; disabled: boolean }) {
+  const L = (th: string, en: string) => (lang === 'en' ? en : th)
+  const pct = d.total ? Math.round((d.done / d.total) * 100) : 0
+  const label: ReactNode = d.started ? `▶ ${L('เล่นต่อ', 'Continue')} ${d.done}/${d.total}` : `🚪 ${L('เข้าห้อง', 'Enter')}`
+  return (
+    <div className="cin-door rounded-2xl p-3">
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div className="min-w-0 flex-1">
+          <p className="cin-kicker !text-[0.6rem]">
+            {L('ด่าน', 'Stage')} {n} · {lang === 'en' ? d.area.en : d.area.th}
+          </p>
+          <p className="mt-1 text-sm text-white/85">{lang === 'en' ? d.desc.en : d.desc.th}</p>
+        </div>
+        <div className="flex items-center gap-1.5">
+          <button className="cin-btn" onClick={d.onStart} disabled={disabled}>
+            {label}
+          </button>
+          {d.started && (
+            <button className="cin-btn-ghost !min-h-11 !px-2 !text-xs" onClick={d.onRestart} aria-label={L('เริ่มใหม่', 'Restart')} title={L('เริ่มใหม่', 'Restart')}>
+              ↺
+            </button>
+          )}
+        </div>
       </div>
+      {d.started && (
+        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10">
+          <div className="h-full rounded-full" style={{ width: `${pct}%`, background: 'var(--accent)' }} />
+        </div>
+      )}
     </div>
   )
 }

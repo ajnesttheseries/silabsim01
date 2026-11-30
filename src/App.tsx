@@ -1,4 +1,7 @@
-import { Component, lazy, Suspense, useEffect, type ReactNode } from 'react'
+import { Component, Fragment, lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
+import { applyLanguage, patchCanvasText } from './i18n/dom'
+import { loadEnglish } from './i18n/translate'
+import { clearTextureCache } from './scene/textures'
 import { useLab } from './store/lab'
 import { ConfirmDialog, Toasts } from './ui/common'
 import { Landing } from './ui/Landing'
@@ -69,6 +72,25 @@ export default function App() {
   const setRoute = useLab((s) => s.setRoute)
 
   const theme = useLab((s) => s.theme)
+  const lang = useLab((s) => s.lang)
+  // remount the open lab after a language switch so its 3D text is drawn again
+  const [langKey, setLangKey] = useState(0)
+  const first = useRef(true)
+  useEffect(() => {
+    let alive = true
+    patchCanvasText()
+    void (async () => {
+      if (lang === 'en') await loadEnglish()
+      if (!alive) return
+      clearTextureCache()
+      applyLanguage(lang)
+      if (first.current) first.current = false
+      else setLangKey((k) => k + 1)
+    })()
+    return () => {
+      alive = false
+    }
+  }, [lang])
 
   useEffect(() => {
     document.documentElement.classList.toggle('presenter', presenter)
@@ -91,28 +113,30 @@ export default function App() {
   return (
     <ErrorBoundary>
       <Suspense fallback={<PageLoading text="กำลังโหลด..." />}>
-        {route === 'landing' && <Landing />}
-        {route === 'lab' && <LabPage />}
-        {route === 'summary' && <Summary />}
-        {route === 'staff' && <Staff />}
-        {route === 'av' && <AvLabPage />}
-        {route === 'avsummary' && <AvSummary />}
-        {route === 'twin' && <TwinLabPage />}
-        {route === 'twinsummary' && <TwinSummary />}
-        {route === 'integrator' && <IntLabPage />}
-        {route === 'intsummary' && <IntSummary />}
-        {route === 'platform' && <PlatLabPage />}
-        {route === 'platsummary' && <PlatSummary />}
-        {route === 'voice' && <VoiceLabPage />}
-        {route === 'voicesummary' && <VoiceSummary />}
-        {route === 'stream' && <StreamLabPage />}
-        {route === 'streamsummary' && <StreamSummary />}
-        {route === 'scan' && <ScanLabPage />}
-        {route === 'scansummary' && <ScanSummary />}
-        {route === 'booth' && <BoothLabPage />}
-        {route === 'boothsummary' && <BoothSummary />}
-        {route === 'clips' && <ClipsLabPage />}
-        {route === 'clipssummary' && <ClipsSummary />}
+        <Fragment key={route === 'landing' ? 'landing' : `lang-${langKey}`}>
+          {route === 'landing' && <Landing />}
+          {route === 'lab' && <LabPage />}
+          {route === 'summary' && <Summary />}
+          {route === 'staff' && <Staff />}
+          {route === 'av' && <AvLabPage />}
+          {route === 'avsummary' && <AvSummary />}
+          {route === 'twin' && <TwinLabPage />}
+          {route === 'twinsummary' && <TwinSummary />}
+          {route === 'integrator' && <IntLabPage />}
+          {route === 'intsummary' && <IntSummary />}
+          {route === 'platform' && <PlatLabPage />}
+          {route === 'platsummary' && <PlatSummary />}
+          {route === 'voice' && <VoiceLabPage />}
+          {route === 'voicesummary' && <VoiceSummary />}
+          {route === 'stream' && <StreamLabPage />}
+          {route === 'streamsummary' && <StreamSummary />}
+          {route === 'scan' && <ScanLabPage />}
+          {route === 'scansummary' && <ScanSummary />}
+          {route === 'booth' && <BoothLabPage />}
+          {route === 'boothsummary' && <BoothSummary />}
+          {route === 'clips' && <ClipsLabPage />}
+          {route === 'clipssummary' && <ClipsSummary />}
+        </Fragment>
       </Suspense>
       <PresenterOverlay />
       <Toasts />

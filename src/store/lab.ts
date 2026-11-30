@@ -157,6 +157,8 @@ interface LabState {
   soundOn: boolean
   /** 2D interface theme (the 3D scenes stay dark either way) */
   theme: 'light' | 'dark'
+  /** interface language (Thai is the source; English is translated) */
+  lang: 'th' | 'en'
   presenter: boolean
   dataFlow: boolean
   camera: { preset: CameraPreset; nonce: number }
@@ -221,6 +223,7 @@ interface LabState {
   setAutoQuality(q: 'low' | 'mid' | 'high'): void
   setSound(on: boolean): void
   setTheme(theme: 'light' | 'dark'): void
+  setLang(lang: 'th' | 'en'): void
   setPresenter(on: boolean): void
   setDataFlow(on: boolean): void
   setCamera(p: CameraPreset): void
@@ -333,6 +336,7 @@ export const useLab = create<LabState>()(
         autoQuality: 'high',
         soundOn: true,
         theme: 'light',
+        lang: 'th',
         presenter: false,
         dataFlow: true,
         camera: { preset: 'overview', nonce: 0 },
@@ -758,6 +762,7 @@ export const useLab = create<LabState>()(
           set({ soundOn })
         },
         setTheme: (theme) => set({ theme }),
+        setLang: (lang) => set({ lang }),
         setPresenter: (presenter) => set({ presenter }),
         setDataFlow: (dataFlow) => set({ dataFlow }),
         setCamera: (preset) => {
@@ -790,6 +795,7 @@ export const useLab = create<LabState>()(
         quality: s.quality,
         soundOn: s.soundOn,
         theme: s.theme,
+        lang: s.lang,
         dataFlow: s.dataFlow,
         guided: s.guided,
         noise: s.noise,

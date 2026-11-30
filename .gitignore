@@ -6,3 +6,6 @@ dist
 .DS_Store
 *.tsbuildinfo
 .claude/settings.local.json
+
+# generated translation worklists (node scripts/i18n-extract.mjs <group>)
+scripts/i18n-todo/

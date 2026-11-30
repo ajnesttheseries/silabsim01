@@ -5,6 +5,10 @@ export const FONT = '"Noto Sans Thai", "Leelawadee UI", "Thonburi", system-ui, s
 export const MONO = '"JetBrains Mono", ui-monospace, Consolas, monospace'
 
 const cache = new Map<string, THREE.CanvasTexture>()
+/** Forget drawn textures (e.g. after a language switch, so text is drawn again). */
+export function clearTextureCache() {
+  cache.clear()
+}
 
 export function canvasTexture(key: string, w: number, h: number, draw: (g: CanvasRenderingContext2D, w: number, h: number) => void) {
   const hit = cache.get(key)

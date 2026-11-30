@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { MISSIONS } from '../engine/missions'
 import { useLab, type Quality } from '../store/lab'
-import { Btn, fmtDuration, Modal, ThemeToggle } from './common'
+import { Btn, fmtDuration, Modal, ThemeToggle, LangToggle } from './common'
 
 function Timer() {
   const startedAt = useLab((s) => s.progress.startedAt)
@@ -54,6 +54,7 @@ export function TopBar() {
         </span>
         <Timer />
       </div>
+      <LangToggle />
       <Btn variant="ghost" onClick={() => setSound(!soundOn)} aria-label={soundOn ? 'ปิดเสียง' : 'เปิดเสียง'} aria-pressed={soundOn}>
         {soundOn ? '🔊' : '🔇'}
       </Btn>

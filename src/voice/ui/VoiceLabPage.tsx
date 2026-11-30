@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { AIOT_STAGES2 } from '../../content'
 import { useLab } from '../../store/lab'
-import { Btn, ByteBot, fmtDuration, Modal, Pill, ThemeToggle } from '../../ui/common'
+import { Btn, ByteBot, fmtDuration, Modal, Pill, ThemeToggle, LangToggle } from '../../ui/common'
 import { LabSheet } from '../../ui/LabSheet'
 import { DEVICE_INFO, VOICE_MISSIONS, type VoiceCamera } from '../engine/missions'
 import { VOICE_CAMERAS } from '../scene/cameras'
@@ -69,6 +69,7 @@ function TopBar() {
         </span>
         <span className="font-mono text-sm tabular-nums text-cyan-100">⏱ {fmtDuration(startedAt ? ((finishedAt ?? now) - startedAt) / 1000 : 0)}</span>
       </div>
+      <LangToggle />
       <Btn variant="ghost" onClick={() => setSound(!soundOn)} aria-label={soundOn ? 'ปิดเสียง' : 'เปิดเสียง'}>
         {soundOn ? '🔊' : '🔇'}
       </Btn>

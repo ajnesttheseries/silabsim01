@@ -12,6 +12,21 @@ const VARIANT: Record<Variant, string> = {
 }
 
 /** Light/dark switch for the 2D interface (the 3D scenes always stay dark). */
+/** TH | EN switch. Thai is the source text; English comes from the translation dictionary. */
+export function LangToggle({ className = '' }: { className?: string }) {
+  const lang = useLab((s) => s.lang)
+  const setLang = useLab((s) => s.setLang)
+  return (
+    <div className={`inline-flex min-h-11 items-center rounded-xl border border-white/15 bg-white/5 p-0.5 text-xs font-bold ${className}`} role="group" aria-label="Language / ภาษา" data-no-tr>
+      {(['th', 'en'] as const).map((l) => (
+        <button key={l} type="button" onClick={() => setLang(l)} aria-pressed={lang === l} className={`min-h-10 min-w-10 rounded-lg px-2 transition ${lang === l ? 'bg-cyan-500 text-on-accent' : 'text-slate-300 hover:bg-white/10'}`}>
+          {l === 'th' ? 'ไทย' : 'EN'}
+        </button>
+      ))}
+    </div>
+  )
+}
+
 export function ThemeToggle({ withLabel = false }: { withLabel?: boolean }) {
   const theme = useLab((s) => s.theme)
   const setTheme = useLab((s) => s.setTheme)
