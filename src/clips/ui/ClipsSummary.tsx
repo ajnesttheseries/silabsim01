@@ -6,6 +6,7 @@ import { useLab } from '../../store/lab'
 import { Btn, ByteBot, fmtDuration, Pill, CertNameFields } from '../../ui/common'
 import { CLIPS_FINAL_QUIZ, CLIPS_MISSIONS } from '../engine/missions'
 import { useClips } from '../store'
+import { NextUp } from '../../ui/NextUp'
 
 export default function ClipsSummary() {
   const profile = useLab((s) => s.profile)
@@ -107,6 +108,7 @@ export default function ClipsSummary() {
             <Btn onClick={() => void save()}>💾 บันทึกผล</Btn>
           </div>
         </section>
+        <NextUp current="clips" />
         <section className="mb-6">
           <h2 className="mb-2 text-lg font-bold text-indigo-100">ทักษะนี้คือส่วนหนึ่งของสายแพลตฟอร์มดิจิทัลในหลักสูตร {PROGRAM.short}</h2>
           <p className="mb-3 text-sm text-slate-300">

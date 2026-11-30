@@ -69,4 +69,17 @@
 "ชื่อเล่น เช่น น้องฟ้า":"Nickname, e.g. Fah",
 "โรงเรียน (ไม่บังคับ)":"School (optional)",
 "พิมพ์แล้วใบประกาศด้านล่างจะเปลี่ยนตามทันที":"The certificate below updates as you type",
-"โรงเรียน":"School"}
+"โรงเรียน":"School",
+"ต่อด่าน {n} ของสายนี้":"Next: stage {n} of this career",
+"ลองด่าน {n} ของสายนี้":"Try stage {n} of this career",
+"เล่นต่อจากที่ค้างไว้":"Pick up where you left off",
+"ลองสายอาชีพใหม่":"Try a new career",
+"✓ ผ่านแล้ว":"✓ Finished",
+"ทำไปแล้ว {x}/{x} ภารกิจ":"{x}/{x} missions done",
+"ประมาณ {x} นาที":"about {x} min",
+"⏱ ~{x} นาที":"⏱ ~{x} min",
+"🧭 ต่อจากนี้ไปไหนดี?":"🧭 Where to next?",
+"🎉 ผ่านครบทั้ง {n} ห้องแล้ว! สุดยอดมาก ลองเล่นห้องที่ชอบอีกรอบ หรือชวนเพื่อนมาแข่งกันก็ได้":"🎉 You finished all {n} labs! Amazing. Replay your favourite, or challenge a friend",
+"· ด่าน":"· Stage",
+"ห้องอื่น ๆ ทั้งหมด":"All the other labs",
+"ด่าน":"Stage"}

@@ -6,6 +6,7 @@ import { useLab } from '../../store/lab'
 import { Btn, ByteBot, fmtDuration, Pill, CertNameFields } from '../../ui/common'
 import { VOICE_FINAL_QUIZ, VOICE_MISSIONS } from '../engine/missions'
 import { useVoice } from '../store'
+import { NextUp } from '../../ui/NextUp'
 
 export default function VoiceSummary() {
   const profile = useLab((s) => s.profile)
@@ -107,6 +108,7 @@ export default function VoiceSummary() {
             <Btn onClick={() => void save()}>💾 บันทึกผล</Btn>
           </div>
         </section>
+        <NextUp current="voice" />
         <section className="mb-6">
           <h2 className="mb-2 text-lg font-bold text-cyan-100">ทักษะนี้คือส่วนหนึ่งของสาย AIoT ในหลักสูตร {PROGRAM.short}</h2>
           <p className="mb-3 text-sm text-slate-300">

@@ -6,6 +6,7 @@ import { useLab } from '../../store/lab'
 import { Btn, ByteBot, fmtDuration, Pill, CertNameFields } from '../../ui/common'
 import { AV_FINAL_QUIZ, AV_MISSIONS } from '../engine/missions'
 import { useAv } from '../store'
+import { NextUp } from '../../ui/NextUp'
 
 export default function AvSummary() {
   const profile = useLab((s) => s.profile)
@@ -107,6 +108,7 @@ export default function AvSummary() {
             <Btn onClick={() => void save()}>💾 บันทึกผล</Btn>
           </div>
         </section>
+        <NextUp current="av" />
         <section className="mb-6">
           <h2 className="mb-2 text-lg font-bold text-fuchsia-100">ทักษะนี้คือส่วนหนึ่งของสาย AV &amp; Lighting ในหลักสูตร {PROGRAM.short}</h2>
           <p className="mb-3 text-sm text-slate-300">

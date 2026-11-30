@@ -6,6 +6,7 @@ import { useLab } from '../../store/lab'
 import { Btn, ByteBot, fmtDuration, Pill, CertNameFields } from '../../ui/common'
 import { INT_FINAL_QUIZ, INT_MISSIONS } from '../engine/missions'
 import { useInt } from '../store'
+import { NextUp } from '../../ui/NextUp'
 
 export default function IntSummary() {
   const profile = useLab((s) => s.profile)
@@ -107,6 +108,7 @@ export default function IntSummary() {
             <Btn onClick={() => void save()}>💾 บันทึกผล</Btn>
           </div>
         </section>
+        <NextUp current="integrator" />
         <section className="mb-6">
           <h2 className="mb-2 text-lg font-bold text-amber-100">ทักษะนี้คือส่วนหนึ่งของสายบูรณาการระบบในหลักสูตร {PROGRAM.short}</h2>
           <p className="mb-3 text-sm text-slate-300">

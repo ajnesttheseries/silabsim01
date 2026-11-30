@@ -6,6 +6,7 @@ import { useLab } from '../../store/lab'
 import { Btn, ByteBot, fmtDuration, Pill, CertNameFields } from '../../ui/common'
 import { BOOTH_FINAL_QUIZ, BOOTH_MISSIONS } from '../engine/missions'
 import { useBooth } from '../store'
+import { NextUp } from '../../ui/NextUp'
 
 export default function BoothSummary() {
   const profile = useLab((s) => s.profile)
@@ -107,6 +108,7 @@ export default function BoothSummary() {
             <Btn onClick={() => void save()}>💾 บันทึกผล</Btn>
           </div>
         </section>
+        <NextUp current="booth" />
         <section className="mb-6">
           <h2 className="mb-2 text-lg font-bold text-amber-100">ทักษะนี้คือส่วนหนึ่งของสายบูรณาการระบบในหลักสูตร {PROGRAM.short}</h2>
           <p className="mb-3 text-sm text-slate-300">

@@ -5,6 +5,7 @@ import { FINAL_QUIZ, scoreQuiz } from '../engine/quiz'
 import { downloadCanvasPdf, downloadCanvasPng, drawCertificate } from '../services/certificate'
 import { useLab } from '../store/lab'
 import { Btn, ByteBot, fmtDuration, Pill, CertNameFields } from './common'
+import { NextUp } from './NextUp'
 
 export default function Summary() {
   const profile = useLab((s) => s.profile)
@@ -111,6 +112,7 @@ export default function Summary() {
           </div>
         </section>
 
+        <NextUp current="lab" />
         <section className="mb-6">
           <h2 className="mb-2 text-lg font-bold text-cyan-100">ทักษะที่น้องเพิ่งลอง คือส่วนหนึ่งของสาย AIoT ในหลักสูตร {PROGRAM.short}</h2>
           <p className="mb-3 text-sm text-slate-300">
