@@ -46,7 +46,9 @@ WiFiClient net;
 PubSubClient mqtt(net);
 
 String wifiSsid, wifiPass, room, key, broker = "broker.hivemq.com", devId;
+String devMac;
 uint32_t every = 500, lastReport = 0, seq = 0, buzzUntil = 0, lastDht = 0, lastWifiTry = 0, lastMqttTry = 0, lastStep = 0;
+uint32_t mqttGap = 5000; // grows 5 s → 60 s while the broker is unreachable
 float temp = NAN, hum = NAN, servoPos = 90, fbTemp = 0;  // fbTemp: board-side backup rule (0 = off)
 int servoTarget = 90, buzz = 0;
 uint8_t led = 0, relay = 0;
@@ -213,31 +215,40 @@ void keepNetwork() {
     return;
   }
   if (room.length() == 0 || mqtt.connected()) return;
-  if (millis() - lastMqttTry < 5000) return;
+  if (millis() - lastMqttTry < mqttGap) return;
   lastMqttTry = millis();
   mqtt.setServer(broker.c_str(), 1883);
   mqtt.setCallback(onMqtt);
   mqtt.setBufferSize(512);
-  String cid = "silab-" + devId;
+  mqtt.setSocketTimeout(2);
+  net.setConnectionTimeout(1500);
+  // the full MAC: unique per board, so kits in one class never kick each other off the broker
+  String cid = "silab-" + devMac;
   // Last Will: the broker tells the web "this board went offline" if we vanish
   String will = "{\"t\":\"e\",\"ev\":\"off\",\"v\":1}";
   if (mqtt.connect(cid.c_str(), topicUp().c_str(), 1, false, will.c_str())) {
     mqtt.subscribe(topicDown().c_str(), 1);
     sendHello();
+    mqttGap = 5000;
+  } else {
+    mqttGap = min<uint32_t>(mqttGap * 2, 60000);
   }
 }
 
 // ---------- main ----------
 void setup() {
+  Serial.setRxBufferSize(1024);
   Serial.begin(115200);
   pinMode(PIN_BTN, INPUT_PULLUP);
   pinMode(PIN_LED, OUTPUT);
   pinMode(PIN_RELAY, OUTPUT);
+  digitalWrite(PIN_RELAY, RELAY_ACTIVE_LOW ? HIGH : LOW); // off before anything else runs
   analogReadResolution(12);
   uint64_t mac = ESP.getEfuseMac();
   char idb[13];
   sprintf(idb, "%04X%08X", (uint16_t)(mac >> 32), (uint32_t)mac);
-  devId = String(idb).substring(6);
+  devMac = String(idb);
+  devId = devMac.substring(0, 6);
   prefs.begin("silab", false);
   wifiSsid = prefs.getString("ssid", "");
   wifiPass = prefs.getString("pass", "");
