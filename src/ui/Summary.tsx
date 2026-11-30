@@ -6,6 +6,7 @@ import { downloadCanvasPdf, downloadCanvasPng, drawCertificate } from '../servic
 import { useLab } from '../store/lab'
 import { Btn, ByteBot, fmtDuration, Pill, CertNameFields } from './common'
 import { NextUp } from './NextUp'
+import { NEW_PLAYER_CONFIRM, startNewPlayer } from '../services/newPlayer'
 
 export default function Summary() {
   const profile = useLab((s) => s.profile)
@@ -13,7 +14,6 @@ export default function Summary() {
   const setRoute = useLab((s) => s.setRoute)
   const startLab = useLab((s) => s.startLab)
   const saveResult = useLab((s) => s.saveResult)
-  const restartAll = useLab((s) => s.restartAll)
   const ask = useLab((s) => s.ask)
   const toast = useLab((s) => s.toast)
   const [preview, setPreview] = useState<string | null>(null)
@@ -149,7 +149,7 @@ export default function Summary() {
         <div className="flex flex-wrap gap-2">
           <Btn onClick={startLab}>↩ กลับไปที่แล็บ</Btn>
           <Btn onClick={() => setRoute('landing')}>🏠 หน้าแรก</Btn>
-          <Btn variant="ghost" onClick={() => ask('เริ่มใหม่ทั้งหมดสำหรับผู้เล่นคนถัดไป?', restartAll)}>
+          <Btn variant="ghost" onClick={() => ask(NEW_PLAYER_CONFIRM, startNewPlayer)}>
             👋 ผู้เล่นคนถัดไป (เริ่มใหม่)
           </Btn>
         </div>

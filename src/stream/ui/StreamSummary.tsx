@@ -7,6 +7,7 @@ import { Btn, ByteBot, fmtDuration, Pill, CertNameFields } from '../../ui/common
 import { STREAM_FINAL_QUIZ, STREAM_MISSIONS } from '../engine/missions'
 import { useStream } from '../store'
 import { NextUp } from '../../ui/NextUp'
+import { NEW_PLAYER_CONFIRM, startNewPlayer } from '../../services/newPlayer'
 
 export default function StreamSummary() {
   const profile = useLab((s) => s.profile)
@@ -15,7 +16,6 @@ export default function StreamSummary() {
   const ask = useLab((s) => s.ask)
   const p = useStream((s) => s.progress)
   const save = useStream((s) => s.saveResult)
-  const restart = useStream((s) => s.restartAll)
   const [preview, setPreview] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const end = p.finishedAt ?? Date.now()
@@ -146,10 +146,7 @@ export default function StreamSummary() {
           <Btn
             variant="ghost"
             onClick={() =>
-              ask('เริ่มด่าน 2 ของแล็บ AV ใหม่ทั้งหมดสำหรับผู้เล่นคนถัดไป?', () => {
-                restart()
-                setRoute('landing')
-              })
+              ask(NEW_PLAYER_CONFIRM, startNewPlayer)
             }
           >
             👋 ผู้เล่นคนถัดไป

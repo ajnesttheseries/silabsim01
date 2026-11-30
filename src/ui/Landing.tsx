@@ -28,6 +28,7 @@ import { VOICE_MISSIONS } from '../voice/engine/missions'
 import { useVoice } from '../voice/store'
 import './cinema.css'
 import { ByteBot, LangToggle, ThemeToggle } from './common'
+import { hasPlayerData, NEW_PLAYER_CONFIRM, startNewPlayer } from '../services/newPlayer'
 import { CareerQuiz } from './landing/CareerQuiz'
 import { JOURNEY, ROOM_COURSES, type Course } from './landing/courses'
 import { RoomFg, RoomMid, type RoomId } from './landing/RoomArt'
@@ -100,6 +101,11 @@ export function Landing() {
   const clips = useClips((s) => s.progress)
   const [nick, setNick] = useState(profile.nickname)
   const [school, setSchool] = useState(profile.school)
+  // follow outside changes (a new player clears the name; the certificate page can edit it)
+  useEffect(() => {
+    setNick(profile.nickname)
+    setSchool(profile.school)
+  }, [profile.nickname, profile.school])
   const [webgl] = useState(hasWebGL)
   const [active, setActive] = useState(0)
   const [quizOpen, setQuizOpen] = useState(false)
@@ -409,6 +415,13 @@ export function Landing() {
             <p className="cin-muted mt-2 text-xs">{L('เก็บแค่ชื่อเล่นและโรงเรียน เพื่อแสดงบนใบประกาศและสถิติกิจกรรมเท่านั้น', 'Only your nickname and school are kept, for the certificate and event statistics.')}</p>
             {!webgl && <p className="mt-2 rounded-lg bg-rose-950/80 p-2 text-xs text-rose-200">⚠️ {L('เบราว์เซอร์นี้ไม่รองรับ WebGL ลองเปิดด้วย Chrome, Edge หรือ Safari รุ่นล่าสุด', 'This browser cannot show 3D (no WebGL). Try the latest Chrome, Edge or Safari.')}</p>}
           </div>
+          {/* shared devices: one tap clears the last student's name and progress */}
+          {hasPlayerData() && (
+            <button className="cin-btn-ghost mx-auto mt-3 !min-h-11 !text-xs" onClick={() => ask(NEW_PLAYER_CONFIRM, startNewPlayer)}>
+              👋 {L('ผู้เล่นคนถัดไป: ล้างชื่อและความคืบหน้าในเครื่องนี้', 'Next player: clear the name and progress on this device')}
+            </button>
+          )}
+          <br />
           <button className="cin-btn-ghost mt-6" onClick={() => goTo(1)}>
             {L('หรือชมทีละห้องแบบภาพยนตร์', 'Or take the cinematic tour')} <span className="cin-scrollcue inline-block">↓</span>
           </button>

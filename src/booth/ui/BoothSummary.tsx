@@ -7,6 +7,7 @@ import { Btn, ByteBot, fmtDuration, Pill, CertNameFields } from '../../ui/common
 import { BOOTH_FINAL_QUIZ, BOOTH_MISSIONS } from '../engine/missions'
 import { useBooth } from '../store'
 import { NextUp } from '../../ui/NextUp'
+import { NEW_PLAYER_CONFIRM, startNewPlayer } from '../../services/newPlayer'
 
 export default function BoothSummary() {
   const profile = useLab((s) => s.profile)
@@ -15,7 +16,6 @@ export default function BoothSummary() {
   const ask = useLab((s) => s.ask)
   const p = useBooth((s) => s.progress)
   const save = useBooth((s) => s.saveResult)
-  const restart = useBooth((s) => s.restartAll)
   const [preview, setPreview] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const end = p.finishedAt ?? Date.now()
@@ -146,10 +146,7 @@ export default function BoothSummary() {
           <Btn
             variant="ghost"
             onClick={() =>
-              ask('เริ่มด่าน 2 ของแล็บบูรณาการระบบใหม่ทั้งหมดสำหรับผู้เล่นคนถัดไป?', () => {
-                restart()
-                setRoute('landing')
-              })
+              ask(NEW_PLAYER_CONFIRM, startNewPlayer)
             }
           >
             👋 ผู้เล่นคนถัดไป

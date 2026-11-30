@@ -7,6 +7,7 @@ import { Btn, ByteBot, fmtDuration, Pill, CertNameFields } from '../../ui/common
 import { SCAN_FINAL_QUIZ, SCAN_MISSIONS } from '../engine/missions'
 import { useScan } from '../store'
 import { NextUp } from '../../ui/NextUp'
+import { NEW_PLAYER_CONFIRM, startNewPlayer } from '../../services/newPlayer'
 
 export default function ScanSummary() {
   const profile = useLab((s) => s.profile)
@@ -15,7 +16,6 @@ export default function ScanSummary() {
   const ask = useLab((s) => s.ask)
   const p = useScan((s) => s.progress)
   const save = useScan((s) => s.saveResult)
-  const restart = useScan((s) => s.restartAll)
   const [preview, setPreview] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const end = p.finishedAt ?? Date.now()
@@ -146,10 +146,7 @@ export default function ScanSummary() {
           <Btn
             variant="ghost"
             onClick={() =>
-              ask('เริ่มด่าน 2 ของแล็บดิจิทัลทวินใหม่ทั้งหมดสำหรับผู้เล่นคนถัดไป?', () => {
-                restart()
-                setRoute('landing')
-              })
+              ask(NEW_PLAYER_CONFIRM, startNewPlayer)
             }
           >
             👋 ผู้เล่นคนถัดไป
