@@ -258,3 +258,38 @@ html.light .neon-text {
 html.light .scroll-thin::-webkit-scrollbar-thumb {
   background: rgba(15, 23, 42, 0.25);
 }
+
+/* ---- light mode, stronger contrast ----
+   In light mode "white" is the ink colour, so see-through white (text-white/50, border-white/10…)
+   turned into pale grey on a white page. Give those solid, darker shades, and deepen the greys.
+   In the utilities layer with :where() so hover/focus utilities still win over these. */
+html.light {
+  --color-slate-200: oklch(24% 0.041 260);
+  --color-slate-300: oklch(30% 0.044 257);
+  --color-slate-400: oklch(34% 0.044 257);
+  --color-slate-500: oklch(41% 0.04 257);
+}
+@layer utilities {
+  html.light :where([class~='text-white/85'], [class~='text-white/80'], [class~='text-white/75'], [class~='text-white/70']) {
+    color: #1e293b;
+  }
+  html.light :where([class~='text-white/60'], [class~='text-white/55'], [class~='text-white/50']) {
+    color: #334155;
+  }
+  html.light :where([class~='text-white/40']) {
+    color: #475569;
+  }
+  html.light :where([class~='border-white/5'], [class~='border-white/10']) {
+    border-color: rgba(15, 23, 42, 0.18);
+  }
+  html.light :where([class~='border-white/15'], [class~='border-white/20'], [class~='border-white/25']) {
+    border-color: rgba(15, 23, 42, 0.26);
+  }
+  html.light :where([class~='bg-white/5']) {
+    background-color: rgba(15, 23, 42, 0.045);
+  }
+}
+html.light .glass {
+  border-color: rgba(8, 145, 178, 0.45);
+  box-shadow: 0 6px 22px rgba(15, 23, 42, 0.12);
+}

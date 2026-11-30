@@ -335,7 +335,8 @@ export const useLab = create<LabState>()(
         quality: 'auto',
         autoQuality: 'high',
         soundOn: true,
-        theme: 'light',
+        // dark by default: the 3D labs are lit scenes and read best on a dark page
+        theme: 'dark',
         lang: 'th',
         presenter: false,
         dataFlow: true,
@@ -785,7 +786,14 @@ export const useLab = create<LabState>()(
     },
     {
       name: 'aiot-lab-state-v1',
-      version: 1,
+      // v2: the default theme became dark; everyone still on the old light default moves to dark once
+      version: 2,
+      migrate: (persisted, version) => {
+        const p = (persisted ?? {}) as Partial<LabState>
+        if (version < 2) p.theme = 'dark'
+        // same saved shape as before, only the theme changes
+        return p as never
+      },
       partialize: (s) => ({
         profile: s.profile,
         circuit: s.circuit,
