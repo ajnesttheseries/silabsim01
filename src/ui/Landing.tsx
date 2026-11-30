@@ -28,6 +28,7 @@ import { VOICE_MISSIONS } from '../voice/engine/missions'
 import { useVoice } from '../voice/store'
 import './cinema.css'
 import { ByteBot, LangToggle, ThemeToggle } from './common'
+import { CareerQuiz } from './landing/CareerQuiz'
 import { JOURNEY, ROOM_COURSES, type Course } from './landing/courses'
 import { RoomFg, RoomMid, type RoomId } from './landing/RoomArt'
 import { STATIONS, world } from './landing/worldState'
@@ -101,6 +102,9 @@ export function Landing() {
   const [school, setSchool] = useState(profile.school)
   const [webgl] = useState(hasWebGL)
   const [active, setActive] = useState(0)
+  const [quizOpen, setQuizOpen] = useState(false)
+  /** best-matching career from the quiz (highlighted on the picker) */
+  const [match, setMatch] = useState<RoomId | null>(null)
   const scroller = useRef<HTMLDivElement>(null)
 
   const saveProfile = () => setProfile({ nickname: nick.trim().slice(0, 30), school: school.trim().slice(0, 60) })
@@ -294,6 +298,19 @@ export function Landing() {
           </Suspense>
         </div>
       )}
+      {quizOpen && (
+        <CareerQuiz
+          lang={lang}
+          rooms={rooms}
+          onClose={() => setQuizOpen(false)}
+          onResult={(ranked) => setMatch(ranked[0])}
+          onTour={(id) => {
+            setQuizOpen(false)
+            goTo(rooms.findIndex((r) => r.id === id) + 1)
+          }}
+        />
+      )}
+
       {/* ---- top bar ---- */}
       <header className="fixed inset-x-0 top-0 z-30 flex items-center justify-between gap-2 bg-gradient-to-b from-black/80 to-transparent px-3 py-2 sm:px-6">
         <button className="flex min-h-11 items-center gap-2 text-left" onClick={() => goTo(0)} aria-label={L('กลับด้านบน', 'Back to top')}>
@@ -347,20 +364,30 @@ export function Landing() {
           <p className="cin-hook mx-auto mt-4 max-w-2xl text-lg sm:mt-6 sm:text-3xl">{L('5 ห้องจำลอง · 10 ภารกิจ · 1 อนาคตที่คุณเลือกเอง', '5 simulated labs · 10 missions · 1 future you choose')}</p>
           {/* quick picker: every lab one tap away, with time and progress */}
           <div className="mx-auto mt-5 max-w-3xl text-left">
-            <p className="mb-2 text-center text-sm font-bold text-white">{L('เลือกห้องแล้วเริ่มได้เลย', 'Pick a lab and start')}</p>
+            <button className="cin-quiz-cta cin-glass mx-auto mb-3 flex min-h-11 w-full max-w-md items-center justify-center gap-2 rounded-2xl px-3 py-2 text-sm font-bold text-cyan-100" onClick={() => setQuizOpen(true)}>
+              <span className="text-lg">🤔</span>
+              {match ? L('ทำแบบทดสอบ "สายไหนใช่เรา" อีกครั้ง', 'Retake “Which career suits you?”') : L('ไม่รู้จะเริ่มห้องไหน? ตอบ 5 ข้อ หาสายที่ใช่', 'Not sure where to start? 5 quick questions')}
+              <span aria-hidden>→</span>
+            </button>
+            <p className="mb-2 text-center text-sm font-bold text-white">
+              {match ? `⭐ ${L('ห้องที่แนะนำสำหรับน้องมีกรอบเรืองแสง', 'Your recommended labs are glowing')}` : L('หรือเลือกห้องแล้วเริ่มได้เลย', 'Or pick a lab and start')}
+            </p>
             <ul className="grid grid-cols-2 gap-2 sm:grid-cols-5" aria-label={L('ห้องจำลองทั้งหมด', 'All labs')}>
               {rooms.flatMap((r) =>
                 r.doors.map((d, k) => (
                   <li key={`${r.id}-${k}`}>
                     <button
-                      className="cin-door cin-pick flex h-full min-h-11 w-full flex-col items-start rounded-xl p-2.5 text-left"
+                      className={`cin-door cin-pick flex h-full min-h-11 w-full flex-col items-start rounded-xl p-2.5 text-left ${match === r.id ? 'is-match' : ''}`}
                       style={{ '--accent': r.accent } as CSSProperties}
                       onClick={d.finished ? d.onResult : d.onStart}
                       disabled={!webgl}
                     >
                       <span className="flex w-full items-center justify-between gap-1">
                         <span className="text-lg leading-none">{r.icon}</span>
-                        <span className="cin-pick-tag">{L('ด่าน', 'Stage')} {k + 1}</span>
+                        <span className="cin-pick-tag">
+                          {match === r.id ? '⭐ ' : ''}
+                          {L('ด่าน', 'Stage')} {k + 1}
+                        </span>
                       </span>
                       <span className="mt-1 block text-xs font-bold leading-snug text-white">{pick(SHORT[r.id])}</span>
                       <span className="block text-[0.7rem] leading-snug text-white/70">{pick(d.area)}</span>
