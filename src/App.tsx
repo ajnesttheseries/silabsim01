@@ -30,6 +30,14 @@ const ClipsLabPage = lazy(() => import('./clips/ui/ClipsLabPage'))
 const ClipsSummary = lazy(() => import('./clips/ui/ClipsSummary'))
 const Aiot3Page = lazy(() => import('./stage3/labs/aiot3'))
 const Aiot3Summary = lazy(() => import('./stage3/labs/aiot3').then((m) => ({ default: m.Aiot3Summary })))
+const Av3Page = lazy(() => import('./stage3/labs/av3'))
+const Av3Summary = lazy(() => import('./stage3/labs/av3').then((m) => ({ default: m.Av3Summary })))
+const Twin3Page = lazy(() => import('./stage3/labs/twin3'))
+const Twin3Summary = lazy(() => import('./stage3/labs/twin3').then((m) => ({ default: m.Twin3Summary })))
+const Int3Page = lazy(() => import('./stage3/labs/int3'))
+const Int3Summary = lazy(() => import('./stage3/labs/int3').then((m) => ({ default: m.Int3Summary })))
+const Plat3Page = lazy(() => import('./stage3/labs/plat3'))
+const Plat3Summary = lazy(() => import('./stage3/labs/plat3').then((m) => ({ default: m.Plat3Summary })))
 
 class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
   state = { error: null as Error | null }
@@ -141,6 +149,14 @@ export default function App() {
           {route === 'clipssummary' && <ClipsSummary />}
           {route === 'aiot3' && <Aiot3Page />}
           {route === 'aiot3summary' && <Aiot3Summary />}
+          {route === 'av3' && <Av3Page />}
+          {route === 'av3summary' && <Av3Summary />}
+          {route === 'twin3' && <Twin3Page />}
+          {route === 'twin3summary' && <Twin3Summary />}
+          {route === 'int3' && <Int3Page />}
+          {route === 'int3summary' && <Int3Summary />}
+          {route === 'plat3' && <Plat3Page />}
+          {route === 'plat3summary' && <Plat3Summary />}
         </Fragment>
       </Suspense>
       </main>

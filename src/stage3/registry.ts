@@ -38,7 +38,7 @@ export const S3_META: S3Meta[] = [
     summaryRoute: 'av3summary',
     minutes: [1, 3, 3, 4, 4, 4, 3],
     quizLen: 5,
-    ready: false,
+    ready: true,
     desc: { th: 'ออกแบบไฟเวทีในโลกจำลอง ประเมินความสว่าง แล้วเล่นจริงบนแถบไฟ RGB และวัดด้วยเซนเซอร์แสง', en: 'Design stage lighting in simulation, evaluate it, then play it on a real RGB strip and measure it with a light sensor.' },
   },
   {
@@ -48,7 +48,7 @@ export const S3_META: S3Meta[] = [
     summaryRoute: 'twin3summary',
     minutes: [1, 3, 3, 4, 4, 4, 3],
     quizLen: 5,
-    ready: false,
+    ready: true,
     desc: { th: 'แขนกลแฝด: หมุนลูกบิดจริงแล้วแฝดขยับตาม สั่งจากแฝดแล้วเซอร์โวจริงหมุนตาม จำลองก่อนเพื่อกันชน', en: 'Twin robot arm: the real knob moves the twin, the twin moves the real servo, and simulation blocks collisions first.' },
   },
   {
@@ -58,7 +58,7 @@ export const S3_META: S3Meta[] = [
     summaryRoute: 'int3summary',
     minutes: [1, 3, 3, 4, 4, 4, 3],
     quizLen: 5,
-    ready: false,
+    ready: true,
     desc: { th: 'ต่อ Flow แบบ Node-RED ให้ปุ่มและเซนเซอร์จริงไปสั่งไฟ เสียง แจ้งเตือน และบันทึกข้อมูล', en: 'Build Node-RED-style flows so the real button and sensors drive lights, sound, alerts and a data log.' },
   },
   {
@@ -68,7 +68,7 @@ export const S3_META: S3Meta[] = [
     summaryRoute: 'plat3summary',
     minutes: [1, 3, 3, 4, 4, 4, 3],
     quizLen: 5,
-    ready: false,
+    ready: true,
     desc: { th: 'แพลตฟอร์ม IoT ที่ไว้ใจได้: ลงทะเบียนอุปกรณ์ ลายเซ็นดิจิทัล สิทธิ์การเข้าถึง และกันการโจมตี', en: 'A trustworthy IoT platform: device registration, digital signatures, access control and attack defence.' },
   },
 ]

@@ -77,6 +77,12 @@ export function setGate(g: Gate | null) {
   gate = g
 }
 
+let injector: (raw: string) => void = () => {}
+/** Feed a line into the pipeline as if it came from the network, marked as the attacker (Platform security lab). */
+export function injectAttack(raw: string) {
+  injector(raw)
+}
+
 let board: VirtualBoard | null = null
 let port: SerialPort | null = null
 let reader: ReadableStreamDefaultReader<string> | null = null
@@ -121,7 +127,7 @@ export const useDevice = create<DeviceStore>()(
         listeners.forEach((fn) => fn(m, raw, src))
       }
       /** a simulated attacker's line enters the same pipeline (Platform lab) */
-      ;(globalThis as Record<string, unknown>).__siLabInject = (raw: string) => void handle(raw, 'attacker')
+      injector = (raw: string) => void handle(raw, 'attacker')
 
       const write = (line: string) => {
         const mode = get().mode

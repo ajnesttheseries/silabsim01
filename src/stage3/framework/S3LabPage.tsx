@@ -506,7 +506,17 @@ export function S3LabPage<L>({ def }: { def: S3LabDef<L> }) {
           hiddenLabel={g.missionDone ? '🎉 สำเร็จ' : `🧭 ขั้น ${g.index + 1}/${g.total}`}
           guide={<GuideCard def={def} st={st} g={g} />}
           guideCompact={<GuideCard def={def} st={st} g={g} compact />}
-          body={st.panelTab === 'mission' ? <MissionPanel def={def} st={st} g={g} /> : st.panelTab === 'kit' ? <KitPanel /> : Tab ? <Tab /> : null}
+          body={
+            st.panelTab === 'mission' ? (
+              <MissionPanel def={def} st={st} g={g} />
+            ) : (
+              <>
+                {/* keeps the heading order h1 > h2 > h3 for screen readers */}
+                <h2 className="sr-only">{tabs.find((t) => t.id === st.panelTab)?.th}</h2>
+                {st.panelTab === 'kit' ? <KitPanel /> : Tab ? <Tab /> : null}
+              </>
+            )
+          }
         />
       </div>
       <Intro def={def} st={st} />
