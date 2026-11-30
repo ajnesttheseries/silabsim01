@@ -241,6 +241,6 @@ export const PLAT_LINKS: Record<number, CurriculumLink> = {
 
 /** Credit shown on the home page and in every lab's ⚙️ menu */
 export const DEVELOPER = {
-  th: { label: 'ผู้พัฒนา', name: 'ทศพล บ้านคลองสี่', role: 'หัวหน้าภาควิศวกรรมระบบอัจฉริยะและนวัตกรรมดิจิทัล' },
+  th: { label: 'ผู้พัฒนา', name: 'ทศพล บ้านคลองสี่', role: 'หัวหน้าภาควิชาวิศวกรรมระบบอัจฉริยะและนวัตกรรมดิจิทัล' },
   en: { label: 'Developer', name: 'Todsapon Banklongsi', role: 'Chairperson, Intelligent Systems and Digital Innovation Department' },
 }
