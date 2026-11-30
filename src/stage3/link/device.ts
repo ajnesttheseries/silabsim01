@@ -87,6 +87,10 @@ let board: VirtualBoard | null = null
 let port: SerialPort | null = null
 let reader: ReadableStreamDefaultReader<string> | null = null
 let writer: WritableStreamDefaultWriter<string> | null = null
+let readPipe: Promise<void> | null = null
+let writePipe: Promise<void> | null = null
+/** a USB port can only be closed after both pipes let go of it; a reconnect waits for that */
+let closing: Promise<void> = Promise.resolve()
 let client: import('mqtt').MqttClient | null = null
 let nextId = 1
 const sentAt = new Map<number, number>()
@@ -180,26 +184,30 @@ export const useDevice = create<DeviceStore>()(
               log('sys', 'เชื่อมต่อบอร์ดจำลองแล้ว')
             } else if (mode === 'usb') {
               if (!('serial' in navigator)) throw new Error('เบราว์เซอร์นี้ไม่รองรับ USB (Web Serial) ใช้ Chrome หรือ Edge บนคอมพิวเตอร์')
-              port = await navigator.serial.requestPort()
-              await port.open({ baudRate: 115200 })
+              const picked = await navigator.serial.requestPort()
+              await closing
+              await picked.open({ baudRate: 115200 })
+              port = picked
               const enc = new TextEncoderStream()
-              void enc.readable.pipeTo(port.writable!)
+              writePipe = enc.readable.pipeTo(picked.writable!).catch(() => undefined)
               writer = enc.writable.getWriter()
               const dec = new TextDecoderStream()
-              void port.readable!.pipeTo(dec.writable as WritableStream<Uint8Array>)
-              reader = dec.readable.getReader()
+              readPipe = picked.readable!.pipeTo(dec.writable as WritableStream<Uint8Array>).catch(() => undefined)
+              const rd = dec.readable.getReader()
+              reader = rd
               set({ status: 'online' })
               log('sys', 'เปิดพอร์ต USB แล้ว (115200) รอบอร์ดส่งข้อมูล…')
               const feed = lines((l) => void handle(l, 'device'))
               void (async () => {
                 try {
                   for (;;) {
-                    const { value, done } = await reader!.read()
+                    const { value, done } = await rd.read()
                     if (done) break
                     if (value) feed(value)
                   }
                 } catch (e) {
-                  if (get().mode === 'usb') set({ status: 'error', error: `USB หลุด: ${String(e)}` })
+                  // only a cable pulled out while still connected is an error
+                  if (reader === rd && get().mode === 'usb') set({ status: 'error', error: `USB หลุด: ${String(e)}` })
                 }
               })()
               // ask the board to say hello and report now
@@ -226,12 +234,21 @@ export const useDevice = create<DeviceStore>()(
         disconnect() {
           board?.stop()
           board = null
-          void reader?.cancel().catch(() => undefined)
-          reader = null
-          void writer?.close().catch(() => undefined)
-          writer = null
-          void port?.close().catch(() => undefined)
+          const [p, r, w, rp, wp] = [port, reader, writer, readPipe, writePipe]
           port = null
+          reader = null
+          writer = null
+          readPipe = null
+          writePipe = null
+          // release both pipes first: closing a port whose streams are still locked fails and leaves it open
+          if (p)
+            closing = (async () => {
+              await r?.cancel().catch(() => undefined)
+              await rp
+              await w?.close().catch(() => undefined)
+              await wp
+              await p.close().catch(() => undefined)
+            })()
           client?.end(true)
           client = null
           set({ status: 'off' })

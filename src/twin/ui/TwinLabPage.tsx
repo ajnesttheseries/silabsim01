@@ -72,7 +72,7 @@ function TopBar() {
         <span className="hidden font-mono text-sm tabular-nums text-teal-100 sm:inline">⏱ {fmtDuration(startedAt ? ((finishedAt ?? now) - startedAt) / 1000 : 0)}</span>
       </div>
       <LangToggle />
-      <HowToButton />
+      <HowToButton heading />
       <Btn variant="ghost" onClick={() => setMenu(true)} aria-label="เมนูตั้งค่า">
         ⚙️
       </Btn>

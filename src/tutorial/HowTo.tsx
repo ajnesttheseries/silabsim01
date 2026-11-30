@@ -92,7 +92,7 @@ export function ScreenGuide() {
 }
 
 /** ❓ in a lab's top bar: how to play the stage that is open now */
-export function HowToButton() {
+export function HowToButton({ heading = false }: { heading?: boolean }) {
   const route = useLab((s) => s.route)
   const showAll = useTutorial((s) => s.show)
   const t = useT()
@@ -102,6 +102,12 @@ export function HowToButton() {
   const label = t(['วิธีเล่นด่านนี้', 'How to play this stage'])
   return (
     <>
+      {/* labs whose top bar has no page heading get one here, for screen readers */}
+      {heading && (
+        <h1 className="sr-only" data-no-tr>
+          {t(CAREER_NAME[g.career].name)} · {t(g.title)}
+        </h1>
+      )}
       <Btn variant="ghost" onClick={() => setOpen(true)} aria-label={label} title={label} data-no-tr>
         ❓
       </Btn>

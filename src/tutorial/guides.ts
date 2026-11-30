@@ -380,7 +380,7 @@ export const GUIDES: LabGuide[] = [
     career: 'platform',
     stage: 3,
     icon: '🛡️',
-    title: ['ด่าน 3 · ความปลอดภัยของแพลตฟอร์ม IoT', 'Stage 3 · IoT Platform Security'],
+    title: ['ด่าน 3 · ความปลอดภัยและการเข้าถึง', 'Stage 3 · Security & Access Control'],
     minutes: 22,
     kit: true,
     story: ['ศูนย์ควบคุมแพลตฟอร์ม IoT: ลงทะเบียนบอร์ดด้วยกุญแจลับ ตรวจลายเซ็นทุกข้อความ กำหนดสิทธิ์ แล้วลองโจมตีระบบของตัวเอง', 'An IoT platform control room: register the board with a secret key, verify every message signature, set permissions, then attack your own system.'],
