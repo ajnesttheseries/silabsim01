@@ -2,6 +2,8 @@
  * Draws the "AIoT trainee engineer" activity certificate on a canvas (A4 landscape, 150 dpi).
  * Thai text is rendered by the browser, so the PDF simply embeds the image (no Thai font needed in jsPDF).
  */
+import { currentLang } from '../i18n/dom'
+
 const W = 1754
 const H = 1240
 const FONT = '"Noto Sans Thai", "Leelawadee UI", "Thonburi", sans-serif'
@@ -21,7 +23,7 @@ export interface CertData {
   accent?: string
 }
 
-const thaiDate = (d: Date) => d.toLocaleDateString('th-TH', { year: 'numeric', month: 'long', day: 'numeric' })
+const thaiDate = (d: Date) => d.toLocaleDateString(currentLang() === 'en' ? 'en-GB' : 'th-TH', { year: 'numeric', month: 'long', day: 'numeric' })
 
 export async function drawCertificate(d: CertData): Promise<HTMLCanvasElement> {
   try {

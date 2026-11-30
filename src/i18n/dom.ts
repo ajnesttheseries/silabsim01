@@ -23,8 +23,14 @@ function onText(node: Text) {
   if (written.get(node) === v) return // our own write
   original.set(node, v)
   if (lang !== 'en' || !hasThai(v) || skip(node)) return
-  const t = translate(v)
+  let t = translate(v)
   if (t !== v) {
+    // Thai needs no space between a word and a neighbouring <b>…</b>; English does
+    const THAI_EDGE = /[฀-๿]/
+    const prev = node.previousSibling?.textContent ?? ''
+    const next = node.nextSibling?.textContent ?? ''
+    if (THAI_EDGE.test(v[0]) && /^[\w"(]/.test(t) && prev && !/[\s("'/]$/.test(prev)) t = ' ' + t
+    if (THAI_EDGE.test(v[v.length - 1]) && /[\w")]$/.test(t) && next && !/^[\s.,;:!?)"'/]/.test(next)) t = t + ' '
     written.set(node, t)
     node.nodeValue = t
   }
@@ -65,6 +71,7 @@ function walk(root: Node, fn: (t: Text) => void, fe: (e: Element) => void) {
 export function applyLanguage(next: 'th' | 'en') {
   lang = next
   document.documentElement.lang = next
+  document.title = next === 'en' ? 'Virtual SI Lab — Virtual Engineering Labs' : 'Virtual SI Lab — ห้องปฏิบัติการวิศวกรรมเสมือนจริง'
   walk(
     document.body,
     (t) => {

@@ -3,6 +3,7 @@ import { downloadText, toCsv } from '../engine/csv'
 import { AV_MISSIONS } from '../av/engine/missions'
 import { MISSIONS } from '../engine/missions'
 import { fetchRemoteResults, LAB_TH, loadLocalResults, STAFF_PIN, supabaseEnabled, type LabId, type ResultRecord } from '../services/results'
+import { currentLang } from '../i18n/dom'
 import { useLab } from '../store/lab'
 import { Btn, fmtDuration } from './common'
 
@@ -214,7 +215,7 @@ export default function Staff() {
                   <td className="px-2 py-1 text-xs">{labOf(r) === 'av' ? '🎛️ AV' : '🤖 AIoT'}</td>
                   <td className="px-2 py-1">{r.nickname}</td>
                   <td className="px-2 py-1">{r.school || '–'}</td>
-                  <td className="px-2 py-1 text-xs">{new Date(r.finishedAt).toLocaleString('th-TH')}</td>
+                  <td className="px-2 py-1 text-xs">{new Date(r.finishedAt).toLocaleString(currentLang() === 'en' ? 'en-GB' : 'th-TH')}</td>
                   <td className="px-2 py-1 font-mono">{fmtDuration(r.durationS)}</td>
                   <td className="px-2 py-1 font-mono">{r.quizScore == null ? '–' : `${r.quizScore}/${r.quizTotal}`}</td>
                   <td className="px-2 py-1 font-mono">{r.missionsPassed.length}/7</td>

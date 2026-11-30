@@ -65,7 +65,7 @@ function core(s: string): string | null {
     return fill(p.en, vals)
   }
   // compound lines: translate each part
-  for (const sep of [' · ', ' — ', ' → ', ' | ', ': ']) {
+  for (const sep of [' · ', ' — ', ' → ', ' | ', ': ', ', ']) {
     if (!flat.includes(sep)) continue
     const parts = flat.split(sep)
     const tr = parts.map((x) => (hasThai(x) ? (core(x) ?? x) : x))
@@ -79,9 +79,10 @@ export function translate(s: string): string {
   if (!dict || !s || !hasThai(s)) return s
   const cached = memo.get(s)
   if (cached !== undefined) return cached
-  const lead = s.match(/^\s*/)![0]
-  const trail = s.match(/\s*$/)![0]
   const out = core(s)
+  // ", which…" must not keep the space Thai put before the clause
+  const lead = out !== null && /^[,.;:!?]/.test(out) ? '' : s.match(/^\s*/)![0]
+  const trail = s.match(/\s*$/)![0]
   const res = out === null ? s : lead + out + trail
   if (out === null) missing.add(normalizeKey(s))
   memo.set(s, res)

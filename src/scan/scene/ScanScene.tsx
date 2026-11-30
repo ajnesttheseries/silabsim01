@@ -12,6 +12,8 @@ import { Beacon } from '../../scene/GuideMarkers'
 import { prefersReducedMotion } from '../../scene/interact'
 import { bloomThreshold, SceneEnv, SignPlaque, surface, useLightScene } from '../../scene/sceneTheme'
 import { canvasTexture, FONT } from '../../scene/textures'
+import { currentLang } from '../../i18n/dom'
+import { translate } from '../../i18n/translate'
 import { useLab } from '../../store/lab'
 import { DEVICE_INFO, type DeviceId } from '../engine/missions'
 import { photoCount, reconstruct } from '../engine/scan'
@@ -422,9 +424,10 @@ function CustomerPhone() {
     const g = c.getContext('2d')!
     const t = new THREE.CanvasTexture(c)
     t.colorSpace = THREE.SRGBColorSpace
+    // translate the whole line first: measuring Thai prefixes one letter at a time would miss the dictionary
     const wrap = (text: string, x: number, y: number, max: number, lh: number) => {
       let line = ''
-      for (const ch of text) {
+      for (const ch of currentLang() === 'en' ? translate(text) : text) {
         if (g.measureText(line + ch).width > max) {
           g.fillText(line, x, y)
           y += lh
