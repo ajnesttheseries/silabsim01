@@ -53,8 +53,9 @@ function TopBar() {
   const pct = Math.round((completed.length / PLAT_MISSIONS.length) * 100)
   return (
     <header className="z-20 flex h-14 shrink-0 items-center gap-2 border-b border-white/10 bg-ink-950/95 px-2 sm:px-3">
-      <button className="flex min-h-11 min-w-11 items-center gap-2 rounded-xl px-2 text-left" onClick={() => setRoute('landing')} aria-label="กลับหน้าแรก">
-        <span className="text-xl">🏠</span>
+      <button className="flex min-h-11 min-w-11 items-center gap-2 rounded-xl px-2 text-left" onClick={() => setRoute('landing')}>
+        <span className="text-xl" aria-hidden>🏠</span>
+        <span className="sr-only">กลับหน้าแรก</span>
         <span className="hidden text-sm font-bold leading-tight text-indigo-100 md:block">
           Digital Platform Lab
           <span className="block text-[11px] font-medium text-indigo-300">ด่าน 1 · ภารกิจ {current}</span>
@@ -177,7 +178,7 @@ function Overlay() {
             <button
               key={k}
               onClick={() => setCamera(k)}
-              className={`min-h-11 shrink-0 rounded-xl px-3 text-xs font-semibold ${camera === k ? 'bg-indigo-500 text-on-accent' : 'border border-white/10 bg-ink-900/80 text-indigo-100'}`}
+              className={`min-h-11 shrink-0 rounded-xl px-3 text-xs font-semibold ${camera === k ? 'bg-[#818cf8] text-on-accent' : 'border border-white/10 bg-ink-900/80 text-indigo-100'}`}
             >
               🎥 {PLAT_CAMERAS[k].th}
             </button>

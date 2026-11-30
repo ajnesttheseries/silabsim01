@@ -181,6 +181,7 @@
 }
 .cin-input:focus {
   border-color: #22d3ee;
+  box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.45);
 }
 
 /* the endless neon floor of the prologue */

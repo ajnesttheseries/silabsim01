@@ -22,7 +22,7 @@ function MissionMap() {
           <button
             key={m.id}
             onClick={() => goMission(m.id)}
-            className={`min-h-11 shrink-0 rounded-xl border px-2 text-xs font-semibold ${cur ? 'border-cyan-300 bg-cyan-500/25 text-white' : done ? 'border-emerald-400/50 bg-emerald-500/15 text-emerald-100' : unlocked ? 'border-white/15 text-slate-200' : 'border-white/5 text-slate-500'}`}
+            className={`min-h-11 shrink-0 rounded-xl border px-2 text-xs font-semibold ${cur ? 'border-cyan-300 bg-cyan-500/25 text-white' : done ? 'border-emerald-400/50 bg-emerald-500/15 text-emerald-100' : unlocked ? 'border-white/15 text-slate-200' : 'border-white/5 text-slate-400'}`}
             aria-current={cur ? 'step' : undefined}
           >
             {done ? '✅' : unlocked ? '🔓' : '🔒'} {m.id === 6 ? 'สุดท้าย' : m.id}. {m.short}

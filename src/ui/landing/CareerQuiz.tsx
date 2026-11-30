@@ -33,12 +33,35 @@ export function CareerQuiz({
   const panel = useRef<HTMLDivElement>(null)
   const done = step >= CAREER_QUESTIONS.length
 
+  const closeRef = useRef(onClose)
+  closeRef.current = onClose
+  // once: focus into the dialog, Esc closes, Tab stays inside, focus returns to the opener
   useEffect(() => {
+    const before = document.activeElement as HTMLElement | null
     panel.current?.focus()
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') return closeRef.current()
+      if (e.key !== 'Tab' || !panel.current) return
+      const f = [...panel.current.querySelectorAll<HTMLElement>('button:not([disabled])')]
+      if (!f.length) return
+      if (e.shiftKey && (document.activeElement === f[0] || document.activeElement === panel.current)) {
+        e.preventDefault()
+        f[f.length - 1].focus()
+      } else if (!e.shiftKey && document.activeElement === f[f.length - 1]) {
+        e.preventDefault()
+        f[0].focus()
+      }
+    }
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [onClose])
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      if (before?.isConnected) before.focus()
+    }
+  }, [])
+  // after each answer, put keyboard focus on the first choice of the next question
+  useEffect(() => {
+    if (step > 0) panel.current?.querySelector<HTMLElement>('.cin-quiz-choice, .cin-btn')?.focus()
+  }, [step])
 
   const choose = (k: number) => {
     const next = answers.map((a, i) => (i === step ? k : a))

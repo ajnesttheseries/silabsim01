@@ -112,6 +112,7 @@ export default function App() {
 
   return (
     <ErrorBoundary>
+      <main className="h-full">
       <Suspense fallback={<PageLoading text="กำลังโหลด..." />}>
         <Fragment key={route === 'landing' ? 'landing' : `lang-${langKey}`}>
           {route === 'landing' && <Landing />}
@@ -138,6 +139,7 @@ export default function App() {
           {route === 'clipssummary' && <ClipsSummary />}
         </Fragment>
       </Suspense>
+      </main>
       <PresenterOverlay />
       <Toasts />
       <ConfirmDialog />

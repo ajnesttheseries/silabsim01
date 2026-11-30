@@ -124,17 +124,17 @@ export function NextUp({ current }: { current: LabRoute }) {
       ) : (
         next && (
           <button
-            className="mb-4 flex w-full items-center gap-3 rounded-2xl p-3 text-left text-slate-950 shadow-lg transition active:scale-[0.99]"
-            style={{ background: ACCENT[next.career] }}
+            className="mb-4 flex w-full items-center gap-3 rounded-2xl p-3 text-left shadow-lg transition active:scale-[0.99]"
+            style={{ background: ACCENT[next.career], color: '#020617' }}
             onClick={() => openLab(next.route, next.finished)}
           >
             <span className="text-3xl leading-none">{career(next.career).icon}</span>
             <span className="min-w-0 flex-1">
-              <span className="block text-xs font-bold opacity-80">{next === sibling ? (next.stage === 1 ? 'ต่อด่าน 2 ของสายนี้' : 'ลองด่าน 1 ของสายนี้') : next.started ? 'เล่นต่อจากที่ค้างไว้' : 'ลองสายอาชีพใหม่'}</span>
+              <span className="block text-xs font-bold opacity-90">{next === sibling ? (next.stage === 1 ? 'ต่อด่าน 2 ของสายนี้' : 'ลองด่าน 1 ของสายนี้') : next.started ? 'เล่นต่อจากที่ค้างไว้' : 'ลองสายอาชีพใหม่'}</span>
               <span className="block font-extrabold leading-snug">
                 {career(next.career).th} · ด่าน {next.stage + 1}: {career(next.career).areas[next.stage].th}
               </span>
-              <span className="block text-xs font-semibold opacity-80">
+              <span className="block text-xs font-semibold opacity-90">
                 {next.started ? `ทำไปแล้ว ${next.p.completed.length}/${next.missions.length} ภารกิจ` : `ประมาณ ${next.minutes} นาที`}
               </span>
             </span>

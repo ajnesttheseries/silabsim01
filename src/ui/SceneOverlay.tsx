@@ -93,13 +93,16 @@ function Toolbar() {
         >
           <span className="h-6 w-6 rounded-full border-2 border-white/70" style={{ background: WIRE_HEX[wireColor] }} />
         </button>
-        <Btn variant={mode === 'measure' ? 'primary' : 'ghost'} onClick={() => setMode(mode === 'measure' ? 'select' : 'measure')} aria-pressed={mode === 'measure'} aria-label="มัลติมิเตอร์ วัดแรงดัน" className="px-2 sm:px-3">
-          📟<span className="hidden sm:inline"> วัดไฟ</span>
+        <Btn variant={mode === 'measure' ? 'primary' : 'ghost'} onClick={() => setMode(mode === 'measure' ? 'select' : 'measure')} aria-pressed={mode === 'measure'} title="มัลติมิเตอร์ วัดแรงดัน" className="px-2 sm:px-3">
+          <span aria-hidden>📟</span>
+          <span className="sr-only">มัลติมิเตอร์ </span>
+          <span className="hidden sm:inline"> วัดไฟ</span>
         </Btn>
       </div>
       <div className="glass flex items-center gap-0.5 rounded-2xl p-0.5 sm:gap-1 sm:p-1">
-        <Btn variant={powerOn ? 'success' : 'danger'} onClick={() => setPower(!powerOn)} aria-pressed={powerOn} aria-label={powerOn ? 'ตัดไฟ (Power OFF)' : 'จ่ายไฟ (Power ON)'} className="px-2 sm:px-3">
+        <Btn variant={powerOn ? 'success' : 'danger'} onClick={() => setPower(!powerOn)} aria-pressed={powerOn} title={powerOn ? 'ตัดไฟ (Power OFF)' : 'จ่ายไฟ (Power ON)'} className="px-2 sm:px-3">
           ⚡{powerOn ? 'ON' : 'OFF'}
+          <span className="sr-only">{powerOn ? ' ไฟเปิดอยู่ กดเพื่อตัดไฟ' : ' ไฟปิดอยู่ กดเพื่อจ่ายไฟ'}</span>
         </Btn>
         <Btn variant="ghost" onClick={() => setPaused(!paused)} aria-label={paused ? 'ทำต่อ' : 'หยุดชั่วคราว'} className="px-2">
           {paused ? '▶' : '⏸'}

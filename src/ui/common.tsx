@@ -1,4 +1,4 @@
-import { useEffect, useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
 import { useLab } from '../store/lab'
 
 /** Name on the certificate, editable right above it (for students who skipped it on the home page). */
@@ -33,7 +33,7 @@ type Variant = 'primary' | 'ghost' | 'danger' | 'success' | 'soft'
 const VARIANT: Record<Variant, string> = {
   primary: 'bg-cyan-500 text-on-accent hover:bg-cyan-400 shadow-[0_0_18px_rgba(34,211,238,0.35)]',
   ghost: 'bg-transparent text-cyan-100 border border-cyan-400/40 hover:bg-cyan-400/10',
-  danger: 'bg-rose-500 text-on-danger hover:bg-rose-400',
+  danger: 'bg-rose-600 text-on-danger hover:bg-rose-500',
   success: 'bg-emerald-500 text-on-accent hover:bg-emerald-400',
   soft: 'bg-ink-700/70 text-cyan-50 hover:bg-ink-700 border border-white/10',
 }
@@ -46,7 +46,7 @@ export function LangToggle({ className = '' }: { className?: string }) {
   return (
     <div className={`inline-flex min-h-11 items-center overflow-hidden rounded-xl border border-white/15 bg-white/5 text-xs font-bold ${className}`} role="group" aria-label="Language / ภาษา" data-no-tr>
       {(['th', 'en'] as const).map((l) => (
-        <button key={l} type="button" onClick={() => setLang(l)} aria-pressed={lang === l} className={`min-h-11 min-w-11 px-2 transition ${lang === l ? 'bg-cyan-500 text-on-accent' : 'text-slate-300 hover:bg-white/10'}`}>
+        <button key={l} type="button" onClick={() => setLang(l)} aria-pressed={lang === l} className={`min-h-11 min-w-11 px-2 transition focus-visible:[outline-offset:-3px] ${lang === l ? 'bg-cyan-500 text-on-accent' : 'text-slate-300 hover:bg-white/10'}`}>
           {l === 'th' ? 'ไทย' : 'EN'}
         </button>
       ))}
@@ -95,15 +95,47 @@ export function Section({ title, children, right }: { title: ReactNode; children
 }
 
 export function Modal({ open, onClose, title, children, wide }: { open: boolean; onClose: () => void; title: ReactNode; children: ReactNode; wide?: boolean }) {
+  const titleId = useId()
+  const panel = useRef<HTMLDivElement>(null)
+  const closeRef = useRef(onClose)
+  closeRef.current = onClose
+  // keyboard: focus moves into the dialog, Esc closes, Tab stays inside, focus returns afterwards
+  useEffect(() => {
+    if (!open) return
+    const before = document.activeElement as HTMLElement | null
+    panel.current?.focus()
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') return closeRef.current()
+      if (e.key !== 'Tab' || !panel.current) return
+      const f = [...panel.current.querySelectorAll<HTMLElement>('button:not([disabled]), input, select, textarea, a[href], [tabindex]:not([tabindex="-1"])')]
+      if (!f.length) return
+      const first = f[0]
+      const last = f[f.length - 1]
+      if (e.shiftKey && (document.activeElement === first || document.activeElement === panel.current)) {
+        e.preventDefault()
+        last.focus()
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault()
+        first.focus()
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      if (before?.isConnected) before.focus()
+    }
+  }, [open])
   if (!open) return null
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-0 sm:items-center sm:p-4" onClick={onClose} role="dialog" aria-modal="true">
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-0 sm:items-center sm:p-4" onClick={onClose} role="dialog" aria-modal="true" aria-labelledby={titleId}>
       <div
-        className={`glass anim-pop max-h-[92vh] w-full overflow-y-auto rounded-t-3xl p-4 sm:rounded-3xl sm:p-6 ${wide ? 'sm:max-w-3xl' : 'sm:max-w-lg'}`}
+        ref={panel}
+        tabIndex={-1}
+        className={`glass anim-pop max-h-[92vh] w-full overflow-y-auto rounded-t-3xl p-4 outline-none sm:rounded-3xl sm:p-6 ${wide ? 'sm:max-w-3xl' : 'sm:max-w-lg'}`}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-3 flex items-start justify-between gap-3">
-          <h2 className="text-lg font-bold text-cyan-100">{title}</h2>
+          <h2 id={titleId} className="text-lg font-bold text-cyan-100">{title}</h2>
           <Btn variant="ghost" onClick={onClose} aria-label="ปิด">
             ✕
           </Btn>

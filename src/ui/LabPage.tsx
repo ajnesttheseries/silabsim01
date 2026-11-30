@@ -41,7 +41,7 @@ function SceneLoading({ stage }: { stage: number }) {
     <div className="absolute inset-0 z-10 flex items-center justify-center bg-ink-950">
       <div className="w-64 text-center">
         <p className="mb-3 text-sm text-cyan-100">{labels[stage]}</p>
-        <div className="h-2 overflow-hidden rounded-full bg-white/10" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+        <div className="h-2 overflow-hidden rounded-full bg-white/10" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="กำลังโหลดแล็บ">
           <div className="h-full rounded-full bg-cyan-400 transition-all duration-700" style={{ width: `${pct}%` }} />
         </div>
         <p className="mt-2 text-xs text-slate-400">{pct}%</p>

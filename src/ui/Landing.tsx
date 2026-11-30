@@ -319,10 +319,11 @@ export function Landing() {
 
       {/* ---- top bar ---- */}
       <header className="fixed inset-x-0 top-0 z-30 flex items-center justify-between gap-2 bg-gradient-to-b from-black/80 to-transparent px-3 py-2 sm:px-6">
-        <button className="flex min-h-11 items-center gap-2 text-left" onClick={() => goTo(0)} aria-label={L('กลับด้านบน', 'Back to top')}>
+        <button className="flex min-h-11 items-center gap-2 text-left" onClick={() => goTo(0)} title={L('กลับด้านบน', 'Back to top')}>
           <ByteBot size={34} />
           <span className="leading-tight">
             <span className="block text-sm font-extrabold text-white">Virtual SI Lab</span>
+            <span className="sr-only">{L(' · กลับด้านบน', ' · back to top')}</span>
             <span className="cin-kicker hidden !text-[0.55rem] sm:block">{PROGRAM.short} · Bangkok University</span>
           </span>
         </button>
@@ -338,15 +339,6 @@ export function Landing() {
         </div>
       </header>
 
-      {/* ---- chapter dots ---- */}
-      <nav className="fixed right-2 top-1/2 z-30 hidden -translate-y-1/2 flex-col gap-2 sm:flex" aria-label={L('ห้องจำลอง', 'Labs')}>
-        {chapters.map((c, i) => (
-          <button key={i} onClick={() => goTo(i)} className="group flex items-center justify-end gap-2" aria-label={c} aria-current={active === i}>
-            <span className="pointer-events-none whitespace-nowrap rounded-md bg-black/70 px-2 py-0.5 text-xs text-white opacity-0 transition group-hover:opacity-100">{c}</span>
-            <span className={`block rounded-full transition-all ${active === i ? 'h-6 w-2 bg-white' : 'h-2 w-2 bg-white/40'}`} />
-          </button>
-        ))}
-      </nav>
 
       {/* ---- prologue ---- */}
       <section className="cin-section cin-letterbox flex items-center justify-center px-4 pb-16 pt-24" style={{ '--accent': '#67e8f9' } as CSSProperties}>
@@ -569,6 +561,15 @@ export function Landing() {
           </div>
         </div>
       </section>
+      {/* ---- chapter dots (last in tab order: a mouse shortcut; keyboard users reach the content first) ---- */}
+      <nav className="fixed right-2 top-1/2 z-30 hidden -translate-y-1/2 flex-col gap-2 sm:flex" aria-label={L('ห้องจำลอง', 'Labs')}>
+        {chapters.map((c, i) => (
+          <button key={i} onClick={() => goTo(i)} className="group flex items-center justify-end gap-2" aria-label={c} aria-current={active === i}>
+            <span className="pointer-events-none whitespace-nowrap rounded-md bg-black/70 px-2 py-0.5 text-xs text-white opacity-0 transition group-hover:opacity-100">{c}</span>
+            <span className={`block rounded-full transition-all ${active === i ? 'h-6 w-2 bg-white' : 'h-2 w-2 bg-white/40'}`} />
+          </button>
+        ))}
+      </nav>
     </div>
   )
 }

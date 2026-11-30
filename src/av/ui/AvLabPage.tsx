@@ -56,8 +56,9 @@ function TopBar() {
   const pct = Math.round((completed.length / AV_MISSIONS.length) * 100)
   return (
     <header className="z-20 flex h-14 shrink-0 items-center gap-2 border-b border-white/10 bg-ink-950/95 px-2 sm:px-3">
-      <button className="flex min-h-11 min-w-11 items-center gap-2 rounded-xl px-2 text-left" onClick={() => setRoute('landing')} aria-label="กลับหน้าแรก">
-        <span className="text-xl">🏠</span>
+      <button className="flex min-h-11 min-w-11 items-center gap-2 rounded-xl px-2 text-left" onClick={() => setRoute('landing')}>
+        <span className="text-xl" aria-hidden>🏠</span>
+        <span className="sr-only">กลับหน้าแรก</span>
         <span className="hidden text-sm font-bold leading-tight text-fuchsia-100 md:block">
           AV &amp; Lighting Lab
           <span className="block text-[11px] font-medium text-fuchsia-300">ด่าน 1 · ภารกิจ {current}</span>

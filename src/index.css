@@ -115,3 +115,14 @@ html.presenter .presenter-xl {
     transition-duration: 0.001ms !important;
   }
 }
+
+/* keyboard users always see where they are (mouse/touch clicks don't show it) */
+@layer base {
+  :focus-visible {
+    outline: 2px solid #22d3ee;
+    outline-offset: 2px;
+  }
+  html.light :focus-visible {
+    outline-color: #0e7490;
+  }
+}
