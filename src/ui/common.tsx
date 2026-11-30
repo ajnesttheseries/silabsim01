@@ -54,14 +54,18 @@ export function LangToggle({ className = '' }: { className?: string }) {
   )
 }
 
-export function ThemeToggle({ withLabel = false }: { withLabel?: boolean }) {
+/** Light/dark switch: shows what a press will do ("☀️ สว่าง" while dark, "🌙 มืด" while light). */
+export function ThemeToggle({ withLabel = false, className = '' }: { withLabel?: boolean; className?: string }) {
   const theme = useLab((s) => s.theme)
   const setTheme = useLab((s) => s.setTheme)
+  const en = useLab((s) => s.lang) === 'en'
   const light = theme === 'light'
+  // labelled in both languages here: the home page carries its own Thai/English (no translator there)
+  const label = light ? (en ? 'Dark' : 'มืด') : en ? 'Light' : 'สว่าง'
   return (
-    <Btn variant="ghost" onClick={() => setTheme(light ? 'dark' : 'light')} aria-label={light ? 'เปลี่ยนเป็นธีมมืด' : 'เปลี่ยนเป็นธีมสว่าง'} aria-pressed={light}>
-      {light ? '☀️' : '🌙'}
-      {withLabel && <span>{light ? 'ธีมสว่าง' : 'ธีมมืด'}</span>}
+    <Btn variant="ghost" className={className} onClick={() => setTheme(light ? 'dark' : 'light')} title={light ? (en ? 'Switch to dark theme' : 'เปลี่ยนเป็นธีมมืด') : en ? 'Switch to light theme' : 'เปลี่ยนเป็นธีมสว่าง'}>
+      <span aria-hidden>{light ? '🌙' : '☀️'}</span>
+      <span className={withLabel ? '' : 'sr-only'}>{label}</span>
     </Btn>
   )
 }

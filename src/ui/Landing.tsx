@@ -329,7 +329,7 @@ export function Landing() {
         </button>
         <div className="flex items-center gap-1.5">
           <LangToggle />
-          <ThemeToggle />
+          <ThemeToggle withLabel />
           <button className="cin-btn-ghost hidden sm:inline-flex" onClick={() => setPresenter(!presenter)} aria-pressed={presenter}>
             📽️ {presenter ? L('ปิดโหมดนำเสนอ', 'Exit presenter') : L('โหมดนำเสนอ', 'Presenter')}
           </button>
@@ -389,7 +389,7 @@ export function Landing() {
                       </span>
                       <span className="mt-1 block text-xs font-bold leading-snug text-white">{pick(SHORT[r.id])}</span>
                       <span className="block text-[0.7rem] leading-snug text-white/70">{pick(d.area)}</span>
-                      <span className="mt-auto block pt-1 text-[0.7rem] font-semibold" style={{ color: d.finished ? '#86efac' : r.accent }}>
+                      <span className="mt-auto block pt-1 text-[0.7rem] font-semibold" style={{ color: d.finished ? 'var(--done-ink)' : 'var(--accent-ink)' }}>
                         {d.finished ? `✓ ${L('ผ่านแล้ว', 'Finished')}` : d.started ? `▶ ${L('เล่นต่อ', 'Continue')} ${d.done}/${d.total}` : `⏱ ~${d.minutes} ${L('นาที', 'min')}`}
                       </span>
                     </button>
@@ -450,7 +450,7 @@ export function Landing() {
               {L('ห้องที่', 'Room')} {String(i + 1).padStart(2, '0')} / 05 · {r.icon}
             </p>
             <h2 className="cin-hook mt-3 text-3xl sm:text-5xl">{pick(r.hook)}</h2>
-            <p className="mt-3 text-lg font-bold" style={{ color: r.accent }}>
+            <p className="mt-3 text-lg font-bold" style={{ color: 'var(--accent-ink)' }}>
               {pick(r.career)}
               <span className="block text-xs font-semibold tracking-wide text-white/60">{lang === 'en' ? r.career.th : r.career.en}</span>
             </p>

@@ -8,6 +8,7 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Bloom, EffectComposer } from '@react-three/postprocessing'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react'
 import * as THREE from 'three'
+import { useLab } from '../../store/lab'
 import type { RoomId } from './RoomArt'
 import { STATIONS, world } from './worldState'
 
@@ -753,10 +754,13 @@ const LABS: Record<RoomId, (p: { accent: string }) => ReactNode> = {
 export default function World3D({ rooms }: { rooms: WorldRoom[] }) {
   const [dpr, setDpr] = useState(() => Math.min(window.devicePixelRatio || 1, 1.6))
   const [fx, setFx] = useState(true)
+  // light theme: a bright studio instead of night-time neon
+  const light = useLab((s) => s.theme) === 'light'
+  const sky = light ? '#dfe7f2' : '#04050d'
   return (
     <Canvas className="cin-fadein" dpr={dpr} gl={{ antialias: true, powerPreference: 'high-performance' }} camera={{ fov: 45, near: 0.1, far: 320, position: [0, 29, 80] }}>
-      <color attach="background" args={['#04050d']} />
-      <fogExp2 attach="fog" args={['#04050d', 0.0125]} />
+      <color attach="background" args={[sky]} />
+      <fogExp2 attach="fog" args={[sky, light ? 0.009 : 0.0125]} />
       <PerformanceMonitor
         onDecline={() => {
           setDpr(1)
@@ -764,11 +768,11 @@ export default function World3D({ rooms }: { rooms: WorldRoom[] }) {
         }}
       />
       <Rig />
-      <ambientLight intensity={0.35} />
-      <hemisphereLight args={['#6d7bff', '#05060f', 0.55]} />
+      <ambientLight intensity={light ? 0.9 : 0.35} />
+      <hemisphereLight args={light ? ['#ffffff', '#b8c4d8', 0.9] : ['#6d7bff', '#05060f', 0.55]} />
       <directionalLight position={[12, 24, 16]} intensity={1.3} />
-      <Stars />
-      <gridHelper args={[260, 130, '#1e3a8a', '#121a42']} position={[0, -2.6, 0]} />
+      {!light && <Stars />}
+      <gridHelper key={light ? 'l' : 'd'} args={[260, 130, light ? '#94a3b8' : '#1e3a8a', light ? '#c7d2e0' : '#121a42']} position={[0, -2.6, 0]} />
       <Core rooms={rooms} />
       {rooms.map((r, i) => {
         const Lab = LABS[r.id]
@@ -780,7 +784,7 @@ export default function World3D({ rooms }: { rooms: WorldRoom[] }) {
       })}
       {fx && (
         <EffectComposer multisampling={0}>
-          <Bloom mipmapBlur luminanceThreshold={0.55} luminanceSmoothing={0.2} intensity={1.15} />
+          <Bloom mipmapBlur luminanceThreshold={light ? 0.9 : 0.55} luminanceSmoothing={0.2} intensity={light ? 0.5 : 1.15} />
         </EffectComposer>
       )}
     </Canvas>

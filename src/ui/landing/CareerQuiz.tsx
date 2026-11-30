@@ -141,7 +141,7 @@ export function CareerQuiz({
             <div className="mt-2 flex items-center gap-3">
               <span className="text-5xl leading-none">{best.icon}</span>
               <div>
-                <h3 className="text-2xl font-black leading-tight" style={{ color: best.accent }}>
+                <h3 className="text-2xl font-black leading-tight" style={{ color: 'var(--accent-ink)' }}>
                   {pick(best.career)}
                 </h3>
                 <p className="text-xs text-white/60">{lang === 'en' ? best.career.th : best.career.en}</p>

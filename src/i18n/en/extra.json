@@ -90,4 +90,8 @@
 "กำลังโหลดแล็บ":"Loading the lab",
 "ไฟเปิดอยู่ กดเพื่อตัดไฟ":"power is on, press to switch it off",
 "ไฟปิดอยู่ กดเพื่อจ่ายไฟ":"power is off, press to switch it on",
-"มัลติมิเตอร์":"Multimeter"}
+"มัลติมิเตอร์":"Multimeter",
+"สว่าง":"Light",
+"มืด":"Dark",
+"เปลี่ยนเป็นธีมมืด":"Switch to dark theme",
+"เปลี่ยนเป็นธีมสว่าง":"Switch to light theme"}
