@@ -32,6 +32,10 @@
 #define PIN_RELAY 26   // relay module IN (drives the 5 V fan)
 #define PIN_SERVO 18   // SG90 signal (servo powered from 5 V, common GND)
 #define PIN_BUZZ 19    // passive buzzer (+ to GPIO19 via 100 ohm, - to GND)
+// The buzzer gets its own PWM channel. tone() would take the next free channel, which shares
+// a timer with the servo's channel 0, and retuning that timer to the beep makes the servo jump.
+// Channel 4 runs on timer 2, away from the servo.
+#define BUZZ_CH 4
 #define PIN_RGB 23     // WS2812 / NeoPixel strip DIN (strip powered from 5 V)
 #define RGB_COUNT 8
 #define RELAY_ACTIVE_LOW 1  // most blue relay modules switch ON when IN is LOW; set 0 if yours is active-HIGH
@@ -148,6 +152,25 @@ void saveConfig() {
 
 // ---------- incoming lines (USB or cloud) ----------
 /** fromUsb: settings (Wi-Fi, room, key, broker) are only accepted over the USB cable, never from the cloud */
+
+void buzzSetup() {
+#if ESP_ARDUINO_VERSION_MAJOR >= 3
+  ledcAttachChannel(PIN_BUZZ, 2000, 10, BUZZ_CH);
+  ledcWriteTone(PIN_BUZZ, 0);
+#else
+  ledcSetup(BUZZ_CH, 2000, 10);
+  ledcAttachPin(PIN_BUZZ, BUZZ_CH);
+  ledcWriteTone(BUZZ_CH, 0);
+#endif
+}
+void buzzTone(uint32_t hz) {
+#if ESP_ARDUINO_VERSION_MAJOR >= 3
+  ledcWriteTone(PIN_BUZZ, hz);
+#else
+  ledcWriteTone(BUZZ_CH, hz);
+#endif
+}
+
 void handleLine(const String &line, bool fromUsb) {
   JsonDocument d;
   if (deserializeJson(d, line)) return;
@@ -164,7 +187,7 @@ void handleLine(const String &line, bool fromUsb) {
     if (d["buzz"].is<int>()) {
       buzz = constrain(d["buzz"].as<int>(), 0, 5000);
       uint32_t ms = constrain(d["ms"] | 300, 0, 5000);
-      if (buzz > 0) tone(PIN_BUZZ, buzz); else noTone(PIN_BUZZ);
+      buzzTone(buzz > 0 ? buzz : 0);
       buzzUntil = millis() + ms;
     }
     applyOutputs();
@@ -261,6 +284,7 @@ void setup() {
   servo.setPeriodHertz(50);
   servo.attach(PIN_SERVO, 500, 2400);
   servo.write(90);
+  buzzSetup(); // after the servo, on its own timer
   strip.begin();
   strip.setBrightness(80);
   applyOutputs();
@@ -317,6 +341,6 @@ void loop() {
     serializeJson(d, s);
     sendLine(s, true);
   }
-  if (buzz && now >= buzzUntil) { buzz = 0; noTone(PIN_BUZZ); }
+  if (buzz && now >= buzzUntil) { buzz = 0; buzzTone(0); }
   if (now - lastReport >= every) { lastReport = now; report(); }
 }

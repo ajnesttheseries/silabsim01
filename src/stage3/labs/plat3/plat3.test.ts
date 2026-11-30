@@ -22,6 +22,13 @@ describe('plat3 gate', () => {
     expect(r).toMatchObject({ ok: true, sig: 'ok', seq: 1 })
   })
 
+  it('lets the broker\'s unsigned "board offline" notice through even with every shield on', async () => {
+    const r = await run(JSON.stringify({ t: 'e', ev: 'off', v: 1 }), strict)
+    expect(r).toMatchObject({ ok: true, sig: 'none' })
+    // but an unsigned button event is still data and is still blocked
+    expect((await run(JSON.stringify({ t: 'e', ev: 'btn', v: 1, seq: 5 }), strict)).ok).toBe(false)
+  })
+
   it('rejects unsigned data when signatures are required', async () => {
     const r = await run(fakeLine(1), { ...OFF, requireSig: true, key }, freshMemory(), 'attacker')
     expect(r).toMatchObject({ ok: false, reason: 'unsigned' })

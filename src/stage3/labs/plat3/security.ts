@@ -59,6 +59,9 @@ export async function decide(raw: string, m: DeviceMsg, src: Source, s: GateSett
   // a board that says hello has just (re)started, so its counter starts again
   if (m.t === 'h' && src === 'device') mem.lastSeq = 0
   if (!isDataMsg(m)) return { ok: true, reason: null, sig: 'none', seq: null }
+  // the broker's Last Will ("board went offline") is published by the broker, so it can never be signed;
+  // it carries no data and only marks the board offline until its next (signed) reading, so let it through
+  if (m.t === 'e' && m.ev === 'off' && src === 'device') return { ok: true, reason: null, sig: 'none', seq: null }
 
   // 2) signature: always checked once a key exists (to count verified messages), enforced only when switched on
   let sig: SigStatus
