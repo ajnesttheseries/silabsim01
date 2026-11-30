@@ -1,3 +1,4 @@
+import { HowToButton } from '../tutorial/HowTo'
 import { useEffect, useState } from 'react'
 import { MISSIONS } from '../engine/missions'
 import { useLab, type Quality } from '../store/lab'
@@ -57,6 +58,7 @@ export function TopBar() {
         </span>
       </div>
       <LangToggle />
+      <HowToButton />
       <Btn variant="ghost" onClick={() => setMenu(true)} aria-label="เมนูตั้งค่า">
         ⚙️
       </Btn>

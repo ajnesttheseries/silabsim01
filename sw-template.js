@@ -56,6 +56,8 @@ self.addEventListener('fetch', (event) => {
     return
   }
   if (url.origin !== self.location.origin) return
+  // board firmware is ~1 MB and must always be the latest build: never cache it
+  if (url.pathname.includes('/firmware/')) return
 
   if (req.mode === 'navigate') {
     event.respondWith(

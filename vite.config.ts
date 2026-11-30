@@ -22,7 +22,7 @@ function offlineServiceWorker(): Plugin {
         }
       }
       walk(dir)
-      const list = ['./', ...files.filter((f) => f !== 'sw.js' && !f.startsWith('.')).sort().map((f) => `./${f}`)]
+      const list = ['./', ...files.filter((f) => f !== 'sw.js' && !f.startsWith('.') && !f.startsWith('firmware/')).sort().map((f) => `./${f}`)]
       const version = createHash('sha256').update(list.join('\n')).digest('hex').slice(0, 12)
       const sw = readFileSync('sw-template.js', 'utf8').replace('__VERSION__', version).replace('__PRECACHE__', JSON.stringify(list))
       writeFileSync(join(dir, 'sw.js'), sw)

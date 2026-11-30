@@ -31,6 +31,7 @@ import { ByteBot, LangToggle, ThemeToggle } from './common'
 import { hasPlayerData, NEW_PLAYER_CONFIRM, startNewPlayer } from '../services/newPlayer'
 import { S3_META, s3Store, type S3Meta } from '../stage3/registry'
 import { CareerQuiz } from './landing/CareerQuiz'
+import { useTutorial } from '../tutorial/store'
 import { JOURNEY, ROOM_COURSES, type Course } from './landing/courses'
 import { RoomFg, RoomMid, type RoomId } from './landing/RoomArt'
 import { STATIONS, world } from './landing/worldState'
@@ -114,6 +115,7 @@ export function Landing() {
   /** best-matching career from the quiz (highlighted on the picker) */
   const [match, setMatch] = useState<RoomId | null>(null)
   const scroller = useRef<HTMLDivElement>(null)
+  const showTutorial = useTutorial((s) => s.show)
 
   const saveProfile = () => setProfile({ nickname: nick.trim().slice(0, 30), school: school.trim().slice(0, 60) })
   /** start a lab: remember the name, stamp the start time once, open the room */
@@ -316,6 +318,12 @@ export function Landing() {
   }, [])
 
   const goTo = (i: number) => scroller.current?.querySelectorAll<HTMLElement>('.cin-section')[i]?.scrollIntoView({ behavior: 'smooth' })
+  const startRef = useRef<(career: string, stage: number) => void>(() => {})
+  startRef.current = (career, stage) => rooms.find((r) => r.id === career)?.doors[stage - 1]?.onStart()
+  useEffect(() => {
+    useTutorial.setState({ start: (g) => startRef.current(g.career, g.stage) })
+    return () => useTutorial.setState({ start: null })
+  }, [])
   const chapters = [L('เปิดเรื่อง', 'Prologue'), ...rooms.map((r) => pick(r.career)), L('เส้นทาง 4 ปี', '4-year journey'), L('ตอนจบ', 'Finale')]
   const SHORT: Record<RoomId, Bi> = {
     aiot: { th: 'AIoT', en: 'AIoT' },
@@ -361,8 +369,11 @@ export function Landing() {
           </span>
         </button>
         <div className="flex items-center gap-1.5">
+          <button className="cin-btn-ghost" onClick={() => showTutorial({ kind: 'site' })} aria-label={L('คู่มือใช้งาน', 'User guide')}>
+            📘<span className="hidden sm:inline">{L('วิธีใช้งาน', 'How to use')}</span>
+          </button>
           <LangToggle />
-          <ThemeToggle withLabel />
+          <ThemeToggle withLabel="sm" />
           <button className="cin-btn-ghost hidden sm:inline-flex" onClick={() => setPresenter(!presenter)} aria-pressed={presenter}>
             📽️ {presenter ? L('ปิดโหมดนำเสนอ', 'Exit presenter') : L('โหมดนำเสนอ', 'Presenter')}
           </button>
@@ -392,7 +403,7 @@ export function Landing() {
           <p className="cin-kicker">{L('มหาวิทยาลัยกรุงเทพ · คณะวิศวกรรมศาสตร์ นำเสนอ', 'Bangkok University · School of Engineering presents')}</p>
           <h1 className="cin-title mt-4 text-4xl sm:text-6xl lg:text-7xl">{L(PROGRAM.nameTh, PROGRAM_EN.name)}</h1>
           <p className="mt-3 text-sm font-semibold tracking-wide text-cyan-100/90 sm:text-base">{L(PROGRAM_EN.name, PROGRAM.nameTh)}</p>
-          <p className="cin-hook mx-auto mt-4 max-w-2xl text-lg sm:mt-6 sm:text-3xl">{L('5 ห้องจำลอง · 10 ภารกิจ · 1 อนาคตที่คุณเลือกเอง', '5 simulated labs · 10 missions · 1 future you choose')}</p>
+          <p className="cin-hook mx-auto mt-4 max-w-2xl text-lg sm:mt-6 sm:text-3xl">{L('5 สายอาชีพ · 15 ด่าน · 1 อนาคตที่คุณเลือกเอง', '5 careers · 15 stages · 1 future you choose')}</p>
           {/* quick picker: every lab one tap away, with time and progress */}
           <div className="mx-auto mt-5 max-w-3xl text-left">
             <button className="cin-quiz-cta cin-glass mx-auto mb-3 flex min-h-11 w-full max-w-md items-center justify-center gap-2 rounded-2xl px-3 py-2 text-sm font-bold text-cyan-100" onClick={() => setQuizOpen(true)}>
@@ -402,6 +413,16 @@ export function Landing() {
             </button>
             <p className="mb-2 text-center text-sm font-bold text-white">
               {match ? `⭐ ${L('สายที่เข้ากับน้องมีกรอบเรืองแสง เลือกด่านแล้วเริ่มได้เลย', 'Your best-match career is glowing. Pick a stage and start')}` : L('หรือเลือกสายอาชีพ แล้วกดด่านที่อยากเล่น', 'Or pick a career, then tap the stage you want')}
+            </p>
+            <p className="mb-2 text-center text-xs text-white/70">
+              {L('เพิ่งเคยเล่นครั้งแรก?', 'First time here?')}{' '}
+              <button className="min-h-11 font-semibold text-cyan-200 underline underline-offset-2" onClick={() => showTutorial({ kind: 'site' })}>
+                📘 {L('ดูวิธีใช้งาน 1 นาที', 'See how it works (1 min)')}
+              </button>
+              {' · '}
+              <button className="min-h-11 font-semibold text-cyan-200 underline underline-offset-2" onClick={() => showTutorial({ kind: 'stages' })}>
+                🗺️ {L('วิธีเล่นแต่ละด่าน', 'Stage guides')}
+              </button>
             </p>
             {/* one card per career, its 3 stages inside: columns on wide screens, rows on phones */}
             <ul className="grid gap-2 sm:grid-cols-5" aria-label={L('ห้องจำลองทั้งหมด', 'All labs')}>

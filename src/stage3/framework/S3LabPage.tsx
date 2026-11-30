@@ -1,4 +1,5 @@
 /** The shared Stage 3 lab page: one instruction at a time, the 3D kit first, the real board one tap away. */
+import { HowToButton } from '../../tutorial/HowTo'
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { CAREERS } from '../../content'
 import { scoreQuiz } from '../../engine/quiz'
@@ -105,6 +106,7 @@ function TopBar<L>({ def, st }: { def: S3LabDef<L>; st: S3ProgressStore }) {
         <span className="hidden font-mono text-sm tabular-nums text-slate-200 sm:inline">⏱ {fmtDuration(p.startedAt ? ((p.finishedAt ?? now) - p.startedAt) / 1000 : 0)}</span>
       </div>
       <LangToggle />
+      <HowToButton />
       <Btn variant="ghost" onClick={() => setMenu(true)} aria-label="เมนูตั้งค่า">
         ⚙️
       </Btn>

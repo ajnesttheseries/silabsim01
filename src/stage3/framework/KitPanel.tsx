@@ -3,6 +3,8 @@ import { useState } from 'react'
 import { Btn, Fold, Section } from '../../ui/common'
 import { isLive, PUBLIC_BROKERS, useDevice, type LinkMode } from '../link/device'
 import { adcToLux, adcToPct, newRoom } from '../link/protocol'
+import { useT } from '../../tutorial/store'
+import { FirmwareInstall, WiringCheck } from './KitTools'
 
 const FIRMWARE_URL = 'https://github.com/ajnesttheseries/silabsim01/tree/main/firmware/silab-esp32'
 
@@ -127,6 +129,7 @@ function WifiSetup() {
 
 export function KitPanel() {
   const d = useDevice()
+  const t = useT()
   const live = isLive(d.lastAt)
   const [roomDraft, setRoomDraft] = useState(d.room)
   return (
@@ -158,6 +161,13 @@ export function KitPanel() {
         {d.error && <p className="mt-2 rounded-lg bg-rose-900/50 p-2 text-xs text-rose-100">⚠️ {d.error}</p>}
         {d.mode !== 'virtual' && d.status !== 'off' && !live && !d.error && (
           <p className="mt-2 text-xs text-amber-200">เชื่อมแล้ว แต่ยังไม่เห็นข้อมูลจากบอร์ด ตรวจว่าอัปโหลดเฟิร์มแวร์ SI Lab แล้ว{d.mode === 'cloud' ? ` และบอร์ดใช้รหัสห้อง ${d.room}` : ''}</p>
+        )}
+        {d.mode === 'usb' && !live && (
+          <div className="mt-2">
+            <Fold summary={<span data-no-tr>⬇️ {t(['บอร์ดใหม่? ติดตั้งเฟิร์มแวร์จากเว็บได้เลย', 'New board? Install the firmware from here'])}</span>} defaultOpen={d.status === 'error' || (d.status !== 'off' && !live)}>
+              <FirmwareInstall />
+            </Fold>
+          </div>
         )}
         {d.hello && (
           <p className="mt-2 text-xs text-slate-400">
@@ -213,6 +223,10 @@ export function KitPanel() {
         </Fold>
       )}
 
+      <Section title={<span data-no-tr>🧪 {t(['ตรวจสายไฟและอุปกรณ์', 'Check the wiring and parts'])}</span>}>
+        <WiringCheck />
+      </Section>
+
       <Fold summary={`📜 ข้อความที่รับส่ง (${d.log.length})`}>
         <ol className="max-h-56 space-y-0.5 overflow-y-auto font-mono text-[11px]" data-no-tr>
           {d.log
@@ -240,6 +254,10 @@ export function KitPanel() {
         <a className="mt-2 inline-flex min-h-11 items-center rounded-xl bg-ink-700 px-3 text-sm font-semibold text-cyan-100 underline" href={FIRMWARE_URL} target="_blank" rel="noreferrer">
           📄 เฟิร์มแวร์และวิธีต่อสายฉบับเต็ม
         </a>
+        <div className="mt-3 border-t border-white/10 pt-3">
+          <p className="mb-2 text-xs font-semibold text-cyan-100" data-no-tr>⬇️ {t(['ติดตั้งเฟิร์มแวร์ลงบอร์ด', 'Install the firmware'])}</p>
+          <FirmwareInstall />
+        </div>
       </Fold>
     </div>
   )

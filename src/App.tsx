@@ -6,8 +6,10 @@ import { useLab } from './store/lab'
 import { ConfirmDialog, Toasts } from './ui/common'
 import { Landing } from './ui/Landing'
 import { PresenterOverlay } from './ui/Presenter'
+import { useTutorial } from './tutorial/store'
 
 const LabPage = lazy(() => import('./ui/LabPage'))
+const TutorialCenter = lazy(() => import('./tutorial/TutorialCenter'))
 const Summary = lazy(() => import('./ui/Summary'))
 const Staff = lazy(() => import('./ui/Staff'))
 const AvLabPage = lazy(() => import('./av/ui/AvLabPage'))
@@ -80,6 +82,7 @@ export default function App() {
   const route = useLab((s) => s.route)
   const presenter = useLab((s) => s.presenter)
   const setRoute = useLab((s) => s.setRoute)
+  const tutorialOpen = useTutorial((s) => s.open)
 
   const theme = useLab((s) => s.theme)
   const lang = useLab((s) => s.lang)
@@ -114,6 +117,7 @@ export default function App() {
   useEffect(() => {
     const onHash = () => {
       if (location.hash === '#staff') setRoute('staff')
+      if (location.hash === '#tutorial' || location.hash === '#howto') useTutorial.getState().show({ kind: 'site' })
     }
     onHash()
     window.addEventListener('hashchange', onHash)
@@ -160,6 +164,11 @@ export default function App() {
         </Fragment>
       </Suspense>
       </main>
+      {tutorialOpen && (
+        <Suspense fallback={null}>
+          <TutorialCenter />
+        </Suspense>
+      )}
       <PresenterOverlay />
       <Toasts />
       <ConfirmDialog />
