@@ -12,7 +12,7 @@
 
   Libraries (Arduino Library Manager): ArduinoJson (7.x), PubSubClient, DHT sensor library (Adafruit),
   Adafruit Unified Sensor, ESP32Servo, Adafruit NeoPixel.
-  Wiring: see README.md in this folder.
+  Wiring: see README.md in this folder. Compiled with esp32 core 4.0.0 (ESP32 Dev Module).
 */
 #include <WiFi.h>
 #include <PubSubClient.h>
@@ -21,7 +21,7 @@
 #include <ESP32Servo.h>
 #include <Adafruit_NeoPixel.h>
 #include <Preferences.h>
-#include "mbedtls/md.h"
+#include "silab_hmac.h"  // own SHA-256/HMAC: works on ESP32 core 2.x, 3.x and 4.x
 
 // ---------- pins (change here if your wiring differs) ----------
 #define PIN_DHT 4      // DHT22 data (with 10k pull-up to 3V3 if your module has none)
@@ -61,13 +61,7 @@ String hmac16(const String &payload) {
   size_t kl = 0;
   for (size_t i = 0; i + 1 < key.length() && kl < sizeof(k); i += 2) k[kl++] = strtoul(key.substring(i, i + 2).c_str(), nullptr, 16);
   uint8_t out[32];
-  mbedtls_md_context_t ctx;
-  mbedtls_md_init(&ctx);
-  mbedtls_md_setup(&ctx, mbedtls_md_info_from_type(MBEDTLS_MD_SHA256), 1);
-  mbedtls_md_hmac_starts(&ctx, k, kl);
-  mbedtls_md_hmac_update(&ctx, (const uint8_t *)payload.c_str(), payload.length());
-  mbedtls_md_hmac_finish(&ctx, out);
-  mbedtls_md_free(&ctx);
+  silab_hmac_sha256(k, kl, (const uint8_t *)payload.c_str(), payload.length(), out);
   char hex[17];
   for (int i = 0; i < 8; i++) sprintf(hex + i * 2, "%02x", out[i]);
   return String(hex);

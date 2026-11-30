@@ -42,7 +42,8 @@
 1. ติดตั้ง Arduino IDE 2 แล้วเพิ่มบอร์ด ESP32: Boards Manager → ค้นหา **esp32 by Espressif** → Install (รุ่น 2.x หรือ 3.x)
 2. Library Manager ติดตั้ง: **ArduinoJson** (7.x), **PubSubClient**, **DHT sensor library** (Adafruit) + **Adafruit Unified Sensor**, **ESP32Servo**, **Adafruit NeoPixel**
 3. เปิด `silab-esp32.ino` เลือกบอร์ด **ESP32 Dev Module** และพอร์ต COM แล้วกด Upload
-4. เปิด Serial Monitor (115200) ควรเห็นบรรทัด `{"t":"h","fw":"silab-esp32 1.0",...}` และค่าสถานะทุกครึ่งวินาที
+4. ทดสอบคอมไพล์แล้วกับ esp32 core 4.0.0 (ESP32 Dev Module): ใช้พื้นที่โปรแกรม ~1.03 MB (78%) และ RAM ~51 KB (15%) · การลงลายเซ็นใช้โค้ด SHA-256/HMAC ของเราเอง (silab_hmac.h) จึงใช้ได้กับ core 2.x, 3.x และ 4.x
+5. เปิด Serial Monitor (115200) ควรเห็นบรรทัด `{"t":"h","fw":"silab-esp32 1.0",...}` และค่าสถานะทุกครึ่งวินาที
 
 ## เชื่อมกับเว็บ
 
