@@ -29,6 +29,7 @@ import { useVoice } from '../voice/store'
 import './cinema.css'
 import { ByteBot, LangToggle, ThemeToggle } from './common'
 import { hasPlayerData, NEW_PLAYER_CONFIRM, startNewPlayer } from '../services/newPlayer'
+import { S3_META, s3Store, type S3Meta } from '../stage3/registry'
 import { CareerQuiz } from './landing/CareerQuiz'
 import { JOURNEY, ROOM_COURSES, type Course } from './landing/courses'
 import { RoomFg, RoomMid, type RoomId } from './landing/RoomArt'
@@ -66,8 +67,9 @@ interface Room {
   career: Bi
   hook: Bi
   desc: Bi
-  doors: [Door, Door]
-  locked: Bi
+  doors: Door[]
+  /** Stage 3 still to come (null when it is playable) */
+  locked: Bi | null
 }
 
 const PROGRAM_EN = {
@@ -121,6 +123,7 @@ export function Landing() {
     setRoute(route)
   }
   const restart = (name: string, fn: () => void) => () => ask(L(`เริ่ม${name}ใหม่ทั้งหมด? ความคืบหน้าในเครื่องนี้จะถูกล้าง`, `Restart ${name} from scratch? Progress on this device will be cleared.`), fn)
+  const s3p = [s3Store(S3_META[0])((s) => s.progress), s3Store(S3_META[1])((s) => s.progress), s3Store(S3_META[2])((s) => s.progress), s3Store(S3_META[3])((s) => s.progress), s3Store(S3_META[4])((s) => s.progress)]
   const area = (id: string, i: number): Bi => {
     const a = CAREERS.find((c) => c.id === id)!.areas[i]
     return { th: a.th, en: a.en }
@@ -150,6 +153,31 @@ export function Landing() {
     },
   })
 
+  /** the career's Stage 3 door when that lab is playable */
+  const s3doors = (career: string): Door[] => {
+    const i = S3_META.findIndex((m) => m.career === career && m.ready)
+    if (i < 0) return []
+    const m: S3Meta = S3_META[i]
+    const p = s3p[i]
+    return [
+      door(
+        career,
+        2,
+        m.desc,
+        p,
+        m.minutes.map((minutes) => ({ minutes })),
+        () => {
+          saveProfile()
+          setRoute(m.route)
+        },
+        restart(L('ด่าน 3', 'Stage 3'), () => {
+          s3Store(m).getState().restartAll()
+        }),
+        m.summaryRoute,
+      ),
+    ]
+  }
+  const s3locked = (career: string) => (S3_META.some((m) => m.career === career && m.ready) ? null : area(career, 2))
   const rooms: Room[] = [
     {
       id: 'aiot',
@@ -161,8 +189,9 @@ export function Landing() {
       doors: [
         door('aiot', 0, { th: 'ต่อวงจร LED ติดเซนเซอร์อุณหภูมิและแสง แล้วตั้งกฎให้ระบบคิดเอง', en: 'Wire LEDs, add temperature and light sensors, and set rules so the system decides.' }, progress, MISSIONS, () => { saveProfile(); startLab() }, restart('แล็บ AIoT', restartAll), 'summary'),
         door('aiot', 1, { th: 'โคมไฟสั่งด้วยเสียง: สอน AI ฟัง "เฮ้ไบต์ เปิดไฟ" แล้วฝังลงชิปให้ทำงานแม้เน็ตล่ม', en: 'Voice lamp: teach an AI to hear "Hey Byte, lights on" and run it on a chip, even offline.' }, voice, VOICE_MISSIONS, go(useVoice, voice, 'voice'), restart('ด่าน 2 AIoT', useVoice.getState().restartAll), 'voicesummary'),
+        ...s3doors('aiot'),
       ],
-      locked: area('aiot', 2),
+      locked: s3locked('aiot'),
     },
     {
       id: 'av',
@@ -174,8 +203,9 @@ export function Landing() {
       doors: [
         door('av', 0, { th: 'เวทีคอนเสิร์ตและนิทรรศการ: ไฟ DMX ระบบเสียง ปราบเสียงหอน และจอ LED', en: 'Concert and exhibition: DMX lighting, stage sound, feedback control and LED walls.' }, av, AV_MISSIONS, go(useAv, av, 'av'), restart('แล็บ AV', useAv.getState().restartAll), 'avsummary'),
         door('av', 1, { th: 'ห้องไลฟ์สตรีมเมอร์: เซนเซอร์แสง AI ตัดเสียงรบกวน กล้อง AI และเบลอฉากหลัง', en: 'Streamer room: light sensor, AI noise removal, AI camera and background blur.' }, stream, STREAM_MISSIONS, go(useStream, stream, 'stream'), restart('ด่าน 2 AV', useStream.getState().restartAll), 'streamsummary'),
+        ...s3doors('av'),
       ],
-      locked: area('av', 2),
+      locked: s3locked('av'),
     },
     {
       id: 'twin',
@@ -187,8 +217,9 @@ export function Landing() {
       doors: [
         door('twin', 0, { th: 'แฝดดิจิทัลของหุ่น NOVA-1: ติดเซนเซอร์ ตั้งอัตราการวัด ปรับเทียบ และเฝ้าระวัง', en: "NOVA-1's twin: place sensors, set sampling, calibrate and keep watch." }, twin, TWIN_MISSIONS, go(useTwin, twin, 'twin'), restart('แล็บดิจิทัลทวิน', useTwin.getState().restartAll), 'twinsummary'),
         door('twin', 1, { th: 'สแกนรองเท้าเป็นโมเดล 3D ด้วยมือถือ ขึ้นร้านออนไลน์ และวางด้วย AR ขนาดเท่าของจริง', en: 'Scan a sneaker into 3D with a phone, for an online shop and true-size AR.' }, scan, SCAN_MISSIONS, go(useScan, scan, 'scan'), restart('ด่าน 2 ดิจิทัลทวิน', useScan.getState().restartAll), 'scansummary'),
+        ...s3doors('twin'),
       ],
-      locked: area('twin', 2),
+      locked: s3locked('twin'),
     },
     {
       id: 'integrator',
@@ -200,8 +231,9 @@ export function Landing() {
       doors: [
         door('integrator', 0, { th: 'ประกอบระบบหุ่น NOVA-1: ระบบไฟ บัส CAN และ I2C ปุ่มหยุดฉุกเฉิน', en: 'Bring NOVA-1 to life: power, CAN and I2C buses, emergency stop.' }, int, INT_MISSIONS, go(useInt, int, 'integrator'), restart('แล็บบูรณาการระบบ', useInt.getState().restartAll), 'intsummary'),
         door('integrator', 1, { th: 'ตู้ถ่ายรูปสติกเกอร์ AI: หาหน้า จับรอยยิ้ม ยิงแฟลช และจ่ายเงิน QR', en: 'AI photo booth: find faces, catch smiles, fire the flash and take QR payments.' }, booth, BOOTH_MISSIONS, go(useBooth, booth, 'booth'), restart('ด่าน 2 บูรณาการระบบ', useBooth.getState().restartAll), 'boothsummary'),
+        ...s3doors('integrator'),
       ],
-      locked: area('integrator', 2),
+      locked: s3locked('integrator'),
     },
     {
       id: 'platform',
@@ -213,8 +245,9 @@ export function Landing() {
       doors: [
         door('platform', 0, { th: 'คลาวด์วันเด็ก: เพิ่มเซิร์ฟเวอร์ แคช CDN ความปลอดภัยไซเบอร์ และ Autoscaling', en: "Children's Day cloud: servers, cache, CDN, cyber security and autoscaling." }, plat, PLAT_MISSIONS, go(usePlat, plat, 'platform'), restart('แล็บแพลตฟอร์มดิจิทัล', usePlat.getState().restartAll), 'platsummary'),
         door('platform', 1, { th: 'แอปคลิปสั้น NOVA Clips: ข้อมูลการใช้งาน AI แนะนำคลิป และกรองคลิปอันตราย', en: 'NOVA Clips: usage data, AI recommendations and harmful-clip moderation.' }, clips, CLIPS_MISSIONS, go(useClips, clips, 'clips'), restart('ด่าน 2 แพลตฟอร์มดิจิทัล', useClips.getState().restartAll), 'clipssummary'),
+        ...s3doors('platform'),
       ],
-      locked: area('platform', 2),
+      locked: s3locked('platform'),
     },
   ]
 
@@ -470,9 +503,11 @@ export function Landing() {
               {r.doors.map((d, k) => (
                 <DoorCard key={k} n={k + 1} d={d} lang={lang} disabled={!webgl} />
               ))}
-              <p className="text-xs text-white/50">
-                🔒 {L('ด่าน 3', 'Stage 3')}: {pick(r.locked)} · {L('เร็ว ๆ นี้', 'coming soon')}
-              </p>
+              {r.locked && (
+                <p className="text-xs text-white/50">
+                  🔒 {L('ด่าน 3', 'Stage 3')}: {pick(r.locked)} · {L('เร็ว ๆ นี้', 'coming soon')}
+                </p>
+              )}
             </div>
           </div>
         </section>

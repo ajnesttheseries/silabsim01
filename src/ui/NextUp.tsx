@@ -23,12 +23,13 @@ import { STREAM_MISSIONS } from '../stream/engine/missions'
 import { useStream } from '../stream/store'
 import { TWIN_MISSIONS } from '../twin/engine/missions'
 import { useTwin } from '../twin/store'
+import { S3_META, s3Store } from '../stage3/registry'
 import { VOICE_MISSIONS } from '../voice/engine/missions'
 import { useVoice } from '../voice/store'
 
 type CareerId = 'aiot' | 'av' | 'twin' | 'integrator' | 'platform'
 /** the route that opens each lab; also used as its id */
-export type LabRoute = 'lab' | 'voice' | 'av' | 'stream' | 'twin' | 'scan' | 'integrator' | 'booth' | 'platform' | 'clips'
+export type LabRoute = 'lab' | 'voice' | 'av' | 'stream' | 'twin' | 'scan' | 'integrator' | 'booth' | 'platform' | 'clips' | 'aiot3' | 'av3' | 'twin3' | 'int3' | 'plat3'
 type Prog = { completed: number[]; startedAt: number | null; finishedAt: number | null }
 interface ProgStore {
   getState: () => { progress: Prog }
@@ -36,7 +37,7 @@ interface ProgStore {
 }
 
 const ACCENT: Record<CareerId, string> = { aiot: '#22d3ee', av: '#e879f9', twin: '#2dd4bf', integrator: '#fbbf24', platform: '#818cf8' }
-const LABS: Array<{ route: LabRoute; career: CareerId; stage: 0 | 1; missions: Array<{ minutes: number }> }> = [
+const LABS: Array<{ route: LabRoute; career: CareerId; stage: 0 | 1 | 2; missions: Array<{ minutes: number }> }> = [
   { route: 'lab', career: 'aiot', stage: 0, missions: MISSIONS },
   { route: 'voice', career: 'aiot', stage: 1, missions: VOICE_MISSIONS },
   { route: 'av', career: 'av', stage: 0, missions: AV_MISSIONS },
@@ -47,6 +48,8 @@ const LABS: Array<{ route: LabRoute; career: CareerId; stage: 0 | 1; missions: A
   { route: 'booth', career: 'integrator', stage: 1, missions: BOOTH_MISSIONS },
   { route: 'platform', career: 'platform', stage: 0, missions: PLAT_MISSIONS },
   { route: 'clips', career: 'platform', stage: 1, missions: CLIPS_MISSIONS },
+  // Stage 3 labs that are playable
+  ...S3_META.filter((m) => m.ready).map((m) => ({ route: m.route as LabRoute, career: m.career as CareerId, stage: 2 as const, missions: m.minutes.map((minutes) => ({ minutes })) })),
 ]
 
 function useAllProgress(): Record<LabRoute, Prog> {
@@ -61,9 +64,14 @@ function useAllProgress(): Record<LabRoute, Prog> {
     booth: useBooth((s) => s.progress),
     platform: usePlat((s) => s.progress),
     clips: useClips((s) => s.progress),
+    aiot3: s3Store(S3_META[0])((s) => s.progress),
+    av3: s3Store(S3_META[1])((s) => s.progress),
+    twin3: s3Store(S3_META[2])((s) => s.progress),
+    int3: s3Store(S3_META[3])((s) => s.progress),
+    plat3: s3Store(S3_META[4])((s) => s.progress),
   }
 }
-const STORES: Record<Exclude<LabRoute, 'lab'>, ProgStore> = {
+const STORES: Partial<Record<LabRoute, ProgStore>> = {
   voice: useVoice as unknown as ProgStore,
   av: useAv as unknown as ProgStore,
   stream: useStream as unknown as ProgStore,
@@ -85,6 +93,11 @@ const SUMMARY: Record<LabRoute, Route> = {
   booth: 'boothsummary',
   platform: 'platsummary',
   clips: 'clipssummary',
+  aiot3: 'aiot3summary',
+  av3: 'av3summary',
+  twin3: 'twin3summary',
+  int3: 'int3summary',
+  plat3: 'plat3summary',
 }
 
 /** open a lab the same way the home page does (stamp the start time once) */
@@ -93,6 +106,8 @@ function openLab(route: LabRoute, finished: boolean) {
   if (finished) return lab.setRoute(SUMMARY[route])
   if (route === 'lab') return lab.startLab()
   const st = STORES[route]
+  // Stage 3 labs stamp their start time when the intro closes
+  if (!st) return lab.setRoute(route)
   const p = st.getState().progress
   if (!p.startedAt) st.setState({ progress: { ...p, startedAt: Date.now() } })
   lab.setRoute(route)

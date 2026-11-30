@@ -28,6 +28,8 @@ const BoothLabPage = lazy(() => import('./booth/ui/BoothLabPage'))
 const BoothSummary = lazy(() => import('./booth/ui/BoothSummary'))
 const ClipsLabPage = lazy(() => import('./clips/ui/ClipsLabPage'))
 const ClipsSummary = lazy(() => import('./clips/ui/ClipsSummary'))
+const Aiot3Page = lazy(() => import('./stage3/labs/aiot3'))
+const Aiot3Summary = lazy(() => import('./stage3/labs/aiot3').then((m) => ({ default: m.Aiot3Summary })))
 
 class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
   state = { error: null as Error | null }
@@ -137,6 +139,8 @@ export default function App() {
           {route === 'boothsummary' && <BoothSummary />}
           {route === 'clips' && <ClipsLabPage />}
           {route === 'clipssummary' && <ClipsSummary />}
+          {route === 'aiot3' && <Aiot3Page />}
+          {route === 'aiot3summary' && <Aiot3Summary />}
         </Fragment>
       </Suspense>
       </main>
