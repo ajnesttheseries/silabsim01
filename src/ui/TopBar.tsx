@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { MISSIONS } from '../engine/missions'
 import { useLab, type Quality } from '../store/lab'
-import { Btn, fmtDuration, Modal, ThemeToggle, LangToggle, SoundRow } from './common'
+import { Btn, fmtDuration, Modal, ThemeToggle, LangToggle, SoundRow, CreditLine } from './common'
 
 function Timer() {
   const startedAt = useLab((s) => s.progress.startedAt)
@@ -99,6 +99,7 @@ export function TopBar() {
           </div>
           <p className="text-xs text-slate-400">ความคืบหน้าบันทึกอัตโนมัติในเบราว์เซอร์นี้ รีเฟรชหน้าแล้วเล่นต่อได้</p>
         </div>
+        <CreditLine />
       </Modal>
     </header>
   )

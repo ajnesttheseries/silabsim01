@@ -5,7 +5,7 @@ import { scoreQuiz } from '../../engine/quiz'
 import { saveResult, type ResultRecord } from '../../services/results'
 import { sfx } from '../../services/sound'
 import { useLab } from '../../store/lab'
-import { Btn, ByteBot, CameraMenu, fmtDuration, Fold, LangToggle, Modal, Section, SoundRow, ThemeToggle } from '../../ui/common'
+import { Btn, ByteBot, CameraMenu, fmtDuration, Fold, LangToggle, Modal, Section, SoundRow, ThemeToggle, CreditLine } from '../../ui/common'
 import { LabSheet } from '../../ui/LabSheet'
 import { Quiz } from '../../ui/panels/MissionPanel'
 import { useDevice } from '../link/device'
@@ -141,6 +141,7 @@ function TopBar<L>({ def, st }: { def: S3LabDef<L>; st: S3ProgressStore }) {
             <Btn onClick={() => setRoute('landing')}>🏠 หน้าแรก</Btn>
           </div>
         </div>
+        <CreditLine />
       </Modal>
     </header>
   )

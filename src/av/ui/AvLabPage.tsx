@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { useLab } from '../../store/lab'
-import { Btn, ByteBot, fmtDuration, Modal, Pill, ThemeToggle, LangToggle, CameraMenu, SoundRow } from '../../ui/common'
+import { Btn, ByteBot, fmtDuration, Modal, Pill, ThemeToggle, LangToggle, CameraMenu, SoundRow, CreditLine } from '../../ui/common'
 import { AV_STAGES } from '../../content'
 import { AV_MISSIONS } from '../engine/missions'
 import { DEVICES, PORTS } from '../engine/patch'
@@ -104,6 +104,7 @@ function TopBar() {
             <Btn onClick={() => setRoute('landing')}>🏠 หน้าแรก</Btn>
           </div>
         </div>
+        <CreditLine />
       </Modal>
     </header>
   )

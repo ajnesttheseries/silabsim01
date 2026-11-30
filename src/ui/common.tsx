@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
+import { DEVELOPER } from '../content'
 import { useLab } from '../store/lab'
 
 /** Name on the certificate, editable right above it (for students who skipped it on the home page). */
@@ -311,5 +312,16 @@ export function SoundRow() {
       <span className="font-semibold">{soundOn ? '🔊' : '🔇'} เสียงประกอบ</span>
       <input type="checkbox" className="h-6 w-6 accent-cyan-400" checked={soundOn} onChange={(e) => setSound(e.target.checked)} />
     </label>
+  )
+}
+
+/** Developer credit at the bottom of each lab's ⚙️ menu */
+export function CreditLine() {
+  const d = DEVELOPER[useLab((s) => s.lang)]
+  return (
+    <p className="mt-5 border-t border-white/10 pt-3 text-xs text-slate-400">
+      <span className="block font-semibold text-slate-300">{d.label}</span>
+      {d.name} · {d.role}
+    </p>
   )
 }

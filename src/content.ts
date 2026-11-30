@@ -238,3 +238,9 @@ export const PLAT_LINKS: Record<number, CurriculumLink> = {
   6: { area: 0, text: 'Autoscaling หลายโซน และการสำรองข้อมูล คือหัวใจของระบบที่ "ไม่ล่ม" แม้มีเหตุไม่คาดคิด และไม่เปลืองเงินช่วงคนน้อย' },
   7: { area: 1, text: 'ขั้นถัดไป: ด้าน "ปัญญาประดิษฐ์แพลตฟอร์ม" ใช้ AI ทายว่าคนจะแห่เข้ามาเมื่อไร และแยกบอทออกจากคนจริงได้แม่นขึ้น ส่วนด้าน "ความปลอดภัยและการเข้าถึง" ลงลึกเรื่องการยืนยันตัวตนและสิทธิ์การเข้าถึง' },
 }
+
+/** Credit shown on the home page and in every lab's ⚙️ menu */
+export const DEVELOPER = {
+  th: { label: 'ผู้พัฒนา', name: 'ทศพล บ้านคลองสี่', role: 'หัวหน้าภาควิศวกรรมระบบอัจฉริยะและนวัตกรรมดิจิทัล' },
+  en: { label: 'Developer', name: 'Todsapon Banklongsi', role: 'Chairperson, Intelligent Systems and Digital Innovation Department' },
+}

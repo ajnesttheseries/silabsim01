@@ -11,7 +11,7 @@ import { BOOTH_MISSIONS } from '../booth/engine/missions'
 import { useBooth } from '../booth/store'
 import { CLIPS_MISSIONS } from '../clips/engine/missions'
 import { useClips } from '../clips/store'
-import { CAREERS, PROGRAM } from '../content'
+import { CAREERS, DEVELOPER, PROGRAM } from '../content'
 import { MISSIONS } from '../engine/missions'
 import { INT_MISSIONS } from '../integrator/engine/missions'
 import { useInt } from '../integrator/store'
@@ -585,7 +585,12 @@ export function Landing() {
               </button>
             ))}
           </div>
-          <p className="mt-10 text-center text-xs text-white/40">
+          <p className="mt-10 text-center text-sm text-white/75">
+            <span className="block text-[0.7rem] font-semibold uppercase tracking-wide text-white/50">{L(DEVELOPER.th.label, DEVELOPER.en.label)}</span>
+            <span className="font-bold text-white">{L(DEVELOPER.th.name, DEVELOPER.en.name)}</span>
+            <span className="block text-xs">{L(DEVELOPER.th.role, DEVELOPER.en.role)}</span>
+          </p>
+          <p className="mt-4 text-center text-xs text-white/40">
             {L(PROGRAM.nameTh, PROGRAM_EN.name)} · {L(PROGRAM.faculty, PROGRAM_EN.faculty)}
             <br />
             {L('แล็บใช้แบบจำลองอย่างง่ายเพื่อการเรียนรู้ ค่าที่แสดงเป็นค่าประมาณ ไม่ใช่โปรแกรมจำลองทางวิศวกรรมเต็มรูปแบบ', 'The labs use simplified models for learning; values are approximate, not full engineering simulations.')}

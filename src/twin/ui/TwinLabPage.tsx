@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { TWIN_STAGES } from '../../content'
 import { useLab } from '../../store/lab'
-import { Btn, ByteBot, fmtDuration, Modal, Pill, ThemeToggle, LangToggle, CameraMenu, SoundRow } from '../../ui/common'
+import { Btn, ByteBot, fmtDuration, Modal, Pill, ThemeToggle, LangToggle, CameraMenu, SoundRow, CreditLine } from '../../ui/common'
 import { LabSheet } from '../../ui/LabSheet'
 import { TWIN_MISSIONS } from '../engine/missions'
 import { DEVICES, SENSORS, SLOT_TH, type SlotId } from '../engine/robot'
@@ -103,6 +103,7 @@ function TopBar() {
             <Btn onClick={() => setRoute('landing')}>🏠 หน้าแรก</Btn>
           </div>
         </div>
+        <CreditLine />
       </Modal>
     </header>
   )
