@@ -21,6 +21,8 @@ if (import.meta.env.DEV) {
   void import('./scan/ui/guide').then((m) => Object.assign(window, { __scanGuide: m.useScanGuideView }))
   void import('./booth/store').then((m) => Object.assign(window, { __booth: m.useBooth }))
   void import('./booth/ui/guide').then((m) => Object.assign(window, { __boothGuide: m.useBoothGuideView }))
+  void import('./clips/store').then((m) => Object.assign(window, { __clips: m.useClips }))
+  void import('./clips/ui/guide').then((m) => Object.assign(window, { __clipsGuide: m.useClipsGuideView }))
 }
 
 createRoot(document.getElementById('root')!).render(

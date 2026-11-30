@@ -23,6 +23,8 @@ const ScanLabPage = lazy(() => import('./scan/ui/ScanLabPage'))
 const ScanSummary = lazy(() => import('./scan/ui/ScanSummary'))
 const BoothLabPage = lazy(() => import('./booth/ui/BoothLabPage'))
 const BoothSummary = lazy(() => import('./booth/ui/BoothSummary'))
+const ClipsLabPage = lazy(() => import('./clips/ui/ClipsLabPage'))
+const ClipsSummary = lazy(() => import('./clips/ui/ClipsSummary'))
 
 class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
   state = { error: null as Error | null }
@@ -109,6 +111,8 @@ export default function App() {
         {route === 'scansummary' && <ScanSummary />}
         {route === 'booth' && <BoothLabPage />}
         {route === 'boothsummary' && <BoothSummary />}
+        {route === 'clips' && <ClipsLabPage />}
+        {route === 'clipssummary' && <ClipsSummary />}
       </Suspense>
       <PresenterOverlay />
       <Toasts />

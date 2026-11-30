@@ -17,6 +17,8 @@ import { SCAN_MISSIONS } from '../scan/engine/missions'
 import { useScan } from '../scan/store'
 import { BOOTH_MISSIONS } from '../booth/engine/missions'
 import { useBooth } from '../booth/store'
+import { CLIPS_MISSIONS } from '../clips/engine/missions'
+import { useClips } from '../clips/store'
 import { useLab } from '../store/lab'
 import { Btn, ByteBot, Pill, ThemeToggle } from './common'
 
@@ -124,6 +126,8 @@ export function Landing() {
   const scanRestart = useScan((s) => s.restartAll)
   const boothProgress = useBooth((s) => s.progress)
   const boothRestart = useBooth((s) => s.restartAll)
+  const clipsProgress = useClips((s) => s.progress)
+  const clipsRestart = useClips((s) => s.restartAll)
   const [nick, setNick] = useState(profile.nickname)
   const [school, setSchool] = useState(profile.school)
   const webgl = hasWebGL()
@@ -168,6 +172,11 @@ export function Landing() {
     saveProfile()
     if (!boothProgress.startedAt) useBooth.setState({ progress: { ...boothProgress, startedAt: Date.now() } })
     setRoute('booth')
+  }
+  const startClips = () => {
+    saveProfile()
+    if (!clipsProgress.startedAt) useClips.setState({ progress: { ...clipsProgress, startedAt: Date.now() } })
+    setRoute('clips')
   }
 
   return (
@@ -330,6 +339,15 @@ export function Landing() {
             disabled={!webgl}
             onStart={startPlat}
             onRestart={() => ask('เริ่มแล็บแพลตฟอร์มดิจิทัลใหม่ทั้งหมด? ความคืบหน้าในเครื่องนี้จะถูกล้าง', platRestart)}
+            stage2={{
+              title: 'แอปคลิปสั้น NOVA Clips: ปัญญาประดิษฐ์แพลตฟอร์ม',
+              desc: 'ดูเบื้องหลังแอปคลิปสั้น เก็บข้อมูลการดูโดยไม่เห็นชื่อใคร อ่านแดชบอร์ด ให้ AI แนะนำคลิปแบบไม่ติดฟองสบู่ ต้อนรับผู้ใช้ใหม่ และกรองคลิปอันตรายด้วย AI ร่วมกับคน',
+              started: clipsProgress.startedAt !== null,
+              done: clipsProgress.completed.length,
+              total: CLIPS_MISSIONS.length,
+              onStart: startClips,
+              onRestart: () => ask('เริ่มด่าน 2 ของแล็บแพลตฟอร์มดิจิทัลใหม่ทั้งหมด? ความคืบหน้าในเครื่องนี้จะถูกล้าง', clipsRestart),
+            }}
           />
         </section>
 

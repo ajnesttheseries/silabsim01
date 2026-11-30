@@ -122,7 +122,9 @@ export const TWIN_STAGES = stagesOf('twin', ['ติดเซนเซอร์�
 export const TWIN_STAGES2 = TWIN_STAGES
 
 /** Digital Platform lab stages = the three areas of the Platform career. */
-export const PLAT_STAGES = stagesOf('platform', ['วางระบบคลาวด์ของแอป ผูกชื่อเว็บ ขยายเซิร์ฟเวอร์ด้วย Load Balancer ใช้แคชและ CDN ป้องกันบอทและแฮกเกอร์ ตั้ง Autoscaling หลายโซน และสำรองข้อมูล', '', ''])
+export const PLAT_STAGES = stagesOf('platform', ['วางระบบคลาวด์ของแอป ผูกชื่อเว็บ ขยายเซิร์ฟเวอร์ด้วย Load Balancer ใช้แคชและ CDN ป้องกันบอทและแฮกเกอร์ ตั้ง Autoscaling หลายโซน และสำรองข้อมูล', 'แอปคลิปสั้น NOVA Clips: เก็บข้อมูลอย่างรับผิดชอบ AI แนะนำคลิปไม่ติดฟองสบู่ ต้อนรับผู้ใช้ใหม่ และกรองคลิปอันตรายด้วย AI + คน', ''], 2)
+/** Digital Platform stage 2 (Platform AI & Analytics) uses the same stage list */
+export const PLAT_STAGES2 = PLAT_STAGES
 
 /** "What you just did = this part of the curriculum" — shown in each mission panel. */
 export interface CurriculumLink {
@@ -213,6 +215,17 @@ export const BOOTH_LINKS: Record<number, CurriculumLink> = {
   4: { area: 1, text: 'ระบบที่มี AI ต้องออกแบบให้ทำงานต่อได้เมื่อ AI ไม่แน่ใจ และบอกผู้ใช้ตรง ๆ' },
   5: { area: 2, text: 'การต่อระบบจ่ายเงินและเซิร์ฟเวอร์ คือก้าวแรกของด้าน "บูรณาการซอฟต์แวร์": ให้ทุกส่วนทำงานประสานกันได้อย่างลงตัว' },
   6: { area: 2, text: 'ขั้นถัดไป: ด้าน "บูรณาการซอฟต์แวร์" เขียนโปรแกรมควบคุมทั้งระบบ ตั้งแต่ตู้ในห้างไปจนถึงแอปที่เจ้าของร้านใช้ดูยอดขาย' },
+}
+
+/** Digital Platform stage 2 (Platform AI & Analytics): NOVA Clips */
+export const CLIPS_LINKS: Record<number, CurriculumLink> = {
+  0: { area: 1, text: 'ด่านที่ 2 ของสายแพลตฟอร์มดิจิทัลคือ "ปัญญาประดิษฐ์แพลตฟอร์ม": ดึง AI เข้ามาช่วยวิเคราะห์ข้อมูลบนแพลตฟอร์ม เพื่อเข้าใจพฤติกรรมผู้ใช้' },
+  1: { area: 1, text: 'ทุกครั้งที่เราเลื่อนคลิป ข้อมูลไหลผ่านระบบที่วิศวกรแพลตฟอร์มออกแบบ' },
+  2: { area: 1, text: '"วิเคราะห์ข้อมูลบนแพลตฟอร์ม เพื่อเข้าใจพฤติกรรมผู้ใช้" ตามหลักสูตรทุกคำ โดยไม่ละเมิดความเป็นส่วนตัว' },
+  3: { area: 1, text: 'ระบบแนะนำคือ AI แพลตฟอร์มที่คนใช้มากที่สุดในโลก และวิศวกรต้องคิดถึงผลต่อผู้ใช้เสมอ' },
+  4: { area: 2, text: 'การกรองเนื้อหาอันตรายคือส่วนหนึ่งของด้าน "ความปลอดภัยและการเข้าถึง" ที่ใช้ AI ช่วย' },
+  5: { area: 1, text: 'ผู้ใช้ใหม่ ผู้ใช้เก่า ทีมงาน และความปลอดภัย ต้องคิดพร้อมกันทั้งระบบ' },
+  6: { area: 2, text: 'ขั้นถัดไป: ด้าน "ความปลอดภัยและการเข้าถึง" ดูแลบัญชีผู้ใช้ สิทธิ์ของทีมงาน และปกป้องข้อมูลไม่ให้รั่วไหล' },
 }
 
 export const PLAT_LINKS: Record<number, CurriculumLink> = {

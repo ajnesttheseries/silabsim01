@@ -4,8 +4,8 @@
  */
 import type { SupabaseClient } from '@supabase/supabase-js'
 
-export type LabId = 'aiot' | 'av' | 'twin' | 'integrator' | 'platform' | 'voice' | 'stream' | 'scan' | 'booth'
-export const LAB_TH: Record<LabId, string> = { aiot: 'AIoT & สมองกลฝังตัว', av: 'ภาพ เสียง และแสงอัจฉริยะ', twin: 'ดิจิทัลทวิน', integrator: 'บูรณาการระบบอัจฉริยะ', platform: 'แพลตฟอร์มดิจิทัล', voice: 'AIoT ด่าน 2 Edge AI', stream: 'AV ด่าน 2 เซนเซอร์และ AI', scan: 'ดิจิทัลทวิน ด่าน 2 โมเดล 3 มิติ', booth: 'บูรณาการระบบ ด่าน 2 AI' }
+export type LabId = 'aiot' | 'av' | 'twin' | 'integrator' | 'platform' | 'voice' | 'stream' | 'scan' | 'booth' | 'clips'
+export const LAB_TH: Record<LabId, string> = { aiot: 'AIoT & สมองกลฝังตัว', av: 'ภาพ เสียง และแสงอัจฉริยะ', twin: 'ดิจิทัลทวิน', integrator: 'บูรณาการระบบอัจฉริยะ', platform: 'แพลตฟอร์มดิจิทัล', voice: 'AIoT ด่าน 2 Edge AI', stream: 'AV ด่าน 2 เซนเซอร์และ AI', scan: 'ดิจิทัลทวิน ด่าน 2 โมเดล 3 มิติ', booth: 'บูรณาการระบบ ด่าน 2 AI', clips: 'แพลตฟอร์ม ด่าน 2 AI แพลตฟอร์ม' }
 
 export interface ResultRecord {
   id: string
