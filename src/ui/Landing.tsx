@@ -401,34 +401,35 @@ export function Landing() {
               <span aria-hidden>→</span>
             </button>
             <p className="mb-2 text-center text-sm font-bold text-white">
-              {match ? `⭐ ${L('ห้องที่แนะนำสำหรับน้องมีกรอบเรืองแสง', 'Your recommended labs are glowing')}` : L('หรือเลือกห้องแล้วเริ่มได้เลย', 'Or pick a lab and start')}
+              {match ? `⭐ ${L('สายที่เข้ากับน้องมีกรอบเรืองแสง เลือกด่านแล้วเริ่มได้เลย', 'Your best-match career is glowing. Pick a stage and start')}` : L('หรือเลือกสายอาชีพ แล้วกดด่านที่อยากเล่น', 'Or pick a career, then tap the stage you want')}
             </p>
-            <ul className="grid grid-cols-2 gap-2 sm:grid-cols-5" aria-label={L('ห้องจำลองทั้งหมด', 'All labs')}>
-              {rooms.flatMap((r) =>
-                r.doors.map((d, k) => (
-                  <li key={`${r.id}-${k}`}>
-                    <button
-                      className={`cin-door cin-pick flex h-full min-h-11 w-full flex-col items-start rounded-xl p-2.5 text-left ${match === r.id ? 'is-match' : ''}`}
-                      style={{ '--accent': r.accent } as CSSProperties}
-                      onClick={d.finished ? d.onResult : d.onStart}
-                      disabled={!webgl}
-                    >
-                      <span className="flex w-full items-center justify-between gap-1">
-                        <span className="text-lg leading-none">{r.icon}</span>
-                        <span className="cin-pick-tag">
-                          {match === r.id ? '⭐ ' : ''}
+            {/* one card per career, its 3 stages inside: columns on wide screens, rows on phones */}
+            <ul className="grid gap-2 sm:grid-cols-5" aria-label={L('ห้องจำลองทั้งหมด', 'All labs')}>
+              {rooms.map((r) => (
+                <li key={r.id} className={`cin-career rounded-2xl p-2 ${match === r.id ? 'is-match' : ''}`} style={{ '--accent': r.accent } as CSSProperties}>
+                  <p className="mb-1.5 flex items-center gap-1.5 px-1 text-sm font-bold text-white">
+                    <span className="text-lg leading-none" aria-hidden>
+                      {r.icon}
+                    </span>
+                    <span className="min-w-0 flex-1 truncate">{pick(SHORT[r.id])}</span>
+                    {match === r.id && <span className="text-xs" style={{ color: 'var(--accent-ink)' }}>⭐ {L('แนะนำ', 'For you')}</span>}
+                  </p>
+                  <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-1">
+                    {r.doors.map((d, k) => (
+                      <button key={k} className="cin-stage flex min-h-11 w-full flex-col items-start rounded-xl px-2 py-1.5 text-left" onClick={d.finished ? d.onResult : d.onStart} disabled={!webgl}>
+                        <span className="sr-only">{pick(SHORT[r.id])} </span>
+                        <span className="text-[0.7rem] font-bold" style={{ color: 'var(--accent-ink)' }}>
                           {L('ด่าน', 'Stage')} {k + 1}
                         </span>
-                      </span>
-                      <span className="mt-1 block text-xs font-bold leading-snug text-white">{pick(SHORT[r.id])}</span>
-                      <span className="block text-[0.7rem] leading-snug text-white/70">{pick(d.area)}</span>
-                      <span className="mt-auto block pt-1 text-[0.7rem] font-semibold" style={{ color: d.finished ? 'var(--done-ink)' : 'var(--accent-ink)' }}>
-                        {d.finished ? `✓ ${L('ผ่านแล้ว', 'Finished')}` : d.started ? `▶ ${L('เล่นต่อ', 'Continue')} ${d.done}/${d.total}` : `⏱ ~${d.minutes} ${L('นาที', 'min')}`}
-                      </span>
-                    </button>
-                  </li>
-                )),
-              )}
+                        <span className="line-clamp-2 text-[0.72rem] leading-snug text-white/85">{pick(d.area)}</span>
+                        <span className="mt-auto pt-0.5 text-[0.68rem] font-semibold" style={{ color: d.finished ? 'var(--done-ink)' : d.started ? 'var(--accent-ink)' : undefined }}>
+                          {d.finished ? `✓ ${L('ผ่านแล้ว', 'Finished')}` : d.started ? `▶ ${d.done}/${d.total}` : <span className="text-white/55">⏱ ~{d.minutes} {L('นาที', 'min')}</span>}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </li>
+              ))}
             </ul>
           </div>
           <div className="cin-glass mx-auto mt-5 max-w-xl rounded-2xl p-4 text-left">

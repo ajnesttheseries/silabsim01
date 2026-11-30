@@ -538,3 +538,44 @@ html.light .cin * {
   --accent-ink: color-mix(in srgb, var(--accent, #22d3ee) 55%, #0f172a);
   --done-ink: #15803d;
 }
+
+/* ---- career cards in the first-screen picker (3 stages each) ---- */
+.cin-career {
+  background: linear-gradient(160deg, rgba(10, 14, 32, 0.88), rgba(4, 5, 13, 0.8));
+  border: 1px solid color-mix(in srgb, var(--accent, #22d3ee) 35%, transparent);
+  backdrop-filter: blur(6px);
+}
+.cin-career.is-match {
+  box-shadow:
+    0 0 0 2px var(--accent, #22d3ee),
+    0 12px 40px -12px var(--accent, #22d3ee);
+}
+.cin-stage {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    transform 0.15s ease;
+}
+.cin-stage:hover {
+  background: color-mix(in srgb, var(--accent, #22d3ee) 16%, transparent);
+  border-color: color-mix(in srgb, var(--accent, #22d3ee) 55%, transparent);
+}
+.cin-stage:active {
+  transform: scale(0.98);
+}
+.cin-stage:focus-visible {
+  outline: 2px solid var(--accent, #22d3ee);
+  outline-offset: 2px;
+}
+.cin-stage:disabled {
+  opacity: 0.5;
+}
+html.light .cin-career {
+  background: rgba(255, 255, 255, 0.94);
+}
+html.light .cin-stage {
+  background: rgba(15, 23, 42, 0.03);
+  border-color: rgba(15, 23, 42, 0.1);
+}
