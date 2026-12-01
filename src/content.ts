@@ -251,5 +251,5 @@ export const DEVELOPER = {
  * SHEETS_VIEW_URL is an optional link for staff to open the sheet itself (it stays private to whoever it is shared with).
  * VITE_SHEETS_URL at build time overrides SHEETS_URL.
  */
-export const SHEETS_URL = ''
+export const SHEETS_URL = 'https://script.google.com/macros/s/AKfycbwglNn24DXRGWUymvqDSgfOpIEQIFmVIh2x79bewR9YHjbBlNbDhixSVwrX2X3RNU206g/exec'
 export const SHEETS_VIEW_URL = ''
