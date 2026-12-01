@@ -1,0 +1,11 @@
+{
+  "name": "SI Lab ESP32 kit",
+  "version": "1.0",
+  "new_install_prompt_erase": false,
+  "builds": [
+    {
+      "chipFamily": "ESP32",
+      "parts": [{ "path": "silab-esp32.bin", "offset": 0 }]
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+var e=`has $`,t={มี$:e};export{t as default,e as มี$};
