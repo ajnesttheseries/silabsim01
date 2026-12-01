@@ -32,6 +32,7 @@ import { hasPlayerData, NEW_PLAYER_CONFIRM, startNewPlayer } from '../services/n
 import { S3_META, s3Store, type S3Meta } from '../stage3/registry'
 import { CareerQuiz } from './landing/CareerQuiz'
 import { useTutorial } from '../tutorial/store'
+import { quizMsg, sendToSheet, sheetsEnabled } from '../services/sheets'
 import { JOURNEY, ROOM_COURSES, type Course } from './landing/courses'
 import { RoomFg, RoomMid, type RoomId } from './landing/RoomArt'
 import { STATIONS, world } from './landing/worldState'
@@ -350,7 +351,11 @@ export function Landing() {
           lang={lang}
           rooms={rooms}
           onClose={() => setQuizOpen(false)}
-          onResult={(ranked) => setMatch(ranked[0])}
+          onResult={(ranked) => {
+            setMatch(ranked[0])
+            saveProfile()
+            void sendToSheet(quizMsg(`quiz-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`, ranked, { nickname: nick.trim(), school: school.trim(), lang }))
+          }}
           onTour={(id) => {
             setQuizOpen(false)
             goTo(rooms.findIndex((r) => r.id === id) + 1)
@@ -471,7 +476,9 @@ export function Landing() {
               <input aria-label={L('ชื่อเล่น', 'Nickname')} value={nick} onChange={(e) => setNick(e.target.value)} onBlur={saveProfile} maxLength={30} placeholder={L('ชื่อเล่น เช่น น้องฟ้า', 'Nickname, e.g. Fah')} className="cin-input" />
               <input aria-label={L('โรงเรียน', 'School')} value={school} onChange={(e) => setSchool(e.target.value)} onBlur={saveProfile} maxLength={60} placeholder={L('ชื่อโรงเรียน', 'School')} className="cin-input" />
             </div>
-            <p className="cin-muted mt-2 text-xs">{L('เก็บแค่ชื่อเล่นและโรงเรียน เพื่อแสดงบนใบประกาศและสถิติกิจกรรมเท่านั้น', 'Only your nickname and school are kept, for the certificate and event statistics.')}</p>
+            <p className="cin-muted mt-2 text-xs">{sheetsEnabled
+                ? L('ภาควิชาเก็บผลการเล่น (ด่าน คะแนน เวลา ผลแบบทดสอบสายอาชีพ และชื่อเล่นกับโรงเรียนถ้ากรอก) เพื่อปรับปรุงกิจกรรมแนะแนว ไม่เก็บข้อมูลติดต่อ เก็บไว้ไม่เกิน 1 ปี ไม่อยากให้ระบุตัวก็เว้นชื่อว่างไว้ได้', 'The department keeps play results (stage, score, time, career quiz result, and nickname and school if you enter them) to improve its activities. No contact details are collected, and results are kept for at most one year. Leave the name blank to stay anonymous.')
+                : L('เก็บแค่ชื่อเล่นและโรงเรียน เพื่อแสดงบนใบประกาศและสถิติกิจกรรมเท่านั้น', 'Only your nickname and school are kept, for the certificate and event statistics.')}</p>
             {!webgl && <p className="mt-2 rounded-lg bg-rose-950/80 p-2 text-xs text-rose-200">⚠️ {L('เบราว์เซอร์นี้ไม่รองรับ WebGL ลองเปิดด้วย Chrome, Edge หรือ Safari รุ่นล่าสุด', 'This browser cannot show 3D (no WebGL). Try the latest Chrome, Edge or Safari.')}</p>}
           </div>
           {/* shared devices: one tap clears the last student's name and progress */}

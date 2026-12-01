@@ -3,9 +3,11 @@ import { createRoot } from 'react-dom/client'
 import App from './App'
 import './index.css'
 import { registerOffline } from './services/offline'
+import { startSheetsSync } from './services/sheets'
 import { sim, useLab } from './store/lab'
 
 registerOffline()
+startSheetsSync()
 
 // dev-only handle for scripted end-to-end checks; stripped from production builds
 if (import.meta.env.DEV) {

@@ -33,6 +33,7 @@ jobs:
           VITE_STAFF_PIN: ${{ vars.VITE_STAFF_PIN }}
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+          VITE_SHEETS_URL: ${{ vars.VITE_SHEETS_URL }}
       - run: touch dist/.nojekyll # serve files as-is (no Jekyll processing)
       - uses: JamesIves/github-pages-deploy-action@v4
         with:

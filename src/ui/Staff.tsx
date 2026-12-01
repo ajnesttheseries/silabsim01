@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { downloadText, toCsv } from '../engine/csv'
 import { AV_MISSIONS } from '../av/engine/missions'
 import { MISSIONS } from '../engine/missions'
+import { SHEETS_VIEW_URL } from '../content'
+import { sheetsEnabled } from '../services/sheets'
 import { fetchRemoteResults, LAB_TH, loadLocalResults, STAFF_PIN, supabaseEnabled, type LabId, type ResultRecord } from '../services/results'
 import { currentLang } from '../i18n/dom'
 import { useLab } from '../store/lab'
@@ -193,7 +195,13 @@ export default function Staff() {
         {source === 'local' && (
           <p className="rounded-xl bg-amber-950/60 p-3 text-sm text-amber-200">
             ⚠️ ข้อมูลนี้เป็นข้อมูลเฉพาะเครื่อง (localStorage ของเบราว์เซอร์นี้) เท่านั้น
-            {!supabaseEnabled && ' — ยังไม่ได้เชื่อม Supabase จึงรวมผลจากหลายเครื่องไม่ได้ ดูวิธีตั้งค่าใน README'}
+            {!supabaseEnabled && !sheetsEnabled && ' — ยังไม่ได้เชื่อม Google Sheet จึงรวมผลจากหลายเครื่องไม่ได้ ดูวิธีตั้งค่าใน docs/google-sheets/README.md'}
+            {sheetsEnabled && ' — ผลจากทุกเครื่องส่งเข้า Google Sheet ของภาควิชาด้วย (แท็บ "ผลการเล่น" และ "แบบทดสอบสายอาชีพ")'}
+            {sheetsEnabled && SHEETS_VIEW_URL && (
+              <a className="ml-1 font-semibold underline" href={SHEETS_VIEW_URL} target="_blank" rel="noreferrer">
+                เปิด Google Sheet
+              </a>
+            )}
           </p>
         )}
         {err && <p className="rounded-xl bg-rose-950/60 p-3 text-sm text-rose-200">{err}</p>}

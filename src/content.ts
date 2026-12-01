@@ -244,3 +244,12 @@ export const DEVELOPER = {
   th: { label: 'ผู้พัฒนา', name: 'ทศพล บ้านคลองสี่', role: 'หัวหน้าภาควิชาวิศวกรรมระบบอัจฉริยะและนวัตกรรมดิจิทัล' },
   en: { label: 'Developer', name: 'Todsapon Banklongsi', role: 'Chairperson, Intelligent Systems and Digital Innovation Department' },
 }
+
+/**
+ * Google Sheet for results from every device (see docs/google-sheets/README.md).
+ * SHEETS_URL is the Apps Script web-app address (…/exec); it only accepts new rows, nobody can read through it.
+ * SHEETS_VIEW_URL is an optional link for staff to open the sheet itself (it stays private to whoever it is shared with).
+ * VITE_SHEETS_URL at build time overrides SHEETS_URL.
+ */
+export const SHEETS_URL = ''
+export const SHEETS_VIEW_URL = ''

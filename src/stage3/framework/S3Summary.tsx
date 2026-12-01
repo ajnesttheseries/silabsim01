@@ -17,6 +17,10 @@ export function S3Summary<L>({ def }: { def: S3LabDef<L> }) {
   const st = useP()
   const p = st.progress
   const profile = useLab((s) => s.profile)
+  // save once when a finished stage reaches its summary, like the Stage 1–2 labs do
+  useEffect(() => {
+    if (p.finishedAt && !p.resultId) void saveS3Result(def, useP.getState())
+  }, [p.finishedAt, p.resultId, def, useP])
   const setRoute = useLab((s) => s.setRoute)
   const ask = useLab((s) => s.ask)
   const toast = useLab((s) => s.toast)

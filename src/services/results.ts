@@ -3,6 +3,7 @@
  * VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY are set at build time.
  */
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { resultMsg, sendToSheet, sheetsEnabled } from './sheets'
 
 export type LabId = 'aiot' | 'av' | 'twin' | 'integrator' | 'platform' | 'voice' | 'stream' | 'scan' | 'booth' | 'clips' | 'aiot3' | 'av3' | 'twin3' | 'int3' | 'plat3'
 export const LAB_TH: Record<LabId, string> = { aiot: 'AIoT & สมองกลฝังตัว', av: 'ภาพ เสียง และแสงอัจฉริยะ', twin: 'ดิจิทัลทวิน', integrator: 'บูรณาการระบบอัจฉริยะ', platform: 'แพลตฟอร์มดิจิทัล', voice: 'AIoT ด่าน 2 Edge AI', stream: 'AV ด่าน 2 เซนเซอร์และ AI', scan: 'ดิจิทัลทวิน ด่าน 2 โมเดล 3 มิติ', booth: 'บูรณาการระบบ ด่าน 2 AI', clips: 'แพลตฟอร์ม ด่าน 2 AI แพลตฟอร์ม', aiot3: 'AIoT ด่าน 3 ควบคุมและคลาวด์', av3: 'AV ด่าน 3 จำลองและประเมิน', twin3: 'ดิจิทัลทวิน ด่าน 3 จำลองและควบคุม', int3: 'บูรณาการระบบ ด่าน 3 ซอฟต์แวร์', plat3: 'แพลตฟอร์ม ด่าน 3 ความปลอดภัย' }
@@ -49,7 +50,7 @@ export function loadLocalResults(): ResultRecord[] {
   }
 }
 
-export async function saveResult(r: ResultRecord): Promise<{ local: boolean; remote: 'ok' | 'off' | 'error'; error?: string }> {
+export async function saveResult(r: ResultRecord): Promise<{ local: boolean; remote: 'ok' | 'off' | 'error' | 'queued'; error?: string }> {
   let local = false
   try {
     const list = loadLocalResults().filter((x) => x.id !== r.id)
@@ -59,8 +60,14 @@ export async function saveResult(r: ResultRecord): Promise<{ local: boolean; rem
   } catch {
     local = false
   }
+  // Google Sheet (if set up): queued and retried until delivered
+  let sheet: 'ok' | 'queued' | 'off' = 'off'
+  if (sheetsEnabled) {
+    const lang = typeof document === 'undefined' ? 'th' : document.documentElement.lang || 'th'
+    sheet = await sendToSheet(resultMsg(r, { labName: LAB_TH[r.lab ?? 'aiot'], lang })).catch(() => 'queued' as const)
+  }
   const c = sb()
-  if (!c) return { local, remote: 'off' }
+  if (!c) return { local, remote: sheet }
   try {
     const { error } = await (await c).from(TABLE).upsert({
       id: r.id,
