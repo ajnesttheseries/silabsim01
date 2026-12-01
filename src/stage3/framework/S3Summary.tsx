@@ -12,15 +12,22 @@ import { progressStore } from './progress'
 import { saveS3Result } from './S3LabPage'
 import type { S3LabDef } from './types'
 
+/** finished stages already saved from a summary in this page session */
+const finalSaved = new Set<string>()
+
 export function S3Summary<L>({ def }: { def: S3LabDef<L> }) {
   const useP = useMemo(() => progressStore(def.id, def.quiz.length), [def.id, def.quiz.length])
   const st = useP()
   const p = st.progress
   const profile = useLab((s) => s.profile)
-  // save once when a finished stage reaches its summary, like the Stage 1–2 labs do
+  // save the finished stage once when its summary opens, like the Stage 1–2 labs do.
+  // (resultId cannot tell: the progress updates sent while playing already gave the row its id)
   useEffect(() => {
-    if (p.finishedAt && !p.resultId) void saveS3Result(def, useP.getState())
-  }, [p.finishedAt, p.resultId, def, useP])
+    const key = `${def.id}:${p.finishedAt}`
+    if (!p.finishedAt || finalSaved.has(key)) return
+    finalSaved.add(key)
+    void saveS3Result(def, useP.getState())
+  }, [p.finishedAt, def, useP])
   const setRoute = useLab((s) => s.setRoute)
   const ask = useLab((s) => s.ask)
   const toast = useLab((s) => s.toast)
