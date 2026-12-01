@@ -30,7 +30,8 @@ jobs:
       - run: npm run build
         env:
           # optional: set these under Settings → Secrets and variables → Actions → Variables
-          VITE_STAFF_PIN: ${{ vars.VITE_STAFF_PIN }}
+          # set under Settings → Secrets and variables → Actions, in either the Variables or the Secrets tab
+          VITE_STAFF_PIN: ${{ vars.VITE_STAFF_PIN || secrets.VITE_STAFF_PIN }}
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
           VITE_SHEETS_URL: ${{ vars.VITE_SHEETS_URL }}
