@@ -217,7 +217,8 @@ interface LabState {
   resetMission(): void
   useHint(): number
   finishLab(): void
-  saveResult(): Promise<void>
+  /** silent: an automatic progress update (no message, row marked as still playing) */
+  saveResult(silent?: boolean): Promise<void>
   restartAll(): void
   setQuality(q: Quality): void
   setAutoQuality(q: 'low' | 'mid' | 'high'): void
@@ -718,7 +719,7 @@ export const useLab = create<LabState>()(
           sim.setPower(false)
           void get().saveResult()
         },
-        saveResult: async () => {
+        saveResult: async (silent = false) => {
           const s = get()
           const p = s.progress
           const id = p.resultId ?? newId('res')
@@ -731,6 +732,7 @@ export const useLab = create<LabState>()(
             school: s.profile.school,
             startedAt: p.startedAt ?? end,
             finishedAt: end,
+            inProgress: !p.finishedAt,
             durationS: Math.round((end - (p.startedAt ?? end)) / 1000),
             quizScore: p.finalAnswers.every((a) => a !== null) ? scoreQuiz(FINAL_QUIZ, p.finalAnswers) : null,
             quizTotal: FINAL_QUIZ.length,
@@ -740,7 +742,8 @@ export const useLab = create<LabState>()(
             hintsUsed: p.hintsUsed,
             guided: p.guidedUsed,
           }
-          const r = await saveResult(rec)
+          const r = await saveResult(rec, { keepLocal: !silent })
+          if (silent) return
           s.toast(
             r.local ? 'ok' : 'error',
             r.remote === 'ok' ? 'บันทึกผลแล้ว (ในเครื่องและบนฐานข้อมูล)' : r.remote === 'error' ? `บันทึกในเครื่องแล้ว แต่ส่งขึ้นฐานข้อมูลไม่สำเร็จ: ${r.error}` : r.local ? 'บันทึกผลในเครื่องนี้แล้ว' : 'บันทึกผลไม่สำเร็จ (เบราว์เซอร์ไม่อนุญาตให้เก็บข้อมูล)',

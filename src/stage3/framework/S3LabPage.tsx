@@ -4,6 +4,7 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { CAREERS } from '../../content'
 import { scoreQuiz } from '../../engine/quiz'
 import { saveResult, type ResultRecord } from '../../services/results'
+import { sheetsEnabled } from '../../services/sheets'
 import { sfx } from '../../services/sound'
 import { useLab } from '../../store/lab'
 import { Btn, ByteBot, CameraMenu, fmtDuration, Fold, LangToggle, Modal, Section, SoundRow, ThemeToggle, CreditLine } from '../../ui/common'
@@ -42,7 +43,7 @@ function useIsDesktop() {
 
 let uid = Date.now()
 /** save this lab's result for the staff page (same record shape as the other labs) */
-export async function saveS3Result<L>(def: S3LabDef<L>, st: S3ProgressStore) {
+export async function saveS3Result<L>(def: S3LabDef<L>, st: S3ProgressStore, silent = false) {
   const p = st.progress
   const id = p.resultId ?? `${def.id}-${(++uid).toString(36)}`
   if (!p.resultId) st.setResultId(id)
@@ -55,6 +56,7 @@ export async function saveS3Result<L>(def: S3LabDef<L>, st: S3ProgressStore) {
     school: profile.school,
     startedAt: p.startedAt ?? end,
     finishedAt: end,
+    inProgress: !p.finishedAt,
     durationS: Math.round((end - (p.startedAt ?? end)) / 1000),
     quizScore: p.quiz.every((a) => a !== null) ? scoreQuiz(def.quiz, p.quiz) : null,
     quizTotal: def.quiz.length,
@@ -64,7 +66,8 @@ export async function saveS3Result<L>(def: S3LabDef<L>, st: S3ProgressStore) {
     hintsUsed: p.hintsUsed,
     guided: st.guided,
   }
-  const r = await saveResult(rec)
+  const r = await saveResult(rec, { keepLocal: !silent })
+  if (silent) return
   useLab.getState().toast(r.local ? 'ok' : 'error', r.remote === 'ok' ? 'บันทึกผลแล้ว (ในเครื่องและบนฐานข้อมูล)' : r.remote === 'error' ? `บันทึกในเครื่องแล้ว แต่ส่งขึ้นฐานข้อมูลไม่สำเร็จ: ${r.error}` : 'บันทึกผลในเครื่องนี้แล้ว')
 }
 
@@ -443,6 +446,13 @@ export function S3LabPage<L>({ def }: { def: S3LabDef<L> }) {
   const g = guideFor(def, st.progress.current, ctx)
   const desktop = useIsDesktop()
   const [ready, setReady] = useState(false)
+  // quiet progress update to the Google Sheet each time a mission is completed (same row the final result updates)
+  const done = st.progress.completed.length
+  useEffect(() => {
+    if (!sheetsEnabled || done === 0 || !useP.getState().progress.startedAt) return
+    const t = setTimeout(() => void saveS3Result(def, useP.getState(), true), 1500)
+    return () => clearTimeout(t)
+  }, [done, def, useP])
   // the virtual board is always there; a real one is one tap away
   useEffect(() => {
     if (useDevice.getState().status === 'off') void useDevice.getState().connect('virtual')

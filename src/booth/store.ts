@@ -76,7 +76,8 @@ interface BoothState {
   setSheet(s: SheetState): void
   setTheory(on: boolean): void
   finishLab(): void
-  saveResult(): Promise<void>
+  /** silent: an automatic progress update (no message, row marked as still playing) */
+  saveResult(silent?: boolean): Promise<void>
   restartAll(): void
 }
 
@@ -230,7 +231,7 @@ export const useBooth = create<BoothState>()(
           useLab.getState().setRoute('boothsummary')
           void get().saveResult()
         },
-        saveResult: async () => {
+        saveResult: async (silent = false) => {
           const s = get()
           const p = s.progress
           const id = p.resultId ?? newId('bores')
@@ -244,6 +245,7 @@ export const useBooth = create<BoothState>()(
             school: profile.school,
             startedAt: p.startedAt ?? end,
             finishedAt: end,
+            inProgress: !p.finishedAt,
             durationS: Math.round((end - (p.startedAt ?? end)) / 1000),
             quizScore: p.finalAnswers.every((a) => a !== null) ? scoreQuiz(BOOTH_FINAL_QUIZ, p.finalAnswers) : null,
             quizTotal: BOOTH_FINAL_QUIZ.length,
@@ -253,7 +255,8 @@ export const useBooth = create<BoothState>()(
             hintsUsed: p.hintsUsed,
             guided: p.guidedUsed,
           }
-          const r = await saveResult(rec)
+          const r = await saveResult(rec, { keepLocal: !silent })
+          if (silent) return
           toast(r.local ? 'ok' : 'error', r.remote === 'ok' ? 'บันทึกผลแล้ว (ในเครื่องและบนฐานข้อมูล)' : r.remote === 'error' ? `บันทึกในเครื่องแล้ว แต่ส่งขึ้นฐานข้อมูลไม่สำเร็จ: ${r.error}` : 'บันทึกผลในเครื่องนี้แล้ว')
         },
         restartAll: () => {

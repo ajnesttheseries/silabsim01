@@ -25,6 +25,8 @@ export interface ResultRecord {
   hintsUsed: number
   /** used guided step-by-step mode for at least one mission */
   guided?: boolean
+  /** still playing: an automatic progress update, not a finished stage */
+  inProgress?: boolean
 }
 
 const KEY = 'aiot-lab-results-v1'
@@ -50,9 +52,10 @@ export function loadLocalResults(): ResultRecord[] {
   }
 }
 
-export async function saveResult(r: ResultRecord): Promise<{ local: boolean; remote: 'ok' | 'off' | 'error' | 'queued'; error?: string }> {
+export async function saveResult(r: ResultRecord, opts: { keepLocal?: boolean } = {}): Promise<{ local: boolean; remote: 'ok' | 'off' | 'error' | 'queued'; error?: string }> {
   let local = false
-  try {
+  // automatic progress updates go to the Sheet only; this device's list keeps saved and finished plays
+  if (opts.keepLocal !== false) try {
     const list = loadLocalResults().filter((x) => x.id !== r.id)
     list.push(r)
     localStorage.setItem(KEY, JSON.stringify(list.slice(-500)))

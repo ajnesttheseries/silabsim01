@@ -4,14 +4,16 @@ import App from './App'
 import './index.css'
 import { registerOffline } from './services/offline'
 import { startSheetsSync } from './services/sheets'
+import { startProgressSync, STORES } from './services/autoSync'
 import { sim, useLab } from './store/lab'
 
 registerOffline()
 startSheetsSync()
+startProgressSync()
 
 // dev-only handle for scripted end-to-end checks; stripped from production builds
 if (import.meta.env.DEV) {
-  Object.assign(window, { __lab: useLab, __sim: sim })
+  Object.assign(window, { __lab: useLab, __sim: sim, __stores: STORES })
   void import('./ui/guide').then((m) => Object.assign(window, { __guide: m.useGuideView }))
   void import('./av/store').then((m) => Object.assign(window, { __av: m.useAv }))
   void import('./twin/store').then((m) => Object.assign(window, { __twin: m.useTwin }))

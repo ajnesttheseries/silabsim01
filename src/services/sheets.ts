@@ -30,7 +30,8 @@ export function resultMsg(r: ResultRecord, extra: { labName: string; lang: strin
     nickname: r.nickname,
     school: r.school,
     startedAt: new Date(r.startedAt).toISOString(),
-    finishedAt: new Date(r.finishedAt).toISOString(),
+    // still playing: leave the finish time empty in the sheet
+    finishedAt: r.inProgress ? '' : new Date(r.finishedAt).toISOString(),
     durationMin: Math.round((r.durationS / 60) * 10) / 10,
     missionsPassed: r.missionsPassed.length,
     missionList: r.missionsPassed.join(' '),
