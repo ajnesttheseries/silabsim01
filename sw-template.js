@@ -64,7 +64,10 @@ self.addEventListener('fetch', (event) => {
       (async () => {
         const cache = await caches.open(CACHE)
         try {
-          const res = await Promise.race([fetch(req), timeout(4000)])
+          // ask the server every time (a quick 304 when nothing changed): GitHub Pages lets browsers reuse
+          // the page for 10 minutes, which kept showing the previous version right after a deploy.
+          // A navigate request cannot be re-sent with options, so build a plain one for the same URL.
+          const res = await Promise.race([fetch(new Request(req.url, { cache: 'no-cache', credentials: 'same-origin' })), timeout(4000)])
           if (res.ok) cache.put('./index.html', res.clone())
           return res
         } catch {
